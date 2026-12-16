@@ -442,7 +442,10 @@ body.modo-lector .pie { display: none; }
 @keyframes led { 50% { opacity: .35; } }
 
 /* ---------- Taller 3D ---------- */
-.taller .filtros { margin-bottom: 1rem; }
+.taller .filtros { margin-bottom: .6rem; align-items: center; }
+.taller-grupo .etiqueta { min-width: 6.5rem; }
+.chip.cerrado { opacity: .55; }
+.taller .visor3d { margin-top: .6rem; }
 a.chip { text-decoration: none; }
 .visor3d {
   position: relative; aspect-ratio: 16 / 10; max-height: 72vh; width: 100%;
@@ -512,6 +515,9 @@ a.chip { text-decoration: none; }
   .aviso { bottom: 9rem; }
   .visor3d { aspect-ratio: 4 / 5; }
   .taller-info { grid-template-columns: 1fr; }
+  .taller-grupo { flex-wrap: nowrap; overflow-x: auto; margin-right: -1rem; padding-right: 1rem; scrollbar-width: none; }
+  .taller-grupo .chip, .taller-grupo .etiqueta { flex: none; }
+  .taller-grupo .etiqueta { min-width: auto; }
 }
 
 /* ---------- Redes, donaciones y menú móvil (v2) ---------- */

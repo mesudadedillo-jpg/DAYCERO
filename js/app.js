@@ -258,6 +258,30 @@
       texto: "Un armadillo de puertas de carro amarradas con cadena: un Tsuru rojo, una camioneta blanca y dos puertas de un taxi con el número todavía pintado. Ventanas de lámina y una sola rendija al frente para ver."
     }
   };
+  // Personajes 3D (sin cara: solo cuerpo, ropa y armas)
+  const PJ3D = {
+    humanos: ["josh", "vale", "elena", "mateo", "sofia", "ivan", "zet", "estudiante"],
+    infectados: ["comun", "corredor", "bata", "guardia", "eco", "caminante", "gancho", "crisol", "alfa"]
+  };
+  const PJ_EXTRA = {
+    estudiante: { nombre: "Estudiante", rol: "Cualquiera de los 22", descripcion: "El estudiante base del juego: el que cada jugador viste a su manera en el Armario del Búnker.", arma: "Un tubo del pasillo" },
+    comun: { nombre: "Infectado común", rol: "La Colmena", descripcion: "Un estudiante más, con la sudadera rota, un zapato menos y la mochila colgando de una sola correa.", arma: "—" }
+  };
+  const LENTOS = { caminante: 0.7, alfa: 0.9 };
+  Object.entries(PJ3D).forEach(([grupo, ids]) => ids.forEach((id) => {
+    const p = PERS.find((x) => x.id === id) || PJ_EXTRA[id];
+    const inf = grupo === "infectados";
+    const k = LENTOS[id] || 1;
+    MODELOS[id] = {
+      nombre: p.nombre, aparece: p.aparece || "", grupo, archivo: `modelos/personajes/${id}.glb`, inicial: "caminar", zoom: 1.55,
+      velocidades: { caminar: (inf ? 0.68 : 1.3) * k, correr: inf ? 4.0 : 3.3 },
+      nombres: { reposo: "Reposo", caminar: "Caminar", correr: "Correr", ataque: id === "alfa" ? "Ordenar" : "Atacar" },
+      ficha: [["Rol", p.rol || "—"], ["Arma", p.arma && p.arma !== "—" ? p.arma : (inf ? "Garras" : "—")]].concat(p.edad ? [["Ficha", p.edad]] : []),
+      texto: p.descripcion + " Sin cara a propósito: cada quien les pone la suya."
+    };
+  }));
+  Object.values(MODELOS).forEach((m) => { if (!m.grupo) m.grupo = "maquinas"; });
+
   let verClasificado = {};
   let limpiarTaller = null;
 
@@ -270,9 +294,10 @@
     return `<section class="seccion entrada taller">
       <span class="etiqueta">Archivo BARK · Modelos 3D</span>
       <h1 class="seccion-titulo">Taller de BARK</h1>
-      <div class="filtros">
-        ${Object.entries(MODELOS).map(([k, v]) => `<a class="chip ${k === id ? "activo" : ""}" href="#/taller/${k}">${esc(v.nombre)}</a>`).join("")}
-      </div>
+      ${[["maquinas", "Máquinas"], ["humanos", "Humanos"], ["infectados", "Infectados"]].map(([gr, titulo]) => `
+      <div class="filtros taller-grupo"><span class="etiqueta">${titulo}</span>
+        ${Object.entries(MODELOS).filter(([, v]) => v.grupo === gr).map(([k, v]) => `<a class="chip ${k === id ? "activo" : ""} ${desbloqueado(v.aparece) ? "" : "cerrado"}" href="#/taller/${k}">${desbloqueado(v.aparece) ? "" : "🔒 "}${esc(v.nombre)}</a>`).join("")}
+      </div>`).join("")}
       ${abierto ? `
       <div class="visor3d" id="visor3d">
         <canvas aria-label="Modelo 3D de ${esc(m.nombre)}"></canvas>

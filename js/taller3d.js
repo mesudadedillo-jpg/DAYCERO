@@ -32,6 +32,8 @@ export function montar(cont, op) {
   const sol = new THREE.DirectionalLight(0xffffff, 2.2);
   sol.position.set(6, 12, 5);
   sol.castShadow = true;
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.03;
   sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 40 });
   const contra = new THREE.DirectionalLight(0x9fb8ff, 1.1);
@@ -67,7 +69,7 @@ export function montar(cont, op) {
     escena.add(m);
     const caja = new THREE.Box3().setFromObject(m);
     const tam = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
-    const d = Math.max(tam.x, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
+    const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
     cam.position.set(c.x + d * 0.75, c.y + d * 0.42, c.z + d * 0.8);
     ctl.target.copy(c);
     ctl.minDistance = d * 0.25;
