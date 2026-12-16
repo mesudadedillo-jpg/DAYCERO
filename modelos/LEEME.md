@@ -1,16 +1,10 @@
 # Modelos 3D
 
-Se ven en la sección **Taller 3D** (`#/taller/aranoide`, `#/taller/camion`).
+Se ven en la sección **Taller 3D** (`#/taller/<id>`). El catálogo está en `datos/modelos3d.js`.
 
-| Archivo | Qué es | Animaciones |
-|---|---|---|
-| `aranoide.glb` | Arañoide V1 (~191 000 triángulos) | caminar, cojear, reposo, ataque |
-| `camion.glb` | Camión blindado del 1.9 (~174 000 triángulos) | avanzar, motor, abrir_puerta |
+- `personajes/` — 34 personajes sin cara, en cada momento de la historia (josh_1..3, vale_1..2, elena_1..2, mateo_1..3, sofia_1..3, ivan_1..2, fernanda_1..2, saul_1..2, camila_1..2, ortega_1..2, zet, estudiante) y los infectados (comun, corredor, bata, guardia, eco, caminante, gancho, crisol, alfa). Animaciones: reposo, caminar, correr, ataque, ataque_2 y, en algunos, especial.
+- `aranoide.glb` (pinzas) y `aranoide_guadanas.glb` — caminar, cojear (la pata se arrastra), reposo, estocadas, pisotón, barrido y, con guadañas, tajos, barrido y frenesí.
+- `objetos/` — Mensajero BARK, Armadura, maletín de BARK, jeringas, Cápsula Médica, Quiste, trampa, barricada, cámara, casilleros, extintor de pared y máquina de botanas.
+- `mapa/` — salón 503, pasillo, la explanada con la fuente y el asta, y la entrada del estadio.
 
-Están comprimidos con meshopt (`npx @gltf-transform/cli meshopt entrada.glb salida.glb`) para que carguen rápido en el celular.
-Para agregar otro modelo: guárdalo aquí y súmalo a `MODELOS` en `js/app.js`, y pon la ruta `#/taller/<id>` en el campo `modelo3d` de su tarjeta en `datos/personajes.js`.
-
-## Personajes (carpeta `personajes/`)
-
-17 personajes sin cara (solo cuerpo, ropa y armas), cada uno con su esqueleto de 15 huesos y 4 animaciones: reposo, caminar, correr y ataque.
-Humanos: josh, vale, elena, mateo, sofia, ivan, zet, estudiante. Infectados: comun, corredor, bata, guardia, eco, caminante, gancho, crisol, alfa.
+Todos comprimidos con meshopt (`npx @gltf-transform/cli meshopt entrada.glb salida.glb`).

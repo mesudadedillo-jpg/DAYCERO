@@ -66,11 +66,12 @@ export function montar(cont, op) {
     if (!vivo) return;
     const m = gltf.scene;
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    if (op.ocultar && op.ocultar.length) m.traverse((o) => { if (op.ocultar.some((p) => o.name.startsWith(p))) o.visible = false; });
     escena.add(m);
     const caja = new THREE.Box3().setFromObject(m);
     const tam = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
     const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
-    cam.position.set(c.x + d * 0.75, c.y + d * 0.42, c.z + d * 0.8);
+    cam.position.set(c.x + d * 0.75, c.y + d * (op.alto || 0.42), c.z + d * 0.8);
     ctl.target.copy(c);
     ctl.minDistance = d * 0.25;
     ctl.maxDistance = d * 3;

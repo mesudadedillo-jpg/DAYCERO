@@ -242,62 +242,45 @@
   }
 
   /* ---------- Taller 3D ---------- */
-  const MODELOS = {
-    aranoide: {
-      nombre: "Arañoide V1", aparece: "1.6", archivo: "modelos/aranoide.glb", inicial: "caminar",
-      velocidades: { caminar: 1.7, cojear: 0.9 },
-      nombres: { caminar: "Caminar", cojear: "Cojear", reposo: "Reposo", ataque: "Ataque" },
-      ficha: [["Altura del domo", "1.20 m"], ["Patas", "8, articuladas en 4 tramos"], ["Control", "BARK 3.9"], ["Origen", "Robot agrícola"]],
-      texto: "Lo diseñé para caminar entre surcos sin pisar una sola mata. En «Cojear» arrastra la pata trasera izquierda, la que ya cojeaba en el 1.7."
-    },
-    camion: {
-      nombre: "El camión", aparece: "1.9", archivo: "modelos/camion.glb", inicial: "motor", zoom: 0.72,
-      velocidades: { avanzar: 4.4 },
-      nombres: { avanzar: "Avanzar", motor: "Motor encendido", abrir_puerta: "Abrir la puerta" },
-      ficha: [["Asientos", "42"], ["Blindaje", "80 %"], ["Conductor", "Arañoide V1"], ["Pasajeros", "21"]],
-      texto: "Un armadillo de puertas de carro amarradas con cadena: un Tsuru rojo, una camioneta blanca y dos puertas de un taxi con el número todavía pintado. Ventanas de lámina y una sola rendija al frente para ver."
-    }
-  };
-  // Personajes 3D (sin cara: solo cuerpo, ropa y armas)
-  const PJ3D = {
-    humanos: ["josh", "vale", "elena", "mateo", "sofia", "ivan", "zet", "estudiante"],
-    infectados: ["comun", "corredor", "bata", "guardia", "eco", "caminante", "gancho", "crisol", "alfa"]
-  };
-  const PJ_EXTRA = {
-    estudiante: { nombre: "Estudiante", rol: "Cualquiera de los 22", descripcion: "El estudiante base del juego: el que cada jugador viste a su manera en el Armario del Búnker.", arma: "Un tubo del pasillo" },
-    comun: { nombre: "Infectado común", rol: "La Colmena", descripcion: "Un estudiante más, con la sudadera rota, un zapato menos y la mochila colgando de una sola correa.", arma: "—" }
-  };
-  const LENTOS = { caminante: 0.7, alfa: 0.9 };
-  Object.entries(PJ3D).forEach(([grupo, ids]) => ids.forEach((id) => {
-    const p = PERS.find((x) => x.id === id) || PJ_EXTRA[id];
-    const inf = grupo === "infectados";
-    const k = LENTOS[id] || 1;
-    MODELOS[id] = {
-      nombre: p.nombre, aparece: p.aparece || "", grupo, archivo: `modelos/personajes/${id}.glb`, inicial: "caminar", zoom: 1.55,
-      velocidades: { caminar: (inf ? 0.68 : 1.3) * k, correr: inf ? 4.0 : 3.3 },
-      nombres: { reposo: "Reposo", caminar: "Caminar", correr: "Correr", ataque: id === "alfa" ? "Ordenar" : "Atacar" },
-      ficha: [["Rol", p.rol || "—"], ["Arma", p.arma && p.arma !== "—" ? p.arma : (inf ? "Garras" : "—")]].concat(p.edad ? [["Ficha", p.edad]] : []),
-      texto: p.descripcion + " Sin cara a propósito: cada quien les pone la suya."
-    };
-  }));
-  Object.values(MODELOS).forEach((m) => { if (!m.grupo) m.grupo = "maquinas"; });
+  const MODELOS = {};
+  (window.DC_MODELOS3D || []).forEach((m) => {
+    const p = PERS.find((x) => x.id === m.familia);
+    MODELOS[m.id] = Object.assign({}, m, {
+      texto: m.texto || (p ? p.descripcion : ""),
+      ficha: (m.ficha || []).concat(p && p.edad && m.grupo !== "objetos" ? [["Ficha", p.edad]] : [])
+    });
+  });
+  const FAMILIAS = {};
+  Object.values(MODELOS).forEach((m) => { (FAMILIAS[m.familia] = FAMILIAS[m.familia] || []).push(m.id); });
+  function resolverModelo(id) {
+    if (MODELOS[id]) return id;
+    if (FAMILIAS[id]) return FAMILIAS[id][0];
+    return "aranoide";
+  }
 
   let verClasificado = {};
   let limpiarTaller = null;
 
   function vistaTaller(id) {
     ambiente("acero", "");
-    if (!MODELOS[id]) id = "aranoide";
+    id = resolverModelo(id);
     const m = MODELOS[id];
     const abierto = desbloqueado(m.aparece) || verClasificado[id];
     const parte = buscarParte(m.aparece);
     return `<section class="seccion entrada taller">
       <span class="etiqueta">Archivo BARK · Modelos 3D</span>
       <h1 class="seccion-titulo">Taller de BARK</h1>
-      ${[["maquinas", "Máquinas"], ["humanos", "Humanos"], ["infectados", "Infectados"]].map(([gr, titulo]) => `
+      <p class="taller-intro">${Object.keys(MODELOS).length} modelos: personajes en cada momento de la historia, máquinas, objetos del juego y piezas de la universidad.</p>
+      ${[["maquinas", "Máquinas"], ["humanos", "Humanos"], ["infectados", "Infectados"], ["objetos", "Objetos"], ["mapa", "Mapa"]].map(([gr, titulo]) => `
       <div class="filtros taller-grupo"><span class="etiqueta">${titulo}</span>
-        ${Object.entries(MODELOS).filter(([, v]) => v.grupo === gr).map(([k, v]) => `<a class="chip ${k === id ? "activo" : ""} ${desbloqueado(v.aparece) ? "" : "cerrado"}" href="#/taller/${k}">${desbloqueado(v.aparece) ? "" : "🔒 "}${esc(v.nombre)}</a>`).join("")}
+        ${Object.entries(FAMILIAS).filter(([, ids]) => MODELOS[ids[0]].grupo === gr).map(([fam, ids]) => {
+          const v = MODELOS[ids[0]], act = m.familia === fam, abiertoF = ids.some((i) => desbloqueado(MODELOS[i].aparece));
+          return `<a class="chip ${act ? "activo" : ""} ${abiertoF ? "" : "cerrado"}" href="#/taller/${ids[0]}">${abiertoF ? "" : "🔒 "}${esc(v.nombre)}${ids.length > 1 ? ` <small>×${ids.length}</small>` : ""}</a>`;
+        }).join("")}
       </div>`).join("")}
+      ${FAMILIAS[m.familia].length > 1 ? `<div class="filtros taller-grupo taller-versiones"><span class="etiqueta">Versiones</span>
+        ${FAMILIAS[m.familia].map((i) => { const v = MODELOS[i], ok = desbloqueado(v.aparece); return `<a class="chip ${i === id ? "activo" : ""} ${ok ? "" : "cerrado"}" href="#/taller/${i}">${ok ? "" : "🔒 "}${esc(v.version)}</a>`; }).join("")}
+      </div>` : ""}
       ${abierto ? `
       <div class="visor3d" id="visor3d">
         <canvas aria-label="Modelo 3D de ${esc(m.nombre)}"></canvas>
@@ -309,7 +292,7 @@
       <div class="visor-anims" id="visor-anims"></div>
       <div class="taller-info">
         <p>${esc(m.texto)}</p>
-        <dl>${m.ficha.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+        <dl>${m.version ? `<dt>Versión</dt><dd>${esc(m.version)}</dd>` : ""}${m.ficha.filter(([a]) => !(a === "Momento" && m.version)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
       </div>` : `
       <div class="visor3d clasificado">
         <div class="candado"><div><span>🔒</span>Expediente clasificado.<br>Se desbloquea al leer <b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : m.aparece)}</b>.
@@ -319,14 +302,14 @@
   }
 
   function montarTaller(id) {
-    if (!MODELOS[id]) id = "aranoide";
+    id = resolverModelo(id);
     const m = MODELOS[id];
     const cont = $("#visor3d");
     if (!cont) return;
     import("./taller3d.js").then((mod) => {
       if (!document.body.contains(cont)) return;
       const visor = mod.montar(cont, {
-        archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom,
+        archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
         listo: (anims) => {
           const caja = $("#visor-anims");

@@ -445,6 +445,9 @@ body.modo-lector .pie { display: none; }
 .taller .filtros { margin-bottom: .6rem; align-items: center; }
 .taller-grupo .etiqueta { min-width: 6.5rem; }
 .chip.cerrado { opacity: .55; }
+.chip small { opacity: .6; font-size: .72em; }
+.taller-versiones { padding: .5rem .6rem; border-radius: var(--radio); background: rgba(61,165,255,.06); }
+.taller-intro { color: var(--suave); margin: -.4rem 0 1rem; font-size: .92rem; }
 .taller .visor3d { margin-top: .6rem; }
 a.chip { text-decoration: none; }
 .visor3d {
