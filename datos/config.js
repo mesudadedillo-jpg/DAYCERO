@@ -25,7 +25,7 @@ window.DC_CONFIG = {
     - Ko-fi: crea tu página en ko-fi.com y conecta Stripe para recibir pagos de otros países.
   */
   donaciones: [
-    { nombre: "Mercado Pago", detalle: "Desde México, en pesos", texto: "Con tarjeta de débito o crédito, o con tu saldo de Mercado Pago. Tú eliges cuánto.", url: "" },
+    { nombre: "Mercado Pago", detalle: "Desde México, en pesos", texto: "Con tarjeta de débito o crédito, o con tu saldo de Mercado Pago.", url: "https://link.mercadopago.com.mx/joshd" },
     { nombre: "Ko-fi", detalle: "Desde cualquier país", texto: "Invítale un café a BARK con tarjeta, desde 1 dólar.", url: "" }
   ],
 
