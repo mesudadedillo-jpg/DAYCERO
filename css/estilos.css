@@ -563,3 +563,28 @@ a.chip { text-decoration: none; }
   .aviso { bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
   .pie { padding-bottom: 10rem; }
 }
+
+/* ---------- Archivo 12:58 ---------- */
+.archivo-log { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .82rem; line-height: 1.6; background: #0b0d10; color: #8fb4d8;
+  border: 1px solid #2a2f36; border-left: 3px solid #b3262f; border-radius: 10px; padding: 1rem 1.1rem; white-space: pre-wrap; margin: 1rem 0 1.4rem; }
+.archivo-log span { color: #ff5a5f; letter-spacing: .08em; }
+.llave-form { display: grid; gap: .7rem; max-width: 560px; margin: 1.4rem 0; padding: 1.2rem; border: 1px solid var(--borde, #2a2f36); border-radius: 14px; background: rgba(255,255,255,.02); }
+.llave-input { font: 600 1.15rem/1.3 ui-monospace, Menlo, monospace; letter-spacing: .12em; padding: .8rem 1rem; border-radius: 10px;
+  border: 1px solid #3a414b; background: #0b0d10; color: #e8eef5; width: 100%; box-sizing: border-box; }
+.llave-input:focus { outline: 2px solid #3d8bff; outline-offset: 1px; }
+.morse-teclas { display: flex; flex-wrap: wrap; gap: .45rem; }
+.morse-teclas .chip { font-size: 1.05rem; min-width: 3rem; cursor: pointer; }
+.llave-lectura { font-family: ui-monospace, Menlo, monospace; color: var(--suave, #9aa4b0); letter-spacing: .1em; }
+.llave-estado { color: #ff7a7f; min-height: 1.3em; margin: 0; }
+.llave-form.temblor { animation: temblor .4s; }
+@keyframes temblor { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.tabla-morse summary { cursor: pointer; color: var(--suave, #9aa4b0); }
+.tabla-morse div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .3rem .8rem; margin-top: .6rem;
+  font-family: ui-monospace, Menlo, monospace; font-size: .85rem; color: #c7d0da; }
+.tabla-morse b { color: #fff; display: inline-block; width: 1.2em; }
+.archivo-texto { margin: 0 auto; }
+.archivo-modelos { display: grid; gap: .8rem; margin: 1.2rem 0; }
+.archivo-nota { color: var(--suave, #9aa4b0); font-style: italic; }
+.archivo-gancho { border-color: #b3262f !important; }
+.visor3d.sellado { background: radial-gradient(circle at 50% 40%, rgba(179,38,47,.18), transparent 65%); }
+.enlace-archivo { opacity: .75; }

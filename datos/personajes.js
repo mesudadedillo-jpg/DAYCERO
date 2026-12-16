@@ -86,7 +86,7 @@ window.DC_PERSONAJES = [
     frase: "Camión listo.",
     descripcion: "El camión azul que llevaba a los equipos a los torneos. Se quedó porque tenía descompuesto el aire. El Arañoide lo blindó con puertas de carro amarradas con cadena: un Tsuru rojo, una camioneta blanca y dos puertas de un taxi.",
     arma: "Su propio peso",
-    imagen: "img/escenas/camion-armadillo.jpg", modelo3d: "#/taller/camion"
+    imagen: "img/escenas/camion-armadillo.jpg", modelo3d: "#/taller/autobus"
   },
   {
     id: "zet", nombre: "Zet", grupo: "secundario", aparece: "1.9", color: "#8b929b",

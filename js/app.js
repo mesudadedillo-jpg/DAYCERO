@@ -1,6 +1,6 @@
 /* ==========================================================
    Día Cero: Carne y Acero — app del lector
-   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/taller/aranoide  #/musica  #/apoyar  #/creditos
+   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/taller/aranoide  #/musica  #/apoyar  #/creditos  #/archivo
    ========================================================== */
 (function () {
   "use strict";
@@ -46,8 +46,46 @@
   const totalMinutos = partes.reduce((s, p) => s + p.minutos, 0);
   const nombreParte = (p) => (p.id === "prologo" ? "Prólogo" : p.numero);
   const leido = (id) => estado.leidos.has(id);
+  /* ---------- Archivo 12:58 (sellado con la llave en Morse) ---------- */
+  const SELLO = { abierto: false, llave: null, datos: null, urls: {} };
+  const MORSE = { ".-": "A", "-...": "B", "-.-.": "C", "-..": "D", ".": "E", "..-.": "F", "--.": "G", "....": "H", "..": "I", ".---": "J", "-.-": "K",
+    ".-..": "L", "--": "M", "-.": "N", "---": "O", ".--.": "P", "--.-": "Q", ".-.": "R", "...": "S", "-": "T", "..-": "U", "...-": "V", ".--": "W",
+    "-..-": "X", "-.--": "Y", "--..": "Z", "-----": "0", ".----": "1", "..---": "2", "...--": "3", "....-": "4", ".....": "5", "-....": "6",
+    "--...": "7", "---..": "8", "----.": "9" };
+  const esMorse = (t) => /^[\s.\-·•—–_\/|]+$/.test(t) && /[.\-·•—–_]/.test(t);
+  function leerLlave(t) {
+    t = String(t || "");
+    if (esMorse(t)) {
+      return t.replace(/[·•]/g, ".").replace(/[—–_]/g, "-").split(/[\s\/|]+/).filter(Boolean).map((c) => MORSE[c] || "?").join("");
+    }
+    return t.toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, "");
+  }
+  const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  async function abrirSello(texto) {
+    const S = window.DC_SELLADO;
+    if (!S || !window.crypto || !crypto.subtle) throw new Error("sin-archivo");
+    const codigo = leerLlave(texto);
+    if (codigo.length < 6 || codigo.includes("?")) throw new Error("llave");
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(codigo), "PBKDF2", false, ["deriveKey"]);
+    const llave = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(S.sal), iterations: S.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const abrir = (bytes) => crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, llave, bytes.slice(12));
+    try { await abrir(b64(S.prueba)); } catch (e) { throw new Error("llave"); }
+    const datos = JSON.parse(new TextDecoder().decode(await abrir(b64(S.datos))));
+    Object.assign(SELLO, { abierto: true, llave, datos, abrir });
+    (datos.modelos || []).forEach((m) => { MODELOS[m.id] = Object.assign({ ficha: [], nombres: {} }, m); });
+    guardado.escribir("llave", codigo);
+    return datos;
+  }
+  async function urlSellada(id) {
+    if (SELLO.urls[id]) return SELLO.urls[id];
+    const r = await fetch(MODELOS[id].archivo);
+    if (!r.ok) throw new Error("red");
+    const plano = await SELLO.abrir(new Uint8Array(await r.arrayBuffer()));
+    return (SELLO.urls[id] = URL.createObjectURL(new Blob([plano], { type: "model/gltf-binary" })));
+  }
+
   // Una tarjeta se desbloquea al haber llegado a esa parte (leída o empezada).
-  const desbloqueado = (id) => estado.ajustes.spoilers || !id || id === "prologo" || leido(id) ||
+  const desbloqueado = (id) => id === "extra" ? SELLO.abierto : estado.ajustes.spoilers || !id || id === "prologo" || leido(id) ||
     (estado.ultima && indiceParte(estado.ultima) >= indiceParte(id));
 
   /* ---------- Aviso ---------- */
@@ -173,7 +211,7 @@
       <div class="marca" style="align-items:center"><span class="marca-dia">DÍA CERO</span><span class="marca-sub"><b>CARNE</b> Y ACERO</span></div>
       ${redesHTML(true)}
       <p>© ${esc(CFG.anio)} ${esc(CFG.autor)}. Todos los derechos reservados. Obra de ficción.</p>
-      <p><a href="#/creditos">Créditos</a> · <a href="#/apoyar">Apoya la historia</a></p>
+      <p><a href="#/creditos">Créditos</a> · <a href="#/apoyar">Apoya la historia</a> · <a href="#/archivo" class="enlace-archivo">${SELLO.abierto ? "Archivo 12:58" : "🔒 Archivo 12:58"}</a></p>
     </footer>`;
   }
   function tarjetaParte(p) {
@@ -265,7 +303,7 @@
     ambiente("acero", "");
     id = resolverModelo(id);
     const m = MODELOS[id];
-    const abierto = desbloqueado(m.aparece) || verClasificado[id];
+    const abierto = m.secreto ? SELLO.abierto : (desbloqueado(m.aparece) || verClasificado[id]);
     const parte = buscarParte(m.aparece);
     return `<section class="seccion entrada taller">
       <span class="etiqueta">Archivo BARK · Modelos 3D</span>
@@ -294,10 +332,13 @@
         <p>${esc(m.texto)}</p>
         <dl>${m.version ? `<dt>Versión</dt><dd>${esc(m.version)}</dd>` : ""}${m.ficha.filter(([a]) => !(a === "Momento" && m.version)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
       </div>` : `
-      <div class="visor3d clasificado">
+      ${m.secreto ? `<div class="visor3d clasificado sellado">
+        <div class="candado"><div><span>🔒</span>Archivo sellado.<br>Esta versión solo se ve con la llave del <b>Archivo 12:58</b>.
+        <br><a class="boton primario" href="#/archivo" style="margin-top:1rem">Buscar la llave</a></div></div>
+      </div>` : `<div class="visor3d clasificado">
         <div class="candado"><div><span>🔒</span>Expediente clasificado.<br>Se desbloquea al leer <b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : m.aparece)}</b>.
         <br><button class="boton" data-clasificado="${esc(id)}" style="margin-top:1rem">Verlo de todos modos (spoiler)</button></div></div>
-      </div>`}
+      </div>`}`}
     </section>${pie()}`;
   }
 
@@ -306,10 +347,10 @@
     const m = MODELOS[id];
     const cont = $("#visor3d");
     if (!cont) return;
-    import("./taller3d.js").then((mod) => {
+    Promise.all([import("./taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
       if (!document.body.contains(cont)) return;
       const visor = mod.montar(cont, {
-        archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
+        archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
         listo: (anims) => {
           const caja = $("#visor-anims");
@@ -596,6 +637,7 @@
         ${sig
           ? `<a class="siguiente" href="#/leer/${esc(sig.id)}"><span class="etiqueta">Sigue leyendo</span><strong>${esc(nombreParte(sig))} · ${esc(sig.titulo)}</strong><span style="color:var(--suave);font-size:.85rem">${sig.minutos} min</span></a>`
           : `<div class="siguiente"><span class="etiqueta">Fin de lo publicado</span><strong>El Capítulo ${HIST.capitulos.length + 1} viene en camino</strong><span style="color:var(--suave);font-size:.85rem">Sigue las redes para enterarte primero.</span></div>`}
+        ${p.id === "1.9" ? `<a class="siguiente archivo-gancho" href="#/archivo"><span class="etiqueta">Registro interno · 12:58:31</span><strong>${SELLO.abierto ? "Archivo 12:58 · Extra" : "🔒 Hay un archivo que BARK no le enseñó a Josh"}</strong><span style="color:var(--suave);font-size:.85rem">${SELLO.abierto ? "Ya tienes la llave." : "La llave está en Morse, en los comentarios de los videos."}</span></a>` : ""}
         <div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
           <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button>${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar</a>` : ""}</span></div>
         <div class="navegacion-partes">
@@ -728,6 +770,86 @@
     } catch (e) { /* cancelado */ }
   }
 
+  /* ---------- Archivo 12:58 ---------- */
+  const TABLA_MORSE = Object.entries(MORSE).map(([k, v]) => `<span><b>${v}</b> ${k.replace(/\./g, "·").replace(/-/g, "—")}</span>`).join("");
+  function vistaArchivo() {
+    ambiente("acero", "");
+    if (SELLO.abierto) {
+      const d = SELLO.datos;
+      return `<section class="seccion entrada archivo abierto">
+        <article class="texto archivo-texto">
+          <header class="parte-cabecera">
+            <span class="etiqueta">Extra · Archivo 12:58 · desbloqueado</span>
+            <h1>${esc(d.titulo.replace(/^Extra\s*·\s*/, ""))}</h1>
+            <div class="meta">${d.minutos} min de lectura · ${esc(CFG.autor)}</div>
+          </header>
+          <div id="cuerpo">${d.html}</div>
+          <footer class="parte-fin">
+            <div class="fin-registro">FIN DEL ARCHIVO 12:58</div>
+            <div class="archivo-modelos">
+              ${(d.modelos || []).map((m) => `<a class="siguiente" href="#/taller/${esc(m.id)}"><span class="etiqueta">Taller 3D · desbloqueado</span><strong>${esc(m.nombre)} · ${esc(m.version)}</strong><span style="color:var(--suave);font-size:.85rem">${esc(m.texto)}</span></a>`).join("")}
+            </div>
+            <p class="archivo-nota">Guarda el secreto: que cada quien encuentre su llave.</p>
+            <button class="boton fantasma" data-cerrar-archivo>Cerrar el archivo en este dispositivo</button>
+          </footer>
+        </article>
+      </section>${pie()}`;
+    }
+    const hay = !!window.DC_SELLADO;
+    return `<section class="seccion entrada archivo">
+      <span class="etiqueta">Registro interno · BARK · no visible para el usuario</span>
+      <h1 class="seccion-titulo">Archivo 12:58</h1>
+      <pre class="archivo-log">12:58:31  [3.9] Cámara lateral: 2 firmas térmicas en techo de talleres.
+12:58:34  [4.0] No se lo digas todavía.
+12:58:35  <span>████ ARCHIVO SELLADO ████</span></pre>
+      <p class="seccion-intro">Hay algo que BARK no le quiso enseñar a Josh: lo que pasó con Sofía y Mateo después de entrar al taller.</p>
+      <p class="seccion-intro">La llave está repartida en <b>código Morse</b> en los comentarios de los videos de la historia. Cada fragmento trae su número: júntalos en orden y escríbelos aquí, en letras o en Morse.</p>
+      ${hay ? `<form class="llave-form" id="form-llave" autocomplete="off">
+        <label class="etiqueta" for="llave">Llave</label>
+        <input id="llave" class="llave-input" inputmode="text" spellcheck="false" placeholder="-.. . ... / ...  o  letras">
+        <div class="morse-teclas">
+          <button type="button" class="chip" data-m=".">·</button><button type="button" class="chip" data-m="-">—</button>
+          <button type="button" class="chip" data-m=" ">espacio</button><button type="button" class="chip" data-m=" / ">/ palabra</button>
+          <button type="button" class="chip" data-m="borrar">⌫</button>
+        </div>
+        <div class="llave-lectura" id="llave-lectura">Se lee: —</div>
+        <button class="boton primario" type="submit" id="btn-llave">Abrir el archivo</button>
+        <p class="llave-estado" id="llave-estado" aria-live="polite"></p>
+      </form>
+      <details class="tabla-morse"><summary>Tabla Morse</summary><div>${TABLA_MORSE}</div></details>`
+      : `<p class="llave-estado">El archivo todavía no se ha subido. Vuelve pronto.</p>`}
+    </section>${pie()}`;
+  }
+
+  function montarArchivo() {
+    const f = $("#form-llave");
+    if (!f) return;
+    const inp = $("#llave"), lect = $("#llave-lectura"), est = $("#llave-estado");
+    const pintar = () => { const t = leerLlave(inp.value); lect.textContent = "Se lee: " + (t || "—"); };
+    inp.addEventListener("input", pintar);
+    $(".morse-teclas").onclick = (ev) => {
+      const b = ev.target.closest("[data-m]");
+      if (!b) return;
+      inp.value = b.dataset.m === "borrar" ? inp.value.replace(/(\s\/\s|.)$/, "") : inp.value + b.dataset.m;
+      pintar();
+    };
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const btn = $("#btn-llave");
+      btn.disabled = true;
+      est.textContent = "BARK está probando la llave…";
+      try {
+        await abrirSello(inp.value);
+        aviso("Archivo 12:58 desbloqueado.");
+        ruta();
+      } catch (e) {
+        est.textContent = e.message === "sin-archivo" ? "Este navegador no puede abrir el archivo. Prueba con otro." : "Llave incorrecta. BARK registró el intento.";
+        f.classList.remove("temblor"); void f.offsetWidth; f.classList.add("temblor");
+        btn.disabled = false;
+      }
+    };
+  }
+
   /* ---------- Enrutador ---------- */
   function ruta() {
     if (limpiarLector) { limpiarLector(); limpiarLector = null; }
@@ -745,19 +867,21 @@
       case "musica": html = vistaMusica(); break;
       case "apoyar": html = vistaApoyar(); break;
       case "creditos": html = vistaCreditos(); break;
+      case "archivo": html = vistaArchivo(); break;
       default: location.hash = "#/"; return;
     }
     if (!html) return;
     app.innerHTML = html;
     $$(".menu a, .tabbar a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
     if (seccion === "taller") montarTaller(arg);
+    if (seccion === "archivo") { montarArchivo(); document.title = "Archivo 12:58 · Día Cero: Carne y Acero"; }
     if (seccion === "leer") {
       montarLector(arg);
       const p = buscarParte(arg);
       document.title = `${nombreParte(p)} ${p.titulo} · Día Cero: Carne y Acero`;
     } else {
       scrollTo({ top: 0, behavior: "instant" });
-      document.title = "Día Cero: Carne y Acero";
+      if (seccion !== "archivo") document.title = "Día Cero: Carne y Acero";
     }
     pintarReproductor();
   }
@@ -781,6 +905,13 @@
         .catch(() => aviso("No se pudo copiar. Mantén presionado el número para copiarlo."));
       return;
     }
+    if (ev.target.closest("[data-cerrar-archivo]")) {
+      guardado.escribir("llave", null);
+      Object.values(SELLO.urls).forEach((u) => URL.revokeObjectURL(u));
+      Object.assign(SELLO, { abierto: false, llave: null, datos: null, urls: {} });
+      location.reload();
+      return;
+    }
     const cl = ev.target.closest("[data-clasificado]");
     if (cl) { verClasificado[cl.dataset.clasificado] = true; ruta(); return; }
     const pa = $("#panel-ajustes");
@@ -793,5 +924,7 @@
   });
 
   addEventListener("hashchange", ruta);
-  ruta();
+  const llaveGuardada = guardado.leer("llave", null);
+  if (llaveGuardada && window.DC_SELLADO) abrirSello(llaveGuardada).catch(() => guardado.escribir("llave", null)).finally(ruta);
+  else ruta();
 })();

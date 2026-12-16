@@ -74,34 +74,65 @@ window.DC_MODELOS3D = [
 "texto": "Dos guadañas encadenadas a las patas delanteras, como en el 1.6."
 },
 {
-"id": "camion",
-"familia": "camion",
+"id": "autobus_blindado",
+"familia": "autobus",
 "grupo": "maquinas",
-"nombre": "El camión",
-"version": "Blindado",
+"nombre": "Autobús blindado",
+"version": "Antes de escapar",
 "aparece": "1.9",
-"archivo": "modelos/camion.glb",
-"inicial": "motor",
-"zoom": 0.72,
-"velocidades": {
-"avanzar": 4.4
-},
+"archivo": "modelos/autobus_blindado.glb",
+"inicial": "avanzar",
+"velocidades": {},
 "nombres": {
 "avanzar": "Avanzar",
-"motor": "Motor encendido",
 "abrir_puerta": "Abrir la puerta"
 },
 "ficha": [
 [
-"Asientos",
-"42"
+"Conductor",
+"Arañoide V1"
+],
+[
+"Pasajeros",
+"21"
 ],
 [
 "Blindaje",
-"80 %"
+"Puertas de coche y cadena"
 ]
 ],
-"texto": "Un armadillo de puertas de carro amarradas con cadena."
+"texto": "Autobús escolar fortificado: puertas de coche soldadas en varios colores, mallas en las ventanas, cadenas tensadas y una pala quitanieves de fierro oxidado. Arriba, lo poco que juntaron atado con cuerdas."
+},
+{
+"id": "autobus_atacado",
+"familia": "autobus",
+"grupo": "maquinas",
+"nombre": "Autobús blindado",
+"version": "Después del asalto",
+"aparece": "1.9",
+"archivo": "modelos/autobus_atacado.glb",
+"inicial": "balanceo",
+"velocidades": {},
+"nombres": {
+"avanzar": "Avanzar",
+"abrir_puerta": "Abrir la puerta",
+"balanceo": "Puerta y cadena colgando"
+},
+"ficha": [
+[
+"Conductor",
+"Arañoide V1"
+],
+[
+"Pasajeros",
+"21"
+],
+[
+"Blindaje",
+"Puertas de coche y cadena"
+]
+],
+"texto": "El mismo autobús tras abrirse paso por la reja: lámina abollada, cadenas rotas, una puerta colgando, el parabrisas estrellado y biomasa oscura con huellas de manos sobre la pintura amarilla."
 },
 {
 "id": "josh_1",
@@ -121,8 +152,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Tubo y guillotina",
+"ataque_2": "Tajo de revés",
 "especial": "Especial"
 },
 "ficha": [
@@ -135,7 +166,7 @@ window.DC_MODELOS3D = [
 "Tubo de acero"
 ]
 ],
-"texto": ""
+"texto": "Medio metro de tubo de acero que le arrancó a la butaca que bailaba mucho. Se toca el auricular cuando BARK le habla."
 },
 {
 "id": "josh_2",
@@ -155,8 +186,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Tubo y guillotina",
+"ataque_2": "Tajo de revés",
 "especial": "Especial"
 },
 "ficha": [
@@ -169,14 +200,14 @@ window.DC_MODELOS3D = [
 "Hoja de guillotina con mango de cinta y Tubo de acero"
 ]
 ],
-"texto": ""
+"texto": "El tubo en la izquierda para empujar, la hoja de la guillotina en la derecha para terminar. Diecisiete vueltas de cinta en el mango."
 },
 {
 "id": "josh_3",
 "familia": "josh",
 "grupo": "humanos",
 "nombre": "Josh",
-"version": "1.3 · Brazos de libros",
+"version": "1.3 · Placa y brazos de libros",
 "aparece": "1.3",
 "archivo": "modelos/personajes/josh_3.glb",
 "inicial": "caminar",
@@ -189,8 +220,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Tubo y guillotina",
+"ataque_2": "Tajo de revés",
 "especial": "Especial"
 },
 "ficha": [
@@ -203,7 +234,7 @@ window.DC_MODELOS3D = [
 "Hoja de guillotina con mango de cinta y Tubo de acero"
 ]
 ],
-"texto": ""
+"texto": "Libros de Cálculo enrollados en los antebrazos con cinta de aislar y la placa de polietileno con las cuatro rayas de las uñas de la explanada."
 },
 {
 "id": "vale_1",
@@ -223,8 +254,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Patada frontal",
+"ataque_2": "Patada lateral",
 "especial": "Especial"
 },
 "ficha": [
@@ -237,14 +268,14 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": ""
+"texto": "Uniforme de entrenamiento y la trenza larga. Cuarenta y tres zancadas en los cien metros; si son cuarenta y cuatro, algo salió mal."
 },
 {
 "id": "vale_2",
 "familia": "vale",
 "grupo": "humanos",
 "nombre": "Vale",
-"version": "1.6 · Ballesta y lápices",
+"version": "1.6 · Ballesta, placa y varillas",
 "aparece": "1.6",
 "archivo": "modelos/personajes/vale_2.glb",
 "inicial": "caminar",
@@ -257,8 +288,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Disparar",
+"ataque_2": "Patada lateral",
 "especial": "Especial"
 },
 "ficha": [
@@ -271,7 +302,7 @@ window.DC_MODELOS3D = [
 "Ballesta plegable con lápices"
 ]
 ],
-"texto": ""
+"texto": "La ballesta de Josh, lápices sin punta en la bolsa, nueve varillas de soldadura a la espalda y la quinta placa bien apretada."
 },
 {
 "id": "elena_1",
@@ -291,8 +322,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Chorro de extintor",
+"ataque_2": "Golpe con el extintor",
 "especial": "Especial"
 },
 "ficha": [
@@ -305,14 +336,14 @@ window.DC_MODELOS3D = [
 "Extintor de 4.5 kg"
 ]
 ],
-"texto": ""
+"texto": "El extintor rojo de cuatro kilos y medio, el llavero de llaves maestras y la lista de asistencia doblada en la chamarra."
 },
 {
 "id": "elena_2",
 "familia": "elena",
 "grupo": "humanos",
 "nombre": "Elena",
-"version": "1.3 · Brazos de libros",
+"version": "1.3 · Placa y libros",
 "aparece": "1.3",
 "archivo": "modelos/personajes/elena_2.glb",
 "inicial": "caminar",
@@ -325,8 +356,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Chorro de extintor",
+"ataque_2": "Golpe con el extintor",
 "especial": "Especial"
 },
 "ficha": [
@@ -339,7 +370,41 @@ window.DC_MODELOS3D = [
 "Extintor de 4.5 kg"
 ]
 ],
-"texto": ""
+"texto": "Placa al pecho y libros en los antebrazos con cinta canela."
+},
+{
+"id": "elena_3",
+"familia": "elena",
+"grupo": "humanos",
+"nombre": "Elena",
+"version": "1.6 · Machete y extintor al hombro",
+"aparece": "1.6",
+"archivo": "modelos/personajes/elena_3.glb",
+"inicial": "caminar",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.3,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"ataque": "Machete",
+"ataque_2": "Revés",
+"especial": "Especial"
+},
+"ficha": [
+[
+"Momento",
+"1.3 · Brazos de libros"
+],
+[
+"Arma",
+"Extintor de 4.5 kg"
+]
+],
+"texto": "Machete de monte con la etiqueta del precio y el extintor colgado al hombro con una correa de mochila."
 },
 {
 "id": "mateo_1",
@@ -359,8 +424,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Golpear",
+"ataque_2": "Embestida con el hombro",
 "especial": "Especial"
 },
 "ficha": [
@@ -373,14 +438,14 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": ""
+"texto": "Uno noventa y seis, las manos vendadas para entrenar y la sudadera de box rota en un hombro. Cruza los brazos y respira como si hubiera cargado el edificio."
 },
 {
 "id": "mateo_2",
 "familia": "mateo",
 "grupo": "humanos",
 "nombre": "Mateo",
-"version": "1.3 · Libros y vendas",
+"version": "1.3 · Placa y libros con vendas",
 "aparece": "1.3",
 "archivo": "modelos/personajes/mateo_2.glb",
 "inicial": "caminar",
@@ -393,8 +458,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Golpear",
+"ataque_2": "Embestida con el hombro",
 "especial": "Especial"
 },
 "ficha": [
@@ -407,14 +472,14 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": ""
+"texto": "Dos libros en los antebrazos, apretados con sus propias vendas, y la placa que él mismo le ajustó a Sofía con cuidado."
 },
 {
 "id": "mateo_3",
 "familia": "mateo",
 "grupo": "humanos",
 "nombre": "Mateo",
-"version": "1.7 · El arañazo",
+"version": "1.7 · La barreta",
 "aparece": "1.7",
 "archivo": "modelos/personajes/mateo_3.glb",
 "inicial": "caminar",
@@ -427,8 +492,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Golpear",
+"ataque_2": "Embestida con el hombro",
 "especial": "Especial"
 },
 "ficha": [
@@ -441,6 +506,20 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
+"texto": "La barreta en la derecha. La izquierda pegada al estómago: el libro abierto en canal y, debajo, el arañazo que no dejó ver."
+},
+{
+"id": "mateo_entre",
+"familia": "mateo",
+"grupo": "humanos",
+"nombre": "Mateo",
+"version": "Archivo sellado",
+"aparece": "extra",
+"secreto": true,
+"archivo": null,
+"inicial": "reposo",
+"nombres": {},
+"ficha": [],
 "texto": ""
 },
 {
@@ -461,8 +540,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Golpe con el botiquín",
+"ataque_2": "Revés",
 "especial": "Especial"
 },
 "ficha": [
@@ -475,14 +554,14 @@ window.DC_MODELOS3D = [
 "Botiquín"
 ]
 ],
-"texto": ""
+"texto": "El botiquín, la libreta roja de letra apretada y un reloj de manecillas demasiado grande para su muñeca."
 },
 {
 "id": "sofia_2",
 "familia": "sofia",
 "grupo": "humanos",
 "nombre": "Sofía",
-"version": "1.5 · Bata de laboratorio",
+"version": "1.5 · Bata, placa y jeringa",
 "aparece": "1.5",
 "archivo": "modelos/personajes/sofia_2.glb",
 "inicial": "caminar",
@@ -495,8 +574,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Jeringa",
+"ataque_2": "Botiquín",
 "especial": "Especial"
 },
 "ficha": [
@@ -509,40 +588,20 @@ window.DC_MODELOS3D = [
 "Jeringa"
 ]
 ],
-"texto": ""
+"texto": "Bata, pantalón quirúrgico, la placa y una jeringa contra la luz. El botiquín en la otra mano."
 },
 {
-"id": "sofia_3",
+"id": "sofia_entre",
 "familia": "sofia",
 "grupo": "humanos",
 "nombre": "Sofía",
-"version": "1.8 · Infectada",
-"aparece": "1.8",
-"archivo": "modelos/personajes/sofia_3.glb",
-"inicial": "caminar",
-"zoom": 1.55,
-"velocidades": {
-"caminar": 0.68,
-"correr": 4.0
-},
-"nombres": {
-"reposo": "Reposo",
-"caminar": "Caminar",
-"correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
-},
-"ficha": [
-[
-"Momento",
-"1.8 · Infectada"
-],
-[
-"Arma",
-"Garras"
-]
-],
+"version": "Archivo sellado",
+"aparece": "extra",
+"secreto": true,
+"archivo": null,
+"inicial": "reposo",
+"nombres": {},
+"ficha": [],
 "texto": ""
 },
 {
@@ -550,8 +609,8 @@ window.DC_MODELOS3D = [
 "familia": "ivan",
 "grupo": "humanos",
 "nombre": "Iván",
-"version": "1.1 · La mordida",
-"aparece": "1.1",
+"version": "1.2 · La mordida",
+"aparece": "1.2",
 "archivo": "modelos/personajes/ivan_1.glb",
 "inicial": "caminar",
 "zoom": 1.55,
@@ -577,7 +636,7 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": ""
+"texto": "La mordida de las 11:24 en el antebrazo y las muñecas amarradas, por si acaso. Él mismo extendió los brazos."
 },
 {
 "id": "ivan_2",
@@ -631,8 +690,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Picar con el cuchillo",
+"ataque_2": "Empujón",
 "especial": "Especial"
 },
 "ficha": [
@@ -652,7 +711,7 @@ window.DC_MODELOS3D = [
 "familia": "fernanda",
 "grupo": "humanos",
 "nombre": "Fernanda",
-"version": "1.9 · Arremangada",
+"version": "1.9 · El cuchillo",
 "aparece": "1.9",
 "archivo": "modelos/personajes/fernanda_2.glb",
 "inicial": "caminar",
@@ -665,8 +724,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Picar con el cuchillo",
+"ataque_2": "Empujón",
 "especial": "Especial"
 },
 "ficha": [
@@ -679,7 +738,7 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": ""
+"texto": "Arremangada, con el cuchillo cebollero que Josh le dio con el mango por delante. Le tiembla, pero no lo baja."
 },
 {
 "id": "zet",
@@ -985,7 +1044,7 @@ window.DC_MODELOS3D = [
 "Garras"
 ]
 ],
-"texto": "Diego, el primero: todavía con la credencial colgando del cuello, la sudadera rota y un zapato menos."
+"texto": "Diego, el primero: la credencial girando en el cordón y la cabeza en un ángulo que un cuello no debería permitir. Mastica aire."
 },
 {
 "id": "corredor",
@@ -1019,7 +1078,7 @@ window.DC_MODELOS3D = [
 "Garras"
 ]
 ],
-"texto": ""
+"texto": "Corre como quien entrenó toda la vida: los brazos bien puestos y el número de competidor todavía en el pecho."
 },
 {
 "id": "bata",
@@ -1039,8 +1098,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Desgarrar",
+"ataque_2": "Embestida",
 "especial": "Especial"
 },
 "ficha": [
@@ -1053,7 +1112,7 @@ window.DC_MODELOS3D = [
 "Garras"
 ]
 ],
-"texto": ""
+"texto": "La doctora Paredes. No mordía: desgarraba. En reposo golpea la puerta del cuarto frío con las palmas abiertas."
 },
 {
 "id": "guardia",
@@ -1087,7 +1146,7 @@ window.DC_MODELOS3D = [
 "Garras"
 ]
 ],
-"texto": ""
+"texto": "Don Ramiro: la pierna derecha doblada hacia donde no se dobla, un paso firme y otro arrastrado. La radio sigue pidiendo reporte."
 },
 {
 "id": "eco",
@@ -1257,7 +1316,7 @@ window.DC_MODELOS3D = [
 "Garras"
 ]
 ],
-"texto": ""
+"texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."
 },
 {
 "id": "dron_mensajero",
