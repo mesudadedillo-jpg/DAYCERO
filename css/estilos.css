@@ -448,3 +448,44 @@ body.modo-lector .pie { display: none; }
   .creditos dd { margin-bottom: .6rem; }
   .filtros .interruptor { margin-left: 0; }
 }
+
+/* ---------- Redes, donaciones y menú móvil (v2) ---------- */
+.ico { width: 1.15em; height: 1.15em; flex: none; }
+.red small { font-weight: 400; color: var(--suave); font-size: .8em; }
+.red-tiktok:hover { border-color: #25f4ee; }
+.red-instagram:hover { border-color: #e1306c; }
+.red-youtube:hover { border-color: #ff0033; }
+.red-discord:hover { border-color: #5865f2; }
+.tarjeta-red { display: flex; gap: 1rem; align-items: flex-start; text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
+.tarjeta-red:hover { transform: translateY(-2px); }
+.tarjeta-red .ico { width: 2.2rem; height: 2.2rem; margin-top: .2rem; }
+.tarjeta-red h3 { margin: 0; }
+.tarjeta-red .usuario { font-family: var(--f-mono); font-size: .8rem; color: var(--bark); }
+.tarjeta-red p { margin: .4rem 0 0; color: var(--suave); font-size: .9rem; }
+.red-tiktok .ico { color: #25f4ee; } .red-instagram .ico { color: #e1306c; }
+.red-youtube .ico { color: #ff0033; } .red-discord .ico { color: #5865f2; }
+.donacion.destacada { border-color: var(--carne); box-shadow: 0 0 0 1px var(--carne) inset, 0 10px 40px -20px var(--carne); }
+.datos-banco { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: .5rem 0 1rem; }
+.datos-banco dt { color: var(--suave); }
+.datos-banco dd { margin: 0; font-weight: 600; }
+.datos-banco .clabe { font-family: var(--f-mono); letter-spacing: .05em; user-select: all; word-break: break-all; }
+.aviso-apoyo { border-style: dashed; }
+
+@media (max-width: 820px) {
+  /* El menú pasa a una barra fija abajo, al alcance del pulgar */
+  /* sin backdrop-filter: si no, la barra fija de abajo quedaría atrapada dentro de la cabecera */
+  .cabecera { flex-direction: row; align-items: center; backdrop-filter: none; background: rgba(11, 13, 16, .95); }
+  .menu {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; margin: 0;
+    justify-content: space-around; gap: 0; overflow: visible;
+    padding: .35rem .3rem max(.35rem, env(safe-area-inset-bottom));
+    background: rgba(11, 13, 16, .94); backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .menu a { flex: 1; text-align: center; font-size: .78rem; padding: .55rem .2rem; border-radius: 10px; }
+  body.modo-lector .menu { display: none; }
+  .reproductor { bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+  body.modo-lector .reproductor { bottom: max(.8rem, env(safe-area-inset-bottom)); }
+  .aviso { bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
+  .pie { padding-bottom: 10rem; }
+}
