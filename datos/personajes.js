@@ -78,7 +78,15 @@ window.DC_PERSONAJES = [
     frase: "Aquí 3.9. Comienzo despeje.",
     descripcion: "Domo de acero verde con ocho patas, diseñado para caminar entre cultivos sin pisar una mata. Lo maneja BARK 3.9, con la voz de hace un año.",
     arma: "Dos guadañas encadenadas y lo que encuentra en el camino",
-    imagen: "img/personajes/aranoide.jpg", modelo3d: ""
+    imagen: "img/personajes/aranoide.jpg", modelo3d: "#/taller/aranoide"
+  },
+  {
+    id: "camion", nombre: "El camión", grupo: "maquina", aparece: "1.9", color: "#2f6fd6",
+    rol: "La salida", edad: "Camión de la universidad · 42 asientos",
+    frase: "Camión listo.",
+    descripcion: "El camión azul que llevaba a los equipos a los torneos. Se quedó porque tenía descompuesto el aire. El Arañoide lo blindó con puertas de carro amarradas con cadena: un Tsuru rojo, una camioneta blanca y dos puertas de un taxi.",
+    arma: "Su propio peso",
+    imagen: "img/escenas/camion-armadillo.jpg", modelo3d: "#/taller/camion"
   },
   {
     id: "zet", nombre: "Zet", grupo: "secundario", aparece: "1.9", color: "#8b929b",

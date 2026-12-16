@@ -1,6 +1,6 @@
 /* ==========================================================
    Día Cero: Carne y Acero — app del lector
-   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/musica  #/apoyar  #/creditos
+   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/taller/aranoide  #/musica  #/apoyar  #/creditos
    ========================================================== */
 (function () {
   "use strict";
@@ -213,6 +213,116 @@
     </div>`;
   }
 
+  /* ---------- Consola de BARK (inicio) ---------- */
+  function consolaBark() {
+    const ultima = estado.ultima && buscarParte(estado.ultima);
+    const sig = ultima && estado.leidos.has(ultima.id) ? partes[indiceParte(ultima.id) + 1] : ultima;
+    const lineas = [
+      "11:07:02  Actualización interrumpida por el sistema.",
+      "11:07:03  Agresiones reportadas: 19 colonias. Hospitales: sin respuesta.",
+      "11:07:04  Transmisión del estadio: cortada."
+    ];
+    let accion;
+    if (!ultima) {
+      lineas.push("11:07:05  Usuario nuevo detectado. Recomendación: empezar por el prólogo.");
+      accion = `<a class="boton primario" href="#/leer/${esc(partes[0] ? partes[0].id : "")}">Abrir el archivo</a>`;
+    } else if (sig) {
+      lineas.push(`11:07:05  Último registro del usuario: ${nombreParte(ultima)} «${ultima.titulo}».`);
+      lineas.push(`11:07:06  Recomendación: continuar con ${nombreParte(sig)}. Ahora.`);
+      accion = `<a class="boton primario" href="#/leer/${esc(sig.id)}">Continuar · ${esc(nombreParte(sig))}</a>`;
+    } else {
+      lineas.push("11:07:05  Archivo completo. Esperando el siguiente capítulo.");
+      accion = `<a class="boton" href="#/taller">Ver el Taller 3D</a>`;
+    }
+    return `<div class="consola-bark">
+      <div class="consola-cab"><span class="led"></span><span class="etiqueta">BARK 4.0 · en línea</span></div>
+      <pre>${lineas.map(esc).join("\n")}</pre>
+      <div class="consola-accion">${accion}</div>
+    </div>`;
+  }
+
+  /* ---------- Taller 3D ---------- */
+  const MODELOS = {
+    aranoide: {
+      nombre: "Arañoide V1", aparece: "1.6", archivo: "modelos/aranoide.glb", inicial: "caminar",
+      velocidades: { caminar: 1.7, cojear: 0.9 },
+      nombres: { caminar: "Caminar", cojear: "Cojear", reposo: "Reposo", ataque: "Ataque" },
+      ficha: [["Altura del domo", "1.20 m"], ["Patas", "8, articuladas en 4 tramos"], ["Control", "BARK 3.9"], ["Origen", "Robot agrícola"]],
+      texto: "Lo diseñé para caminar entre surcos sin pisar una sola mata. En «Cojear» arrastra la pata trasera izquierda, la que ya cojeaba en el 1.7."
+    },
+    camion: {
+      nombre: "El camión", aparece: "1.9", archivo: "modelos/camion.glb", inicial: "motor", zoom: 0.72,
+      velocidades: { avanzar: 4.4 },
+      nombres: { avanzar: "Avanzar", motor: "Motor encendido", abrir_puerta: "Abrir la puerta" },
+      ficha: [["Asientos", "42"], ["Blindaje", "80 %"], ["Conductor", "Arañoide V1"], ["Pasajeros", "21"]],
+      texto: "Un armadillo de puertas de carro amarradas con cadena: un Tsuru rojo, una camioneta blanca y dos puertas de un taxi con el número todavía pintado. Ventanas de lámina y una sola rendija al frente para ver."
+    }
+  };
+  let verClasificado = {};
+  let limpiarTaller = null;
+
+  function vistaTaller(id) {
+    ambiente("acero", "");
+    if (!MODELOS[id]) id = "aranoide";
+    const m = MODELOS[id];
+    const abierto = desbloqueado(m.aparece) || verClasificado[id];
+    const parte = buscarParte(m.aparece);
+    return `<section class="seccion entrada taller">
+      <span class="etiqueta">Archivo BARK · Modelos 3D</span>
+      <h1 class="seccion-titulo">Taller de BARK</h1>
+      <div class="filtros">
+        ${Object.entries(MODELOS).map(([k, v]) => `<a class="chip ${k === id ? "activo" : ""}" href="#/taller/${k}">${esc(v.nombre)}</a>`).join("")}
+      </div>
+      ${abierto ? `
+      <div class="visor3d" id="visor3d">
+        <canvas aria-label="Modelo 3D de ${esc(m.nombre)}"></canvas>
+        <div class="visor-carga"><span class="led"></span> BARK está cargando el modelo… <b id="visor-pct"></b></div>
+        <div class="visor-error">No pude abrir el modelo. Revisa tu conexión y recarga.</div>
+        <span class="visor-ayuda">Arrastra para girar · pellizca para acercar</span>
+        <button class="icono-btn visor-completo" id="visor-completo" aria-label="Pantalla completa">⤢</button>
+      </div>
+      <div class="visor-anims" id="visor-anims"></div>
+      <div class="taller-info">
+        <p>${esc(m.texto)}</p>
+        <dl>${m.ficha.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+      </div>` : `
+      <div class="visor3d clasificado">
+        <div class="candado"><div><span>🔒</span>Expediente clasificado.<br>Se desbloquea al leer <b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : m.aparece)}</b>.
+        <br><button class="boton" data-clasificado="${esc(id)}" style="margin-top:1rem">Verlo de todos modos (spoiler)</button></div></div>
+      </div>`}
+    </section>${pie()}`;
+  }
+
+  function montarTaller(id) {
+    if (!MODELOS[id]) id = "aranoide";
+    const m = MODELOS[id];
+    const cont = $("#visor3d");
+    if (!cont) return;
+    import("./taller3d.js").then((mod) => {
+      if (!document.body.contains(cont)) return;
+      const visor = mod.montar(cont, {
+        archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom,
+        progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
+        listo: (anims) => {
+          const caja = $("#visor-anims");
+          if (!caja) return;
+          caja.innerHTML = anims.map((a) => `<button class="chip ${a === m.inicial ? "activo" : ""}" data-anim="${esc(a)}">${esc(m.nombres[a] || a)}</button>`).join("");
+          caja.onclick = (ev) => {
+            const b = ev.target.closest("[data-anim]");
+            if (!b) return;
+            visor.animar(b.dataset.anim);
+            $$("[data-anim]", caja).forEach((x) => x.classList.toggle("activo", x === b));
+          };
+        }
+      });
+      $("#visor-completo").onclick = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (cont.requestFullscreen) cont.requestFullscreen().catch(() => {});
+      };
+      limpiarTaller = () => visor.limpiar();
+    }).catch(() => cont.classList.add("error"));
+  }
+
   /* ---------- Vistas ---------- */
   function vistaInicio() {
     ambiente("inicio", "img/portada.jpg");
@@ -243,11 +353,7 @@
     </section>
 
     <section class="seccion">
-      <span class="etiqueta">Registro de sistema</span>
-      <pre class="registro-inicio">11:07:02  Actualización interrumpida por el sistema.
-11:07:03  Agresiones reportadas: 19 colonias. Hospitales: sin respuesta.
-11:07:04  Transmisión del estadio: cortada.
-11:07:05  Recomendación al usuario: salir del edificio. Ahora.</pre>
+      ${consolaBark()}
     </section>
 
     ${redesHTML(true) ? `<section class="seccion seccion-redes">
@@ -259,6 +365,7 @@
     </section>` : ""}
 
     <section class="seccion" id="leer">
+      <span class="etiqueta">Archivo BARK · Registros</span>
       <h2 class="seccion-titulo">La historia</h2>
       <p class="seccion-intro">Se publica por capítulos y aquí la lees completa y gratis. Tu avance se guarda en este navegador.</p>
       ${capitulosHTML()}
@@ -337,7 +444,8 @@
     const lista = PERS.filter((p) => filtroPersonajes === "todos" || p.grupo === filtroPersonajes);
     const abiertos = PERS.filter((p) => desbloqueado(p.aparece)).length;
     return `<section class="seccion entrada">
-      <h1 class="seccion-titulo">Personajes</h1>
+      <span class="etiqueta">Archivo BARK · Expedientes</span>
+      <h1 class="seccion-titulo">Expedientes</h1>
       <p class="seccion-intro">Llevas ${abiertos} de ${PERS.length} tarjetas. Cada una se desbloquea al llegar a la parte donde aparece.</p>
       <div class="filtros">
         ${filtros.map(([id, t]) => `<button class="chip ${filtroPersonajes === id ? "activo" : ""}" data-filtro="${id}">${t}</button>`).join("")}
@@ -615,6 +723,7 @@
   /* ---------- Enrutador ---------- */
   function ruta() {
     if (limpiarLector) { limpiarLector(); limpiarLector = null; }
+    if (limpiarTaller) { limpiarTaller(); limpiarTaller = null; }
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [seccion, arg] = h.split("/");
     let html;
@@ -624,6 +733,7 @@
       case "capitulos": html = vistaCapitulos(); break;
       case "leer": document.body.classList.add("modo-lector"); html = vistaLeer(arg); break;
       case "personajes": html = vistaPersonajes(); break;
+      case "taller": html = vistaTaller(arg); break;
       case "musica": html = vistaMusica(); break;
       case "apoyar": html = vistaApoyar(); break;
       case "creditos": html = vistaCreditos(); break;
@@ -631,7 +741,8 @@
     }
     if (!html) return;
     app.innerHTML = html;
-    $$(".menu a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
+    $$(".menu a, .tabbar a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
+    if (seccion === "taller") montarTaller(arg);
     if (seccion === "leer") {
       montarLector(arg);
       const p = buscarParte(arg);
@@ -662,6 +773,8 @@
         .catch(() => aviso("No se pudo copiar. Mantén presionado el número para copiarlo."));
       return;
     }
+    const cl = ev.target.closest("[data-clasificado]");
+    if (cl) { verClasificado[cl.dataset.clasificado] = true; ruta(); return; }
     const pa = $("#panel-ajustes");
     if (pa && !pa.hidden && !ev.target.closest("#panel-ajustes, #btn-ajustes")) pa.hidden = true;
   });

@@ -429,6 +429,55 @@ body.modo-lector .pie { display: none; }
 .aviso.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .aviso button { background: none; border: none; text-decoration: underline; font-weight: 700; color: #111; margin-left: .4rem; }
 
+/* ---------- Consola de BARK ---------- */
+.consola-bark {
+  border: 1px solid rgba(61,165,255,.35); border-radius: var(--radio); overflow: hidden;
+  background: linear-gradient(180deg, rgba(61,165,255,.08), rgba(11,13,16,.85));
+  box-shadow: 0 0 30px rgba(61,165,255,.08) inset;
+}
+.consola-cab { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-bottom: 1px solid rgba(61,165,255,.2); }
+.consola-bark pre { margin: 0; padding: 1rem; font-family: var(--f-mono); font-size: .8rem; line-height: 1.7; color: #b9dcff; white-space: pre-wrap; }
+.consola-accion { padding: 0 1rem 1rem; }
+.led { width: .55rem; height: .55rem; border-radius: 50%; background: var(--bark); box-shadow: 0 0 10px var(--bark); animation: led 1.6s ease-in-out infinite; display: inline-block; }
+@keyframes led { 50% { opacity: .35; } }
+
+/* ---------- Taller 3D ---------- */
+.taller .filtros { margin-bottom: 1rem; }
+a.chip { text-decoration: none; }
+.visor3d {
+  position: relative; aspect-ratio: 16 / 10; max-height: 72vh; width: 100%;
+  border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #2a3038 0%, #121519 70%);
+  touch-action: none;
+}
+.visor3d canvas { display: block; width: 100%; height: 100%; }
+.visor3d:fullscreen { max-height: none; border-radius: 0; }
+.visor-carga, .visor-error {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1rem;
+  font-family: var(--f-mono); font-size: .8rem; color: #b9dcff; pointer-events: none;
+}
+.visor-carga { grid-auto-flow: column; gap: .6rem; place-content: center; }
+.visor-error { display: none; color: var(--carne); }
+.visor3d.cargado .visor-carga { display: none; }
+.visor3d.error .visor-carga { display: none; }
+.visor3d.error .visor-error { display: grid; }
+.visor-ayuda {
+  position: absolute; left: .8rem; bottom: .7rem; font-size: .72rem; color: var(--suave);
+  background: rgba(11,13,16,.7); padding: .3rem .6rem; border-radius: 999px; pointer-events: none;
+}
+.visor-completo { position: absolute; right: .7rem; top: .7rem; }
+.visor-anims { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; min-height: 2.4rem; }
+.taller-info { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
+.taller-info p { margin: 0; color: var(--suave); font-family: var(--f-texto); }
+.taller-info dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; font-size: .88rem; }
+.taller-info dt { color: var(--suave); font-family: var(--f-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; padding-top: .15rem; }
+.taller-info dd { margin: 0; font-weight: 600; }
+.visor3d.clasificado { display: grid; place-items: center; }
+.visor3d.clasificado .candado { position: static; background: none; text-align: center; }
+
+/* ---------- Barra inferior (solo celular) ---------- */
+.tabbar { display: none; }
+
 /* ---------- Animaciones ---------- */
 .entrada { animation: entrar .5s ease both; }
 @keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -447,6 +496,22 @@ body.modo-lector .pie { display: none; }
   .creditos dl { grid-template-columns: 1fr; gap: .1rem; }
   .creditos dd { margin-bottom: .6rem; }
   .filtros .interruptor { margin-left: 0; }
+  .menu { display: none; }
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: rgba(11,13,16,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--linea);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabbar a { display: grid; justify-items: center; gap: .1rem; padding: .5rem 0 .55rem; font-size: .68rem; color: var(--suave); text-decoration: none; }
+  .tabbar a .ti { font-size: 1.1rem; line-height: 1; }
+  .tabbar a.activa { color: var(--texto); }
+  .tabbar a.activa .ti { color: var(--carne); }
+  body.modo-lector .tabbar { display: none; }
+  .reproductor { bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  body.modo-lector .reproductor { bottom: max(.8rem, env(safe-area-inset-bottom)); }
+  .aviso { bottom: 9rem; }
+  .visor3d { aspect-ratio: 4 / 5; }
+  .taller-info { grid-template-columns: 1fr; }
 }
 
 /* ---------- Redes, donaciones y menú móvil (v2) ---------- */
