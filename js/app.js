@@ -1,0 +1,628 @@
+/* ==========================================================
+   Día Cero: Carne y Acero — app del lector
+   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/musica  #/apoyar  #/creditos
+   ========================================================== */
+(function () {
+  "use strict";
+
+  const CFG = window.DC_CONFIG || {};
+  const HIST = window.DC_HISTORIA || { capitulos: [] };
+  const PERS = window.DC_PERSONAJES || [];
+  const MUSICA = window.DC_MUSICA || [];
+  const ESCENAS = window.DC_ESCENAS || {};
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const app = $("#app");
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- Almacenamiento (puede fallar en modo privado) ---------- */
+  const guardado = {
+    leer(clave, defecto) {
+      try { const v = localStorage.getItem("dc_" + clave); return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; }
+    },
+    escribir(clave, valor) {
+      try { localStorage.setItem("dc_" + clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ }
+    }
+  };
+  const estado = {
+    leidos: new Set(guardado.leer("leidos", [])),
+    posiciones: guardado.leer("posiciones", {}),
+    ultima: guardado.leer("ultima", null),
+    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false }, guardado.leer("ajustes", {}))
+  };
+  const guardarTodo = () => {
+    guardado.escribir("leidos", Array.from(estado.leidos));
+    guardado.escribir("posiciones", estado.posiciones);
+    guardado.escribir("ultima", estado.ultima);
+    guardado.escribir("ajustes", estado.ajustes);
+  };
+
+  /* ---------- Índice plano de partes ---------- */
+  const partes = [];
+  HIST.capitulos.forEach((cap) => cap.partes.forEach((p) => partes.push(Object.assign({ capitulo: cap }, p))));
+  const buscarParte = (id) => partes.find((p) => p.id === id);
+  const indiceParte = (id) => partes.findIndex((p) => p.id === id);
+  const totalMinutos = partes.reduce((s, p) => s + p.minutos, 0);
+  const nombreParte = (p) => (p.id === "prologo" ? "Prólogo" : p.numero);
+  const leido = (id) => estado.leidos.has(id);
+  // Una tarjeta se desbloquea al haber llegado a esa parte (leída o empezada).
+  const desbloqueado = (id) => estado.ajustes.spoilers || !id || id === "prologo" || leido(id) ||
+    (estado.ultima && indiceParte(estado.ultima) >= indiceParte(id));
+
+  /* ---------- Aviso ---------- */
+  let avisoTimer;
+  function aviso(html, ms = 3500) {
+    const el = $("#aviso");
+    el.innerHTML = html;
+    el.classList.add("visible");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => el.classList.remove("visible"), ms);
+    return el;
+  }
+
+  /* ---------- Ambiente ---------- */
+  let capaActiva = "a";
+  let ambienteActual = "";
+  function ambiente(nombre, imagen) {
+    const clave = nombre + "|" + (imagen || "");
+    if (clave === ambienteActual) return;
+    ambienteActual = clave;
+    const sig = capaActiva === "a" ? "b" : "a";
+    const nueva = $(".amb-" + sig);
+    const vieja = $(".amb-" + capaActiva);
+    nueva.dataset.amb = nombre;
+    if (imagen) {
+      nueva.classList.add("con-imagen");
+      nueva.style.backgroundImage = `url("${imagen}")`;
+    } else {
+      nueva.classList.remove("con-imagen");
+      nueva.style.backgroundImage = "";
+    }
+    nueva.classList.add("activa");
+    vieja.classList.remove("activa");
+    capaActiva = sig;
+  }
+
+  /* ---------- Música ---------- */
+  const audio = $("#audio");
+  const rep = $("#reproductor");
+  let cancionActual = null;
+  const buscarCancion = (id) => MUSICA.find((c) => c.id === id);
+
+  function tocar(id, { silencioso = false } = {}) {
+    const c = buscarCancion(id);
+    if (!c) return;
+    if (!c.archivo) { aviso(`«${esc(c.titulo)}» llegará pronto.`); return; }
+    if (cancionActual && cancionActual.id === id) {
+      if (audio.paused) audio.play().catch(() => {});
+      return;
+    }
+    cancionActual = c;
+    audio.src = c.archivo;
+    audio.volume = 0.8;
+    audio.play().catch(() => { if (!silencioso) aviso("Toca ▶ para empezar la música."); });
+    pintarReproductor();
+  }
+  function alternar() {
+    if (!cancionActual) return;
+    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  }
+  function siguienteCancion() {
+    const disponibles = MUSICA.filter((c) => c.archivo);
+    if (!disponibles.length) return;
+    const i = cancionActual ? disponibles.findIndex((c) => c.id === cancionActual.id) : -1;
+    tocar(disponibles[(i + 1) % disponibles.length].id);
+  }
+  function pintarReproductor() {
+    if (!cancionActual) { rep.hidden = true; return; }
+    rep.hidden = false;
+    $("#rep-titulo").textContent = cancionActual.titulo;
+    $("#rep-sub").textContent = cancionActual.subtitulo + " · " + (CFG.autor || "");
+    $("#rep-color").style.background = cancionActual.color;
+    $("#rep-color").style.color = cancionActual.color;
+    $("#rep-avance").style.background = cancionActual.color;
+    $("#rep-play").textContent = audio.paused ? "▶" : "❚❚";
+    $("#rep-play").setAttribute("aria-label", audio.paused ? "Reproducir" : "Pausar");
+    $$(".cancion").forEach((el) => {
+      const suya = el.dataset.id === cancionActual.id;
+      el.classList.toggle("sonando", suya && !audio.paused);
+      const b = $(".play", el);
+      if (b && b.dataset.archivo === "1") b.textContent = suya && !audio.paused ? "❚❚" : "▶";
+    });
+  }
+  audio.addEventListener("play", pintarReproductor);
+  audio.addEventListener("pause", pintarReproductor);
+  audio.addEventListener("ended", siguienteCancion);
+  audio.addEventListener("timeupdate", () => {
+    if (audio.duration) $("#rep-avance").style.width = (audio.currentTime / audio.duration) * 100 + "%";
+  });
+  audio.addEventListener("error", () => { if (cancionActual) aviso(`No se pudo cargar «${esc(cancionActual.titulo)}».`); });
+  $("#rep-play").addEventListener("click", alternar);
+  $("#rep-sig").addEventListener("click", siguienteCancion);
+  $("#rep-cerrar").addEventListener("click", () => { audio.pause(); cancionActual = null; rep.hidden = true; pintarReproductor(); });
+
+  /* ---------- Piezas comunes ---------- */
+  function botonEnlace(texto, url, clase = "boton") {
+    if (url) return `<a class="${clase}" href="${esc(url)}" target="_blank" rel="noopener">${esc(texto)}</a>`;
+    return `<span class="${clase}" aria-disabled="true">${esc(texto)} · Próximamente</span>`;
+  }
+  function redesHTML() {
+    return `<div class="redes">${(CFG.redes || []).map((r) =>
+      botonEnlace(r.usuario ? `${r.nombre} · ${r.usuario}` : r.nombre, r.url, "boton fantasma")).join("")}</div>`;
+  }
+  function pie() {
+    return `<footer class="pie">
+      <div class="marca" style="align-items:center"><span class="marca-dia">DÍA CERO</span><span class="marca-sub"><b>CARNE</b> Y ACERO</span></div>
+      ${redesHTML()}
+      <p>© ${esc(CFG.anio)} ${esc(CFG.autor)}. Todos los derechos reservados. Obra de ficción.</p>
+      <p><a href="#/creditos">Créditos</a> · <a href="#/apoyar">Apoya la historia</a></p>
+    </footer>`;
+  }
+  function tarjetaParte(p) {
+    const actual = estado.ultima === p.id && !leido(p.id);
+    const marca = leido(p.id) ? `<span class="estado">Leído</span>` : actual ? `<span class="estado actual">Leyendo</span>` : "";
+    return `<a class="parte" href="#/leer/${esc(p.id)}">
+      ${marca}
+      <span class="num">${esc(nombreParte(p))}</span>
+      <span class="nom">${esc(p.titulo)}</span>
+      <span class="min">${p.minutos} min de lectura</span>
+    </a>`;
+  }
+  function capitulosHTML() {
+    const caps = HIST.capitulos.map((cap) => {
+      const hechos = cap.partes.filter((p) => leido(p.id)).length;
+      return `<div class="capitulo">
+        <div class="capitulo-cabecera">
+          <div>
+            <span class="etiqueta">Capítulo ${esc(cap.numero)} · ${cap.estado === "completo" ? "Completo" : "En curso"}</span>
+            <h3>${esc(cap.titulo)}</h3>
+            <p>${esc(cap.sinopsis)}</p>
+          </div>
+          <span class="min" style="color:var(--suave);font-size:.85rem">${hechos} de ${cap.partes.length} leídas</span>
+        </div>
+        <div class="barra-capitulo"><span style="width:${(hechos / cap.partes.length) * 100}%"></span></div>
+        <div class="partes">${cap.partes.map((p) => tarjetaParte(Object.assign({ capitulo: cap }, p))).join("")}</div>
+      </div>`;
+    }).join("");
+    // Espacio para los capítulos que vienen
+    const sig = HIST.capitulos.length + 1;
+    return caps + `<div class="capitulo bloqueado">
+      <div class="capitulo-cabecera"><div>
+        <span class="etiqueta">Capítulo ${sig} · En escritura</span>
+        <h3>Próximamente</h3>
+        <p>El camión sigue en camino. Sigue las redes para enterarte cuando salga.</p>
+      </div></div>
+    </div>`;
+  }
+
+  /* ---------- Vistas ---------- */
+  function vistaInicio() {
+    ambiente("inicio", "img/portada.jpg");
+    const ultima = estado.ultima && buscarParte(estado.ultima);
+    const primera = partes[0];
+    const boton = ultima && !(leido(ultima.id) && indiceParte(ultima.id) === partes.length - 1)
+      ? `<a class="boton primario" href="#/leer/${esc(ultima.id)}">Continuar · ${esc(nombreParte(ultima))} ${esc(ultima.titulo)}</a>
+         <a class="boton fantasma" href="#/capitulos">Ver capítulos</a>`
+      : `<a class="boton primario" href="#/leer/${esc(primera ? primera.id : "")}">Empezar a leer</a>
+         <a class="boton fantasma" href="#/capitulos">Ver capítulos</a>`;
+    const muestra = PERS.filter((p) => p.grupo === "grupo" || p.id === "bark").slice(0, 4);
+    return `
+    <section class="portada entrada">
+      <div class="portada-texto">
+        <span class="lema">ARCHIVO BARK · ${esc(CFG.lema || "")}</span>
+        <h1 class="titulo-grande"><span class="l1">DÍA CERO</span><span class="l2"><b>CARNE</b> Y ACERO</span></h1>
+        <p class="gancho">Era sábado. En sábado nunca pasa nada.</p>
+        <p class="desc">Josh tenía un curso de Ecuaciones Diferenciales, una ballesta que nunca había disparado y una IA llamada BARK actualizándose en su casa. A las 11:07, BARK interrumpió la actualización.</p>
+        <div class="acciones">${boton}</div>
+        <div class="datos-libro">
+          <span><strong>${HIST.capitulos.length}</strong>capítulo publicado</span>
+          <span><strong>${partes.length}</strong>partes</span>
+          <span><strong>~${Math.round(totalMinutos / 60 * 10) / 10} h</strong>de lectura</span>
+          <span><strong>Gratis</strong>en esta página</span>
+        </div>
+      </div>
+      <div class="portada-imagen"><img src="img/portada.jpg" alt="Portada de Día Cero: Carne y Acero: un robot de tentáculos de acero junto a un camión blindado frente a una universidad en llamas." width="768" height="1152"></div>
+    </section>
+
+    <section class="seccion">
+      <span class="etiqueta">Registro de sistema</span>
+      <pre class="registro-inicio">11:07:02  Actualización interrumpida por el sistema.
+11:07:03  Agresiones reportadas: 19 colonias. Hospitales: sin respuesta.
+11:07:04  Transmisión del estadio: cortada.
+11:07:05  Recomendación al usuario: salir del edificio. Ahora.</pre>
+    </section>
+
+    <section class="seccion" id="leer">
+      <h2 class="seccion-titulo">La historia</h2>
+      <p class="seccion-intro">Se publica por capítulos y aquí la lees completa y gratis. Tu avance se guarda en este navegador.</p>
+      ${capitulosHTML()}
+    </section>
+
+    <section class="seccion">
+      <h2 class="seccion-titulo">Personajes</h2>
+      <p class="seccion-intro">Las tarjetas se desbloquean conforme avanzas en la lectura.</p>
+      <div class="personajes">${muestra.map(fichaPersonaje).join("")}</div>
+      <p style="margin-top:1.2rem"><a class="boton" href="#/personajes">Ver todos los personajes</a></p>
+    </section>
+
+    <section class="seccion">
+      <h2 class="seccion-titulo">Banda sonora</h2>
+      <p class="seccion-intro">Cada personaje tiene su canción. Ponla mientras lees.</p>
+      <div class="lista-canciones">${MUSICA.slice(0, 3).map(filaCancion).join("")}</div>
+      <p style="margin-top:1.2rem"><a class="boton" href="#/musica">Escuchar todo</a></p>
+    </section>
+
+    <section class="seccion">
+      <h2 class="seccion-titulo">Lo que viene</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><span class="pronto">EN ESCRITURA</span><h3>Capítulo 2</h3><p>Lo que pasó en el camión, lo que vio Zet y lo que BARK todavía no decide.</p></div>
+        <div class="tarjeta"><span class="pronto">PRÓXIMAMENTE</span><h3>Personajes en 3D</h3><p>Modelos de Josh, Vale, el Arañoide y los infectados para ver desde cualquier ángulo.</p></div>
+        <div class="tarjeta"><span class="pronto">EN DESARROLLO</span><h3>El videojuego</h3><p>Humanos contra infectados en Roblox, con el Arañoide, las jeringas y el camión.</p>${CFG.enlaces && CFG.enlaces.roblox ? botonEnlace("Jugar", CFG.enlaces.roblox) : ""}</div>
+        <div class="tarjeta"><span class="pronto">PRÓXIMAMENTE</span><h3>Comunidad</h3><p>Un Discord para teorías, adelantos y votar qué pasa después.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="tarjeta" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
+        <div><h3 style="font-family:var(--f-titulo);font-weight:400;font-size:1.8rem;margin:0">¿Te gustó?</h3>
+        <p style="margin:.3rem 0 0">La historia es gratis. Si quieres que salga más rápido, puedes apoyarla.</p></div>
+        <a class="boton primario" href="#/apoyar">Apoyar la historia</a>
+      </div>
+    </section>
+    ${pie()}`;
+  }
+
+  function vistaCapitulos() {
+    ambiente("inicio", "img/portada.jpg");
+    return `<section class="seccion entrada">
+      <h1 class="seccion-titulo">Capítulos</h1>
+      <p class="seccion-intro">${partes.length} partes publicadas · unos ${totalMinutos} minutos de lectura.</p>
+      ${capitulosHTML()}
+    </section>${pie()}`;
+  }
+
+  function fichaPersonaje(p) {
+    const abierto = desbloqueado(p.aparece);
+    const parte = buscarParte(p.aparece);
+    const grupos = { grupo: "Grupo", secundario: "Secundario", maquina: "Máquina", infectado: "Infectado" };
+    const arte = p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy">` : `<span class="inicial">${esc(p.nombre.charAt(0))}</span>`;
+    return `<article class="ficha ${abierto ? "" : "bloqueada"}" style="--c:${esc(p.color)}">
+      <div class="ficha-arte">
+        ${abierto ? "" : `<div class="candado"><div><span>🔒</span>Se desbloquea al leer<br><b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : p.aparece)}</b></div></div>`}
+        ${arte}
+        <span class="grupo">${esc(grupos[p.grupo] || p.grupo)}</span>
+        ${p.modelo3d ? `<a class="pronto modelo" href="${esc(p.modelo3d)}">Ver en 3D</a>` : `<span class="pronto modelo">3D pronto</span>`}
+      </div>
+      <div class="ficha-cuerpo">
+        <span class="rol">${esc(p.rol)}</span>
+        <h3>${esc(p.nombre)}</h3>
+        <span class="edad">${esc(p.edad)}</span>
+        <blockquote>«${esc(p.frase)}»</blockquote>
+        <p>${esc(p.descripcion)}</p>
+        ${p.arma && p.arma !== "—" ? `<div class="arma"><b>Arma:</b> ${esc(p.arma)}</div>` : ""}
+      </div>
+    </article>`;
+  }
+
+  let filtroPersonajes = "todos";
+  function vistaPersonajes() {
+    ambiente("inicio", "");
+    const filtros = [["todos", "Todos"], ["grupo", "El grupo"], ["secundario", "Secundarios"], ["maquina", "Máquinas"], ["infectado", "Infectados"]];
+    const lista = PERS.filter((p) => filtroPersonajes === "todos" || p.grupo === filtroPersonajes);
+    const abiertos = PERS.filter((p) => desbloqueado(p.aparece)).length;
+    return `<section class="seccion entrada">
+      <h1 class="seccion-titulo">Personajes</h1>
+      <p class="seccion-intro">Llevas ${abiertos} de ${PERS.length} tarjetas. Cada una se desbloquea al llegar a la parte donde aparece.</p>
+      <div class="filtros">
+        ${filtros.map(([id, t]) => `<button class="chip ${filtroPersonajes === id ? "activo" : ""}" data-filtro="${id}">${t}</button>`).join("")}
+        <label class="interruptor"><span>Mostrar todas (spoilers)</span><input type="checkbox" id="spoilers" ${estado.ajustes.spoilers ? "checked" : ""}></label>
+      </div>
+      <div class="personajes">${lista.map(fichaPersonaje).join("")}</div>
+    </section>${pie()}`;
+  }
+
+  function filaCancion(c) {
+    const disp = !!c.archivo;
+    return `<div class="cancion" data-id="${esc(c.id)}" style="--c:${esc(c.color)}">
+      <button class="play" data-tocar="${esc(c.id)}" data-archivo="${disp ? 1 : 0}" ${disp ? "" : "disabled"} aria-label="Reproducir ${esc(c.titulo)}">${disp ? "▶" : "…"}</button>
+      <div><strong>${esc(c.titulo)}</strong><span class="sub">${esc(c.subtitulo)}</span><p>${esc(c.descripcion)}</p></div>
+      <span class="dur">${disp ? esc(c.duracion) : "Pronto"}</span>
+    </div>`;
+  }
+  function vistaMusica() {
+    ambiente("bark", "");
+    return `<section class="seccion entrada">
+      <h1 class="seccion-titulo">Banda sonora</h1>
+      <p class="seccion-intro">Canciones originales de ${esc(CFG.autor)} para cada personaje. La música sigue sonando mientras lees, y en el lector puedes activar «Música automática» para que cambie según la escena.</p>
+      <div class="lista-canciones">${MUSICA.map(filaCancion).join("")}</div>
+    </section>${pie()}`;
+  }
+
+  function vistaApoyar() {
+    ambiente("sangre", "");
+    const dons = (CFG.donaciones || []).map((d) => `<div class="tarjeta donacion">
+      <span class="etiqueta">${esc(d.nombre)}</span><h3>${esc(d.detalle)}</h3>
+      <p>Cada aportación ayuda a pagar música, voces, ilustraciones y los modelos 3D.</p>
+      ${botonEnlace("Apoyar con " + d.nombre, d.url, "boton primario")}
+    </div>`).join("");
+    return `<section class="seccion entrada">
+      <h1 class="seccion-titulo">Apoya la historia</h1>
+      <p class="seccion-intro">Leer aquí es y seguirá siendo gratis. Si quieres que los capítulos salgan más rápido, con mejores videos y el juego terminado, esta es la forma de ayudar.</p>
+      <div class="rejilla">${dons}</div>
+    </section>
+    <section class="seccion">
+      <h2 class="seccion-titulo">Otras formas de ayudar</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><h3>Compártela</h3><p>Manda el enlace a alguien que le gusten las historias de zombis.</p><button class="boton" data-compartir>Compartir</button></div>
+        <div class="tarjeta"><h3>Síguela</h3><p>Los videos narrados salen en redes, con las canciones de cada personaje.</p>${redesHTML()}</div>
+        <div class="tarjeta"><h3>Léela en Play Libros</h3><p>Una reseña ahí ayuda a que más gente la encuentre.</p>${botonEnlace("Abrir en Play Libros", CFG.enlaces && CFG.enlaces.playLibros)}</div>
+      </div>
+    </section>${pie()}`;
+  }
+
+  function vistaCreditos() {
+    ambiente("rutina", "");
+    const gracias = (CFG.agradecimientos || []);
+    return `<section class="seccion entrada creditos">
+      <h1 class="seccion-titulo">Créditos</h1>
+      <p class="seccion-intro">${esc(CFG.lema || "")}</p>
+      <div class="tarjeta">
+        <dl>
+          <dt>Historia y personajes</dt><dd>${esc(CFG.autor)}</dd>
+          <dt>Música original</dt><dd>${esc(CFG.autor)}</dd>
+          <dt>Portada</dt><dd>${esc(CFG.autor)}</dd>
+          <dt>Narración de los videos</dt><dd>${esc(CFG.autor)}</dd>
+          <dt>Videojuego</dt><dd>${esc(CFG.autor)} · en desarrollo para Roblox</dd>
+        </dl>
+      </div>
+    </section>
+    <section class="seccion">
+      <h2 class="seccion-titulo">Agradecimientos</h2>
+      ${gracias.length
+        ? `<div class="rejilla">${gracias.map((g) => `<div class="tarjeta"><h3>${esc(g.nombre)}</h3><p>${esc(g.nota || "")}</p></div>`).join("")}</div>`
+        : `<p class="seccion-intro">Aquí aparecerán las personas que apoyen la historia. <a href="#/apoyar">¿Quieres ser la primera?</a></p>`}
+    </section>
+    <section class="seccion">
+      <h2 class="seccion-titulo">Redes</h2>
+      ${redesHTML()}
+      <p class="seccion-intro" style="margin-top:2rem">© ${esc(CFG.anio)} ${esc(CFG.autor)}. Todos los derechos reservados. Esta es una obra de ficción: cualquier parecido con personas o hechos reales es coincidencia.</p>
+    </section>${pie()}`;
+  }
+
+  /* ---------- Lector ---------- */
+  let limpiarLector = null;
+
+  function vistaLeer(id) {
+    const p = buscarParte(id);
+    if (!p) { location.hash = "#/capitulos"; return ""; }
+    const i = indiceParte(id);
+    const ant = partes[i - 1];
+    const sig = partes[i + 1];
+    const conf = ESCENAS[id] || {};
+    const cancion = buscarCancion(conf.cancion);
+    const etiqueta = p.id === "prologo" ? `Capítulo ${p.capitulo.numero} · Antes del Día Cero` : `Capítulo ${p.capitulo.numero} · ${esc(p.capitulo.titulo)}`;
+    return `
+    <div class="progreso"><span id="barra-progreso"></span></div>
+    <div class="lector-barra">
+      <a class="icono-btn" href="#/capitulos" aria-label="Volver a los capítulos">←</a>
+      <div class="titulo-parte"><b>${esc(nombreParte(p))}</b> · ${esc(p.titulo)}</div>
+      <button class="icono-btn" id="btn-musica" aria-label="Música">♪</button>
+      <button class="icono-btn" id="btn-ajustes" aria-label="Ajustes de lectura">Aa</button>
+    </div>
+    <div class="ajustes" id="panel-ajustes" hidden>
+      <h4>Tamaño de letra</h4>
+      <div class="fila">
+        <button data-tam="-1" aria-label="Letra más chica">A−</button>
+        <button data-tam="0" aria-label="Tamaño normal">A</button>
+        <button data-tam="1" aria-label="Letra más grande">A+</button>
+      </div>
+      <h4>Fondo</h4>
+      <div class="fila">
+        <button data-tema="noche" class="${estado.ajustes.tema === "noche" ? "activo" : ""}">Noche</button>
+        <button data-tema="sepia" class="${estado.ajustes.tema === "sepia" ? "activo" : ""}">Sepia</button>
+        <button data-tema="claro" class="${estado.ajustes.tema === "claro" ? "activo" : ""}">Claro</button>
+      </div>
+      <label class="interruptor"><span>Música automática según la escena</span><input type="checkbox" id="musica-auto" ${estado.ajustes.musicaAuto ? "checked" : ""}></label>
+    </div>
+
+    <article class="texto" id="texto">
+      <header class="parte-cabecera">
+        <span class="etiqueta">${etiqueta}</span>
+        <h1>${p.id === "prologo" ? "" : `<span class="num-grande">${esc(p.numero)}</span>`}${esc(p.id === "prologo" ? "Prólogo" : p.titulo)}</h1>
+        <div class="meta">${p.id === "prologo" ? esc(p.titulo) + " · " : ""}${p.minutos} min de lectura · ${esc(CFG.autor)}</div>
+        ${cancion ? `<button class="btn-cancion" data-tocar="${esc(cancion.id)}" style="--c:${esc(cancion.color)}"><span class="pt"></span>Banda sonora: ${esc(cancion.titulo)}</button>` : ""}
+      </header>
+
+      <div id="cuerpo">${p.html}</div>
+
+      <footer class="parte-fin">
+        <div class="fin-registro">FIN DEL REGISTRO ${esc(p.id === "prologo" ? "0" : p.numero)}</div>
+        ${sig
+          ? `<a class="siguiente" href="#/leer/${esc(sig.id)}"><span class="etiqueta">Sigue leyendo</span><strong>${esc(nombreParte(sig))} · ${esc(sig.titulo)}</strong><span style="color:var(--suave);font-size:.85rem">${sig.minutos} min</span></a>`
+          : `<div class="siguiente"><span class="etiqueta">Fin de lo publicado</span><strong>El Capítulo ${HIST.capitulos.length + 1} viene en camino</strong><span style="color:var(--suave);font-size:.85rem">Sigue las redes para enterarte primero.</span></div>`}
+        <div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
+          <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button><a class="boton primario" href="#/apoyar">Apoyar</a></span></div>
+        <div class="navegacion-partes">
+          ${ant ? `<a class="boton fantasma" href="#/leer/${esc(ant.id)}">← ${esc(nombreParte(ant))}</a>` : "<span></span>"}
+          <a class="boton fantasma" href="#/capitulos">Índice</a>
+        </div>
+      </footer>
+    </article>`;
+  }
+
+  function montarLector(id) {
+    const p = buscarParte(id);
+    if (!p) return;
+    estado.ultima = id;
+    guardarTodo();
+    aplicarAjustes();
+
+    // Marcar escenas en el texto
+    const conf = ESCENAS[id] || { escenas: [] };
+    const bloques = $$("#cuerpo > *");
+    const marcas = [];
+    (conf.escenas || []).forEach((e, n) => {
+      if (!e.desde) { marcas.push({ el: null, e }); return; }
+      const el = bloques.find((b) => b.textContent.includes(e.desde));
+      if (el) marcas.push({ el, e });
+    });
+    const inicial = marcas.find((m) => !m.el);
+    let escenaActiva = null;
+    const activar = (m) => {
+      if (!m || m === escenaActiva) return;
+      escenaActiva = m;
+      ambiente(m.e.ambiente || "rutina", m.e.imagen || "");
+      if (m.e.cancion && estado.ajustes.musicaAuto) tocar(m.e.cancion, { silencioso: true });
+    };
+    activar(inicial || { e: { ambiente: "rutina" } });
+
+    // Progreso, escena y posición
+    const barra = $("#barra-progreso");
+    const texto = $("#texto");
+    let pendiente = false;
+    const medir = () => {
+      pendiente = false;
+      const total = texto.offsetHeight - innerHeight;
+      const r = Math.min(1, Math.max(0, (scrollY - texto.offsetTop) / Math.max(1, total)));
+      barra.style.width = r * 100 + "%";
+      estado.posiciones[id] = Math.round(r * 1000) / 1000;
+      if (r > 0.94 && !estado.leidos.has(id)) { estado.leidos.add(id); }
+      let actual = inicial || null;
+      for (const m of marcas) if (m.el && m.el.getBoundingClientRect().top < innerHeight * 0.55) actual = m;
+      if (actual) activar(actual);
+    };
+    const alDesplazar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(medir); } };
+    const alGuardar = () => guardarTodo();
+    addEventListener("scroll", alDesplazar, { passive: true });
+    addEventListener("pagehide", alGuardar);
+    const guardarCada = setInterval(guardarTodo, 4000);
+
+    // Teclado: ← → para cambiar de parte
+    const i = indiceParte(id);
+    const alTeclado = (ev) => {
+      if (ev.target.closest("input, textarea")) return;
+      if (ev.key === "ArrowRight" && partes[i + 1] && innerHeight + scrollY >= document.body.scrollHeight - 40) location.hash = "#/leer/" + partes[i + 1].id;
+      if (ev.key === "Escape") $("#panel-ajustes").hidden = true;
+    };
+    addEventListener("keydown", alTeclado);
+
+    // Ajustes
+    $("#btn-ajustes").addEventListener("click", () => { const pa = $("#panel-ajustes"); pa.hidden = !pa.hidden; });
+    $("#btn-musica").classList.toggle("encendido", !!(cancionActual && !audio.paused));
+    $("#btn-musica").addEventListener("click", () => {
+      if (cancionActual && !audio.paused) { audio.pause(); }
+      else if (cancionActual) { audio.play().catch(() => {}); }
+      else if (conf.cancion) tocar(escenaActiva && escenaActiva.e.cancion && estado.ajustes.musicaAuto ? escenaActiva.e.cancion : conf.cancion);
+      setTimeout(() => $("#btn-musica") && $("#btn-musica").classList.toggle("encendido", !audio.paused), 150);
+    });
+    $$("[data-tam]").forEach((b) => b.addEventListener("click", () => {
+      const d = Number(b.dataset.tam);
+      estado.ajustes.tam = d === 0 ? 1 : Math.min(1.5, Math.max(0.8, Math.round((estado.ajustes.tam + d * 0.08) * 100) / 100));
+      aplicarAjustes(); guardarTodo();
+    }));
+    $$("[data-tema]").forEach((b) => b.addEventListener("click", () => {
+      estado.ajustes.tema = b.dataset.tema;
+      $$("[data-tema]").forEach((x) => x.classList.toggle("activo", x === b));
+      aplicarAjustes(); guardarTodo();
+    }));
+    $("#musica-auto").addEventListener("change", (ev) => {
+      estado.ajustes.musicaAuto = ev.target.checked; guardarTodo();
+      if (ev.target.checked && escenaActiva) tocar((escenaActiva.e.cancion) || conf.cancion);
+    });
+
+    // Volver a donde se quedó
+    const pos = estado.posiciones[id];
+    if (pos && pos > 0.03 && pos < 0.95) {
+      requestAnimationFrame(() => {
+        const total = texto.offsetHeight - innerHeight;
+        scrollTo({ top: texto.offsetTop + total * pos, behavior: "instant" });
+        const el = aviso(`Seguiste donde te quedaste. <button type="button">Ir al inicio</button>`, 5000);
+        const b = $("button", el);
+        if (b) b.onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); el.classList.remove("visible"); };
+      });
+    } else {
+      scrollTo({ top: 0, behavior: "instant" });
+    }
+    medir();
+
+    limpiarLector = () => {
+      removeEventListener("scroll", alDesplazar);
+      removeEventListener("pagehide", alGuardar);
+      removeEventListener("keydown", alTeclado);
+      clearInterval(guardarCada);
+      guardarTodo();
+      document.body.classList.remove("modo-lector", "tema-sepia", "tema-claro");
+    };
+  }
+
+  function aplicarAjustes() {
+    document.documentElement.style.setProperty("--tam", estado.ajustes.tam);
+    document.body.classList.toggle("tema-sepia", estado.ajustes.tema === "sepia");
+    document.body.classList.toggle("tema-claro", estado.ajustes.tema === "claro");
+  }
+
+  /* ---------- Compartir ---------- */
+  async function compartir() {
+    const datos = { title: CFG.titulo, text: "Era sábado. En sábado nunca pasa nada. Lee Día Cero: Carne y Acero.", url: location.href };
+    try {
+      if (navigator.share) { await navigator.share(datos); return; }
+      await navigator.clipboard.writeText(location.href);
+      aviso("Enlace copiado. ¡Gracias por compartir!");
+    } catch (e) { /* cancelado */ }
+  }
+
+  /* ---------- Enrutador ---------- */
+  function ruta() {
+    if (limpiarLector) { limpiarLector(); limpiarLector = null; }
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    const [seccion, arg] = h.split("/");
+    let html;
+    document.body.classList.remove("modo-lector");
+    switch (seccion) {
+      case "": html = vistaInicio(); break;
+      case "capitulos": html = vistaCapitulos(); break;
+      case "leer": document.body.classList.add("modo-lector"); html = vistaLeer(arg); break;
+      case "personajes": html = vistaPersonajes(); break;
+      case "musica": html = vistaMusica(); break;
+      case "apoyar": html = vistaApoyar(); break;
+      case "creditos": html = vistaCreditos(); break;
+      default: location.hash = "#/"; return;
+    }
+    if (!html) return;
+    app.innerHTML = html;
+    $$(".menu a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
+    if (seccion === "leer") {
+      montarLector(arg);
+      const p = buscarParte(arg);
+      document.title = `${nombreParte(p)} ${p.titulo} · Día Cero: Carne y Acero`;
+    } else {
+      scrollTo({ top: 0, behavior: "instant" });
+      document.title = "Día Cero: Carne y Acero";
+    }
+    pintarReproductor();
+  }
+
+  /* ---------- Clics globales ---------- */
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-tocar]");
+    if (t) {
+      const id = t.dataset.tocar;
+      if (cancionActual && cancionActual.id === id) alternar(); else tocar(id);
+      return;
+    }
+    const f = ev.target.closest("[data-filtro]");
+    if (f) { filtroPersonajes = f.dataset.filtro; app.innerHTML = vistaPersonajes(); return; }
+    if (ev.target.closest("[data-compartir]")) { compartir(); return; }
+    const pa = $("#panel-ajustes");
+    if (pa && !pa.hidden && !ev.target.closest("#panel-ajustes, #btn-ajustes")) pa.hidden = true;
+  });
+  document.addEventListener("change", (ev) => {
+    if (ev.target.id === "spoilers") {
+      estado.ajustes.spoilers = ev.target.checked; guardarTodo(); app.innerHTML = vistaPersonajes();
+    }
+  });
+
+  addEventListener("hashchange", ruta);
+  ruta();
+})();
