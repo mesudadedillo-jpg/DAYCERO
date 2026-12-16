@@ -9,16 +9,22 @@ La casa de la historia en internet: el libro completo por capítulos, gratis, co
 - **Lector por capítulos:** guarda en qué parte y en qué línea se quedó cada lector, con letra ajustable y fondo noche, sepia o claro.
 - **Ambiente que cambia mientras lees:** el fondo cambia de color según la escena y puede llevar imágenes y cambiar de canción.
 - **Banda sonora:** un reproductor que sigue sonando aunque cambies de sección.
-- **Personajes:** tarjetas que se desbloquean al avanzar, con espacio para un retrato y un modelo 3D.
-- **Apoyar, créditos y redes:** los botones salen como «Próximamente» hasta que pongas tus enlaces.
+- **Personajes:** tarjetas con su retrato oficial que se desbloquean al avanzar, con espacio para un modelo 3D.
+- **Apoyar, créditos y redes:** solo se muestran las opciones que ya tienen enlace.
 
 Es una página estática (HTML, CSS y JavaScript), sin servidor ni base de datos.
 
-## Publicarla gratis con GitHub Pages
+## Dónde está publicada
 
-1. En GitHub, abre el repositorio → **Settings** → **Pages**.
-2. En **Source** elige **Deploy from a branch**, rama `main` y carpeta `/ (root)`. Guarda.
-3. En un par de minutos queda en `https://mesudadedillo-jpg.github.io/DAYCERO/`.
+En **https://daycero.vercel.app** (Vercel). Cada vez que se sube un cambio a la rama `main`, Vercel la vuelve a publicar sola en uno o dos minutos.
+
+## Donaciones: cómo activarlas
+
+La página no cobra por sí misma: manda a quien dona a un servicio que cobra y te deposita a ti. Solo aparecen las opciones que ya tienen enlace en `datos/config.js`.
+
+1. **Mercado Pago (recomendado en México):** en la app de Mercado Pago entra a *Cobrar* → *Link de pago*, elige que la persona escriba el monto y copia el enlace. Pégalo en `url` de Mercado Pago. El dinero llega a tu cuenta de Mercado Pago y de ahí lo pasas a tu banco.
+2. **Ko-fi (para gente de otros países):** crea tu página en ko-fi.com, conecta Stripe para recibir pagos y pega el enlace de tu página en `url` de Ko-fi.
+3. **Transferencia SPEI (opcional):** si quieres mostrar tus datos bancarios, escríbelos tú en `transferencia` dentro de `datos/config.js`. Si la CLABE está vacía, esa tarjeta no aparece.
 
 ## Cómo editarla
 
@@ -26,7 +32,7 @@ Todo lo que vas a cambiar seguido está en la carpeta `datos/`. Son archivos de 
 
 | Quiero… | Edito… |
 | --- | --- |
-| Poner mis redes, donaciones, Play Libros o Roblox | `datos/config.js` |
+| Poner mis redes, donaciones, transferencia, Play Libros o Roblox | `datos/config.js` |
 | Agregar o cambiar canciones | `datos/musica.js` (y los .mp3 en `musica/`) |
 | Agregar retratos o modelos 3D de personajes | `datos/personajes.js` (y las imágenes en `img/personajes/`) |
 | Cambiar el fondo, las imágenes o la canción de una escena | `datos/escenas.js` (y las imágenes en `img/escenas/`) |

@@ -147,14 +147,31 @@
     if (url) return `<a class="${clase}" href="${esc(url)}" target="_blank" rel="noopener">${esc(texto)}</a>`;
     return `<span class="${clase}" aria-disabled="true">${esc(texto)} · Próximamente</span>`;
   }
-  function redesHTML() {
-    return `<div class="redes">${(CFG.redes || []).map((r) =>
-      botonEnlace(r.usuario ? `${r.nombre} · ${r.usuario}` : r.nombre, r.url, "boton fantasma")).join("")}</div>`;
+  const ICONOS = {
+    tiktok: '<path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6h1v3.2A3 3 0 1 0 14 15z"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2"/>',
+    youtube: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.2V8.8l5.2 3.2z"/>',
+    discord: '<path d="M19 5.5A16 16 0 0 0 15 4.3l-.5 1a14.6 14.6 0 0 0-5 0l-.5-1A16 16 0 0 0 5 5.5C2.4 9.4 1.7 13.2 2 17a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.5 11.5 0 0 0 10.6 0l.4.3a10 10 0 0 1-1.6.8l1 1.6A16 16 0 0 0 22 17c.4-4.4-.7-8.2-3-11.5zM9 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/>'
+  };
+  const icono = (n) => ICONOS[n] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${ICONOS[n]}</svg>` : "";
+  // soloActivas: muestra solo las redes que ya tienen enlace (para inicio y pie de página)
+  function redesHTML(soloActivas = false) {
+    const lista = (CFG.redes || []).filter((r) => !soloActivas || r.url);
+    if (!lista.length) return "";
+    return `<div class="redes">${lista.map((r) => {
+      const t = `${icono(r.icono)}<span>${esc(r.nombre)}${r.usuario ? ` <small>${esc(r.usuario)}</small>` : ""}</span>`;
+      return r.url
+        ? `<a class="boton fantasma red red-${esc(r.icono)}" href="${esc(r.url)}" target="_blank" rel="noopener">${t}</a>`
+        : `<span class="boton fantasma red" aria-disabled="true">${t}<small>· Próximamente</small></span>`;
+    }).join("")}</div>`;
   }
+  const donacionesActivas = () => (CFG.donaciones || []).filter((d) => d.url);
+  const transferenciaActiva = () => !!(CFG.transferencia && String(CFG.transferencia.clabe || "").trim());
+  const hayDonaciones = () => donacionesActivas().length > 0 || transferenciaActiva();
   function pie() {
     return `<footer class="pie">
       <div class="marca" style="align-items:center"><span class="marca-dia">DÍA CERO</span><span class="marca-sub"><b>CARNE</b> Y ACERO</span></div>
-      ${redesHTML()}
+      ${redesHTML(true)}
       <p>© ${esc(CFG.anio)} ${esc(CFG.autor)}. Todos los derechos reservados. Obra de ficción.</p>
       <p><a href="#/creditos">Créditos</a> · <a href="#/apoyar">Apoya la historia</a></p>
     </footer>`;
@@ -233,6 +250,14 @@
 11:07:05  Recomendación al usuario: salir del edificio. Ahora.</pre>
     </section>
 
+    ${redesHTML(true) ? `<section class="seccion seccion-redes">
+      <span class="etiqueta">Transmisión abierta</span>
+      <h2 class="seccion-titulo">Síguela en redes</h2>
+      <p class="seccion-intro">Los capítulos narrados salen en video, con la voz de Josh, la de BARK y las canciones de cada personaje.</p>
+      <div class="rejilla">${(CFG.redes || []).filter((r) => r.url).map((r) => `<a class="tarjeta tarjeta-red red-${esc(r.icono)}" href="${esc(r.url)}" target="_blank" rel="noopener">
+        ${icono(r.icono)}<div><h3>${esc(r.nombre)}</h3><span class="usuario">${esc(r.usuario || "")}</span><p>${esc(r.nota || "")}</p></div></a>`).join("")}</div>
+    </section>` : ""}
+
     <section class="seccion" id="leer">
       <h2 class="seccion-titulo">La historia</h2>
       <p class="seccion-intro">Se publica por capítulos y aquí la lees completa y gratis. Tu avance se guarda en este navegador.</p>
@@ -267,7 +292,7 @@
       <div class="tarjeta" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
         <div><h3 style="font-family:var(--f-titulo);font-weight:400;font-size:1.8rem;margin:0">¿Te gustó?</h3>
         <p style="margin:.3rem 0 0">La historia es gratis. Si quieres que salga más rápido, puedes apoyarla.</p></div>
-        <a class="boton primario" href="#/apoyar">Apoyar la historia</a>
+        ${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar la historia</a>` : `<button class="boton primario" data-compartir>Compartir la historia</button>`}
       </div>
     </section>
     ${pie()}`;
@@ -336,27 +361,41 @@
       <h1 class="seccion-titulo">Banda sonora</h1>
       <p class="seccion-intro">Canciones originales de ${esc(CFG.autor)} para cada personaje. La música sigue sonando mientras lees, y en el lector puedes activar «Música automática» para que cambie según la escena.</p>
       <div class="lista-canciones">${MUSICA.map(filaCancion).join("")}</div>
+      ${CFG.enlaces && CFG.enlaces.canciones ? `<p style="margin-top:1.5rem">${botonEnlace("Ver los videos de las canciones", CFG.enlaces.canciones)}</p>` : ""}
     </section>${pie()}`;
   }
 
   function vistaApoyar() {
     ambiente("sangre", "");
-    const dons = (CFG.donaciones || []).map((d) => `<div class="tarjeta donacion">
-      <span class="etiqueta">${esc(d.nombre)}</span><h3>${esc(d.detalle)}</h3>
-      <p>Cada aportación ayuda a pagar música, voces, ilustraciones y los modelos 3D.</p>
+    const activas = donacionesActivas();
+    const dons = activas.map((d, i) => `<div class="tarjeta donacion ${i === 0 ? "destacada" : ""}">
+      <span class="etiqueta">${esc(d.nombre)}${i === 0 && activas.length > 1 ? " · Recomendada" : ""}</span><h3>${esc(d.detalle)}</h3>
+      <p>${esc(d.texto || "Cada aportación ayuda a pagar música, voces, ilustraciones y los modelos 3D.")}</p>
       ${botonEnlace("Apoyar con " + d.nombre, d.url, "boton primario")}
     </div>`).join("");
+    const t = CFG.transferencia || {};
+    const transf = transferenciaActiva() ? `<div class="tarjeta donacion">
+      <span class="etiqueta">Transferencia SPEI</span><h3>Desde la app de tu banco</h3>
+      <dl class="datos-banco">
+        ${t.banco ? `<dt>Banco</dt><dd>${esc(t.banco)}</dd>` : ""}
+        ${t.titular ? `<dt>Titular</dt><dd>${esc(t.titular)}</dd>` : ""}
+        <dt>CLABE</dt><dd class="clabe">${esc(t.clabe)}</dd>
+      </dl>
+      <button class="boton" data-copiar="${esc(t.clabe)}">Copiar CLABE</button>
+    </div>` : "";
+    const sinOpciones = !hayDonaciones()
+      ? `<div class="tarjeta aviso-apoyo"><h3>Las donaciones se abren muy pronto</h3><p>Mientras tanto, la mejor ayuda es compartir la historia y seguirla en redes.</p></div>` : "";
     return `<section class="seccion entrada">
       <h1 class="seccion-titulo">Apoya la historia</h1>
-      <p class="seccion-intro">Leer aquí es y seguirá siendo gratis. Si quieres que los capítulos salgan más rápido, con mejores videos y el juego terminado, esta es la forma de ayudar.</p>
-      <div class="rejilla">${dons}</div>
+      <p class="seccion-intro">Leer aquí es y seguirá siendo gratis. Si quieres que los capítulos salgan más rápido, con mejores videos y el juego terminado, esta es la forma de ayudar. El pago lo procesa la plataforma que elijas; esta página nunca te pide datos de tu tarjeta.</p>
+      <div class="rejilla">${dons}${transf}${sinOpciones}</div>
     </section>
     <section class="seccion">
       <h2 class="seccion-titulo">Otras formas de ayudar</h2>
       <div class="rejilla">
-        <div class="tarjeta"><h3>Compártela</h3><p>Manda el enlace a alguien que le gusten las historias de zombis.</p><button class="boton" data-compartir>Compartir</button></div>
-        <div class="tarjeta"><h3>Síguela</h3><p>Los videos narrados salen en redes, con las canciones de cada personaje.</p>${redesHTML()}</div>
-        <div class="tarjeta"><h3>Léela en Play Libros</h3><p>Una reseña ahí ayuda a que más gente la encuentre.</p>${botonEnlace("Abrir en Play Libros", CFG.enlaces && CFG.enlaces.playLibros)}</div>
+        <div class="tarjeta"><h3>Compártela</h3><p>Manda el enlace a alguien que le gusten las historias de terror y supervivencia.</p><button class="boton" data-compartir>Compartir</button></div>
+        <div class="tarjeta"><h3>Síguela</h3><p>Los videos narrados salen en redes, con las canciones de cada personaje.</p>${redesHTML(true)}</div>
+        ${CFG.enlaces && CFG.enlaces.playLibros ? `<div class="tarjeta"><h3>Léela en Play Libros</h3><p>Una reseña ahí ayuda a que más gente la encuentre.</p>${botonEnlace("Abrir en Play Libros", CFG.enlaces.playLibros)}</div>` : ""}
       </div>
     </section>${pie()}`;
   }
@@ -442,7 +481,7 @@
           ? `<a class="siguiente" href="#/leer/${esc(sig.id)}"><span class="etiqueta">Sigue leyendo</span><strong>${esc(nombreParte(sig))} · ${esc(sig.titulo)}</strong><span style="color:var(--suave);font-size:.85rem">${sig.minutos} min</span></a>`
           : `<div class="siguiente"><span class="etiqueta">Fin de lo publicado</span><strong>El Capítulo ${HIST.capitulos.length + 1} viene en camino</strong><span style="color:var(--suave);font-size:.85rem">Sigue las redes para enterarte primero.</span></div>`}
         <div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
-          <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button><a class="boton primario" href="#/apoyar">Apoyar</a></span></div>
+          <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button>${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar</a>` : ""}</span></div>
         <div class="navegacion-partes">
           ${ant ? `<a class="boton fantasma" href="#/leer/${esc(ant.id)}">← ${esc(nombreParte(ant))}</a>` : "<span></span>"}
           <a class="boton fantasma" href="#/capitulos">Índice</a>
@@ -564,10 +603,11 @@
 
   /* ---------- Compartir ---------- */
   async function compartir() {
-    const datos = { title: CFG.titulo, text: "Era sábado. En sábado nunca pasa nada. Lee Día Cero: Carne y Acero.", url: location.href };
+    const url = location.protocol.startsWith("http") ? location.href : (CFG.sitio || location.href);
+    const datos = { title: CFG.titulo, text: "Era sábado. En sábado nunca pasa nada. Lee Día Cero: Carne y Acero.", url };
     try {
       if (navigator.share) { await navigator.share(datos); return; }
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url);
       aviso("Enlace copiado. ¡Gracias por compartir!");
     } catch (e) { /* cancelado */ }
   }
@@ -614,6 +654,14 @@
     const f = ev.target.closest("[data-filtro]");
     if (f) { filtroPersonajes = f.dataset.filtro; app.innerHTML = vistaPersonajes(); return; }
     if (ev.target.closest("[data-compartir]")) { compartir(); return; }
+    const cp = ev.target.closest("[data-copiar]");
+    if (cp) {
+      const txt = cp.dataset.copiar;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+        .then(() => aviso("Copiado. ¡Gracias por apoyar!"))
+        .catch(() => aviso("No se pudo copiar. Mantén presionado el número para copiarlo."));
+      return;
+    }
     const pa = $("#panel-ajustes");
     if (pa && !pa.hidden && !ev.target.closest("#panel-ajustes, #btn-ajustes")) pa.hidden = true;
   });
