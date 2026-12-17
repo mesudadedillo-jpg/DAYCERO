@@ -1,0 +1,91 @@
+"""Construye, anima y exporta el elenco.  uso: python construir_todo.py [ids...] [--hojas]"""
+import sys, os, time, math, json, traceback
+sys.path.insert(0, os.path.dirname(__file__))
+import bpy
+import numpy as np
+from personaje import construir, seleccionar, diezmar
+from anim import Rig
+import movimientos as mv
+from elenco import construir_elenco
+from render import foto
+from hoja import hoja
+
+OUT = "/home/claude/out"
+for d in ("web", "roblox", "tex", "prev"): os.makedirs(f"{OUT}/{d}", exist_ok=True)
+
+def animar(rec, arm):
+    rig = Rig(arm); E = mv.Estilo(**rec.estilo)
+    info = {}
+    for nombre, spec in rec.anims.items():
+        k = spec[0]; g = spec[1] if len(spec) > 1 else None
+        if k == "reposo": fn, n = mv.reposo(E, rig, gesto=g)
+        elif k == "caminar": fn, n = mv.caminar(E, rig, g)
+        elif k == "correr": fn, n = mv.correr(E, rig, g)
+        elif k == "gesto": fn, n = mv.reposo(E, rig, gesto=g, dur=spec[2])
+        else: fn, n = mv.ataque(E, rig, k)
+        rig.grabar(nombre, fn, n)
+        info[nombre] = n
+    return info, E
+
+def guardar_texturas(cid):
+    for clave in ("color", "rug", "normal"):
+        im = bpy.data.images[clave]
+        ruta = f"{OUT}/tex/{cid}_{clave}.png"
+        im.filepath_raw = ruta; im.file_format = "PNG"; im.save()
+        im.filepath = ruta; im.source = "FILE"
+
+def exportar(ruta, objetos, fbx=False):
+    seleccionar(*objetos)
+    if fbx:
+        bpy.ops.export_scene.fbx(filepath=ruta, use_selection=True, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True,
+                                 bake_anim_use_nla_strips=False, path_mode="COPY", embed_textures=True, object_types={"ARMATURE", "MESH"},
+                                 primary_bone_axis="Y", secondary_bone_axis="X")
+    else:
+        bpy.ops.export_scene.gltf(filepath=ruta, export_format="GLB", use_selection=True, export_animations=True,
+                                  export_animation_mode="ACTIONS", export_force_sampling=True, export_skins=True,
+                                  export_all_influences=False, export_yup=True)
+
+def uno(cid, rec, hojas=False):
+    t0 = time.time()
+    r = construir(cid, rec, OUT)
+    guardar_texturas(cid)
+    info, E = animar(rec, r["arm"])
+    arm = r["arm"]
+    objs = [arm, r["baja"]] + r["accesorios"]
+    exportar(f"{OUT}/web/{cid}.glb", objs)
+    # foto de control
+    J = r["J"]
+    foto(f"{OUT}/prev/{cid}.png", (0, 0, 0.92*rec.P.get("s", 1)), 3.0*rec.P.get("s", 1), muestras=16, ancho=480, altoimg=640)
+    if hojas:
+        for nombre, n in info.items():
+            fr = [1 + round(i*n/5) for i in range(5)]
+            hoja(arm, nombre, f"{OUT}/prev/{cid}_{nombre}.png", fr, angulo=60, tam=(300, 400), muestras=8)
+    # Roblox: malla más ligera (conserva UV y pesos) y FBX + GLB
+    rb = r["baja"].copy(); rb.data = r["baja"].data.copy(); rb.name = cid + "_roblox"
+    bpy.context.scene.collection.objects.link(rb)
+    for md in list(rb.modifiers): rb.modifiers.remove(md)
+    diezmar(rb, 9000)
+    seleccionar(rb); bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    md = rb.modifiers.new("Esqueleto", "ARMATURE"); md.object = arm; rb.parent = arm
+    ob_rb = [arm, rb] + r["accesorios"]
+    exportar(f"{OUT}/roblox/{cid}.fbx", ob_rb, fbx=True)
+    exportar(f"{OUT}/roblox/{cid}.glb", ob_rb)
+    tri = sum(len(o.data.polygons) for o in [r["baja"]] + r["accesorios"])
+    print(f"OK {cid} {round(time.time() - t0)}s caras_web={tri} anims={info}", flush=True)
+    return dict(anims=info, velocidades=dict(caminar=round(E.v_caminar, 2), correr=round(E.v_correr, 2)), caras=tri)
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    hojas = "--hojas" in sys.argv
+    R = construir_elenco()
+    ids = args or sorted(R)
+    resumen = {}
+    ruta_res = f"{OUT}/resumen.json"
+    if os.path.exists(ruta_res): resumen = json.load(open(ruta_res))
+    for cid in ids:
+        try:
+            resumen[cid] = uno(cid, R[cid], hojas)
+            json.dump(resumen, open(ruta_res, "w"), indent=1)
+        except Exception:
+            print("FALLO", cid); traceback.print_exc()

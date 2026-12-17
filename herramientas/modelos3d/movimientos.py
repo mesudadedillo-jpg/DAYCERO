@@ -1,0 +1,298 @@
+"""Biblioteca de movimientos: caminar, correr, reposo, ataques y especiales."""
+import math
+import numpy as np
+from mathutils import Vector, Matrix
+from anim import R, interp_poses
+
+PI2 = 2*math.pi
+def s(x): return math.sin(PI2*x)
+def c(x): return math.cos(PI2*x)
+def mezcla(a, b, u): return a + (b - a)*u
+
+class Estilo:
+    def __init__(self, **kw):
+        self.joroba = 0.0        # grados hacia adelante
+        self.brazos_zombi = 0.0  # 0..1 brazos estirados al frente
+        self.cojera = None       # "R" | "L": esa pierna se arrastra
+        self.ladeo = 0.0         # cabeza ladeada (grados)
+        self.temblor = 0.0       # sacudidas (infectados)
+        self.ancho = 0.0         # pies separados extra (m)
+        self.paso = 1.0          # largo de paso relativo
+        self.codo = 15.0         # flexión de codos al caminar
+        self.braceo = 1.0
+        self.agarre_R = False    # lleva algo en la derecha (menos braceo)
+        self.agarre_L = False
+        self.pesado = 0.0        # 0..1 más rebote y balanceo (gente grande)
+        self.v_caminar = 1.3
+        self.v_correr = 3.3
+        self.rigido = 0.0        # 0..1 movimientos espasmódicos
+        self.__dict__.update(kw)
+
+def ruido(t, f, fase):
+    return 0.6*math.sin(PI2*(f*t + fase)) + 0.4*math.sin(PI2*(2.3*f*t + 1.7*fase))
+
+class Cuerpo:
+    """Acumula rotaciones por hueso (en ejes del mundo) y objetivos de pies."""
+    def __init__(self, rig, E):
+        self.rig, self.E = rig, E
+        self.rot = {}
+        self.raiz = Vector((0, 0, 0))
+        self.pies = {}
+        self.rodilla = {}
+        self.dedos = None
+        self.lengua = 0.0
+        # brazos colgando (la pose de reposo es en A)
+        self.gira("LeftUpperArm", ay=31); self.gira("RightUpperArm", ay=-31)
+        self.brazo("L", codo=8); self.brazo("R", codo=8)
+        for sd in "LR":
+            self.pie(sd, Vector((0, 0, 0)), 0, 0)
+
+    def gira(self, hueso, ax=0, ay=0, az=0):
+        self.rot[hueso] = R(ax, ay, az) @ self.rot.get(hueso, Matrix.Identity(3))
+        return self
+
+    def pie(self, lado, desp, pitch=0.0, yaw=0.0, alto=0.0):
+        base = self.rig.tobillo[lado].copy()
+        base.x += math.copysign(self.E.ancho, base.x)
+        p = base + Vector(desp)
+        p.z += alto
+        self.pies[lado] = (p, R(pitch, 0, yaw))
+
+    def pose(self):
+        nombres = set(self.rig.orden)
+        if self.dedos is not None and "RightDedo0" in nombres:
+            for i in range(5):
+                b = f"RightDedo{i}"
+                cab, cola = self.rig.cab[b], self.rig.cola[b]
+                d = (cola - cab).normalized()
+                n = Vector((0.62, 0, -0.48)).normalized() if True else None
+                ax = d.cross(Vector((0.788, 0, -0.616))).normalized()
+                orden = [1, 2, 3, 0, 4][i] if False else i
+                extendido = (i == 4 and self.dedos >= 5) or (i < 4 and self.dedos > i)
+                self.rot[b] = Matrix.Rotation(math.radians(0 if extendido else 95), 3, ax) @ self.rot.get(b, Matrix.Identity(3))
+        if self.lengua and "Lengua1" in nombres:
+            self.rot["Lengua1"] = R(-85*self.lengua, 0, 0) @ self.rot.get("Lengua1", Matrix.Identity(3))
+            for i in (2, 3, 4):
+                self.rot[f"Lengua{i}"] = R(10*self.lengua*math.sin(i), 0, 0) @ self.rot.get(f"Lengua{i}", Matrix.Identity(3))
+        return {"raiz": self.raiz, "D": dict(self.rot), "pies": dict(self.pies), "rodilla": dict(self.rodilla)}
+
+    # --- atajos ---
+    def columna(self, adelante=0, lado=0, giro=0, reparto=(0.4, 0.6)):
+        a, b = reparto
+        self.gira("LowerTorso", adelante*a, lado*a, giro*a)
+        self.gira("UpperTorso", adelante*b, lado*b, giro*b)
+
+    def brazo(self, lado, adelante=0, abrir=0, giro=0, codo=0, muneca=0, mano_giro=0, torcer=0):
+        """adelante>0 sube el brazo al frente; abrir>0 lo separa del cuerpo; codo>0 dobla."""
+        sg = 1 if lado == "L" else -1
+        up, lo, ha = ("LeftUpperArm", "LeftLowerArm", "LeftHand") if lado == "L" else ("RightUpperArm", "RightLowerArm", "RightHand")
+        du = (self.rig.cola[up] - self.rig.cab[up]).normalized()
+        self.rot[up] = R(-adelante, -sg*abrir, sg*giro) @ self.rot.get(up, Matrix.Identity(3)) @ Matrix.Rotation(math.radians(sg*torcer), 3, du)
+        F = Vector((0, -1, 0))
+        d = (self.rig.cola[lo] - self.rig.cab[lo]).normalized()
+        bis = d.cross(F).normalized()                 # bisagra del codo en la pose de reposo
+        dh = (self.rig.cola[ha] - self.rig.cab[ha]).normalized()
+        bis_h = dh.cross(F).normalized()
+        self.rot[lo] = Matrix.Rotation(math.radians(codo), 3, bis) @ self.rot.get(lo, Matrix.Identity(3))
+        self.rot[ha] = Matrix.Rotation(math.radians(muneca), 3, bis_h) @ Matrix.Rotation(math.radians(sg*mano_giro), 3, dh) @ self.rot.get(ha, Matrix.Identity(3))
+
+    def soltar(self, lado):
+        """Brazo de vuelta a colgar (para gestos que mandan sobre el braceo)."""
+        up, lo, ha = ("LeftUpperArm", "LeftLowerArm", "LeftHand") if lado == "L" else ("RightUpperArm", "RightLowerArm", "RightHand")
+        self.rot[up] = R(0, 31 if lado == "L" else -31, 0); self.rot[lo] = Matrix.Identity(3); self.rot[ha] = Matrix.Identity(3)
+        self.brazo(lado, codo=8)
+
+    def cabeza(self, adelante=0, lado=0, giro=0):
+        self.gira("Head", adelante, lado, giro)
+
+# ---------------------------------------------------------------- locomoción
+def ciclo_pies(C, E, t, v, T, beta, alza, run=False):
+    """Coloca los pies sobre una cinta que corre hacia atrás a v m/s."""
+    S = v*T*beta*E.paso
+    for lado, fase in (("L", 0.0), ("R", 0.5)):
+        u = (t + fase) % 1.0
+        arrastra = (E.cojera == lado)
+        if u < beta:                       # apoyo: el pie va de adelante hacia atrás
+            k = u / beta
+            y = -S/2 + S*k
+            z = 0.0
+            pitch = mezcla(-14 if not run else -6, 0, min(1, k*4)) if k < 0.25 else (mezcla(0, 28 if not run else 35, (k - 0.7)/0.3) if k > 0.7 else 0)
+            if k > 0.7: z += 0.07*math.sin(math.radians(pitch))  # talón despega
+        else:                              # vuelo: el pie regresa al frente
+            k = (u - beta) / (1 - beta)
+            kk = 0.5 - 0.5*math.cos(math.pi*k)
+            y = S/2 - S*kk
+            z = alza*math.sin(math.pi*k)**(0.8 if run else 1.2)
+            pitch = mezcla(28 if not run else 35, -14 if not run else -6, k)
+            if run: z += 0.12*math.sin(math.pi*k)
+        if arrastra:                       # la pierna rota no se levanta: se arrastra
+            z = 0.0 if u < beta else 0.006*math.sin(math.pi*((u - beta)/(1 - beta)))
+            pitch = 14
+            y *= 0.75
+        C.pie(lado, (0, y, 0), pitch=pitch, alto=z, yaw=(-6 if lado == "L" else 6))
+        if arrastra:
+            C.rodilla[lado] = (0, -0.3, -1)
+
+def caminar(E, rig, gesto=None):
+    T = 0.9 / max(E.paso, 0.5) * (1.25 if E.cojera else 1.0)
+    beta = 0.62
+    def fn(t, C=None):
+        from movimientos import Cuerpo
+        C = Cuerpo(rig, E)
+        ciclo_pies(C, E, t, E.v_caminar, T, beta, 0.09 + 0.02*E.pesado)
+        bob = 0.022 + 0.015*E.pesado
+        C.raiz = Vector((0.018*(1 + E.pesado)*s(t), 0, -0.035 - bob*0.5 + bob*0.5*c(2*t + 0.08)))
+        if E.cojera:  # cae sobre la pierna buena
+            lado = 1 if E.cojera == "R" else -1
+            C.raiz.z -= 0.035*max(0, s(t + (0.25 if E.cojera == "R" else 0.75)))
+            C.raiz.x += lado*0.02
+            C.columna(lado=lado*6*s(t + 0.25), adelante=4)
+        C.gira("LowerTorso", ax=3, ay=-3*s(t)*(1 + E.pesado), az=6*c(t))
+        C.columna(adelante=E.joroba*0.8 + 4, giro=-9*c(t))
+        brz = 22*E.braceo
+        for lado, f in (("L", 0.5), ("R", 0.0)):
+            lleva = E.agarre_R if lado == "R" else E.agarre_L
+            amp = brz*(0.45 if lleva else 1.0)
+            if E.brazos_zombi > 0:
+                C.brazo(lado, adelante=mezcla(amp*c(t + f), 75 + 6*s(t + f), E.brazos_zombi),
+                        abrir=8*E.brazos_zombi, codo=mezcla(E.codo + 10*c(t + f), 20, E.brazos_zombi))
+            else:
+                C.brazo(lado, adelante=amp*c(t + f), abrir=4, codo=E.codo + (12 if lleva else 0) + 10*max(0, c(t + f)))
+        C.cabeza(adelante=-E.joroba*0.5 - 3, lado=E.ladeo, giro=6*c(t))
+        if E.temblor:
+            C.cabeza(lado=E.temblor*8*ruido(t, 3, 0.2), giro=E.temblor*10*ruido(t, 2, 0.7))
+            C.gira("UpperTorso", az=E.temblor*5*ruido(t, 2, 0.4))
+        if gesto: gesto(C, 0.5)
+        return C.pose()
+    return fn, round(T*30)
+
+def correr(E, rig, gesto=None):
+    T = 0.66
+    beta = 0.36
+    def fn(t):
+        C = Cuerpo(rig, E)
+        ciclo_pies(C, E, t, E.v_correr, T, beta, 0.2, run=True)
+        C.raiz = Vector((0.012*s(t), -0.03, -0.07 + 0.045*c(2*t - 0.15)))
+        C.gira("LowerTorso", ax=8, az=9*c(t))
+        C.columna(adelante=10 + E.joroba*0.6, giro=-13*c(t))
+        for lado, f in (("L", 0.5), ("R", 0.0)):
+            lleva = E.agarre_R if lado == "R" else E.agarre_L
+            if E.brazos_zombi > 0.5:
+                C.brazo(lado, adelante=60 + 25*c(t + f), abrir=10, codo=25)
+            else:
+                C.brazo(lado, adelante=(30 if not lleva else 18)*c(t + f) + 10, abrir=6, codo=85 - 15*c(t + f), muneca=-10)
+        C.cabeza(adelante=-8 - E.joroba*0.4, giro=5*c(t), lado=E.ladeo)
+        if E.temblor:
+            C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))
+        if gesto: gesto(C, 0.5)
+        return C.pose()
+    return fn, round(T*30)
+
+def reposo(E, rig, gesto=None, dur=4.0):
+    def fn(t):
+        C = Cuerpo(rig, E)
+        resp = s(t*2)
+        C.raiz = Vector((0.012*s(t), 0, -0.012 + 0.004*resp))
+        C.pie("L", (0.01, -0.03, 0), yaw=-10); C.pie("R", (-0.01, 0.04, 0), yaw=12)
+        C.gira("LowerTorso", ay=-2*s(t), az=3)
+        C.columna(adelante=E.joroba + 1.5*resp, giro=-2)
+        C.gira("UpperTorso", ax=-1.5*resp)
+        C.brazo("L", adelante=4 + 2*resp, abrir=3, codo=12 + 3*resp)
+        C.brazo("R", adelante=4 + 2*resp, abrir=3, codo=12 + 3*resp + (12 if E.agarre_R else 0))
+        C.cabeza(adelante=2 + 2*s(t + 0.3), giro=8*s(t + 0.1), lado=E.ladeo)
+        if E.brazos_zombi:
+            C.brazo("L", adelante=30*E.brazos_zombi, codo=10); C.brazo("R", adelante=26*E.brazos_zombi, codo=12)
+        if E.temblor:
+            for h, a in (("Head", 12), ("UpperTorso", 5)):
+                C.gira(h, ay=E.temblor*a*ruido(t, 4, 0.3), az=E.temblor*a*ruido(t, 3, 0.9))
+        if gesto: gesto(C, t)
+        return C.pose()
+    return fn, round(dur*30)
+
+def accion(E, rig, claves, dur, base=None):
+    """claves: [(t, {param: valor})] con parámetros de pose; base(C, p) los aplica."""
+    def fn(t):
+        p = interp_poses(claves, t)
+        C = Cuerpo(rig, E)
+        C.pie("L", (0.0, p.get("pieL", -0.08), 0), yaw=-12, pitch=p.get("pitchL", 0), alto=p.get("altoL", 0))
+        C.pie("R", (0.0, p.get("pieR", 0.12), 0), yaw=14, pitch=p.get("pitchR", 0), alto=p.get("altoR", 0))
+        C.raiz = Vector((p.get("rx", 0), p.get("ry", 0), p.get("rz", -0.04)))
+        C.gira("LowerTorso", ax=p.get("pel_ax", 0), az=p.get("pel_az", 0))
+        C.columna(adelante=p.get("adelante", 0) + E.joroba, lado=p.get("lado", 0), giro=p.get("giro", 0))
+        C.brazo("L", adelante=p.get("Ladel", 10), abrir=p.get("Labrir", 5), giro=p.get("Lgiro", 0), codo=p.get("Lcodo", 20), muneca=p.get("Lmun", 0))
+        C.brazo("R", adelante=p.get("Radel", 10), abrir=p.get("Rabrir", 5), giro=p.get("Rgiro", 0), codo=p.get("Rcodo", 20), muneca=p.get("Rmun", 0))
+        C.cabeza(adelante=p.get("cab", 0), giro=p.get("cab_giro", 0), lado=p.get("cab_lado", E.ladeo))
+        if base: base(C, p, t)
+        return C.pose()
+    return fn, round(dur*30)
+
+# ---------------------------------------------------------------- ataques (claves de pose)
+N = {}   # pose neutral de combate
+GUARDIA = dict(pieL=-0.12, pieR=0.14, rz=-0.06, adelante=6, Ladel=25, Lcodo=55, Labrir=8, Radel=30, Rcodo=60, Rabrir=10)
+
+def _k(*pares):
+    return [(t, {**GUARDIA, **d}) for t, d in pares]
+
+ATAQUES = {
+    # golpe de arriba abajo con la derecha (tubo, hacha, barreta, guillotina, machete)
+    "golpe_arriba": (_k((0, {}), (0.3, dict(Radel=165, Rcodo=95, Rabrir=15, adelante=-8, giro=-18, rz=-0.03, cab=-6)),
+                        (0.45, dict(Radel=40, Rcodo=8, adelante=26, giro=12, rz=-0.1, pieL=-0.25, cab=10, Ladel=10, Lcodo=30)),
+                        (0.6, dict(Radel=15, Rcodo=15, adelante=22, giro=16, rz=-0.1, pieL=-0.25)), (1.0, {})), 1.1),
+    # tajo horizontal de revés
+    "tajo_reves": (_k((0, {}), (0.3, dict(Radel=70, Rcodo=100, Rabrir=-35, Rgiro=40, giro=35, adelante=4)),
+                      (0.48, dict(Radel=85, Rcodo=10, Rabrir=75, Rgiro=-20, giro=-35, adelante=10, pieL=-0.2, rz=-0.08)),
+                      (0.65, dict(Radel=70, Rcodo=15, Rabrir=95, giro=-45, adelante=10, pieL=-0.2, rz=-0.08)), (1.0, {})), 1.0),
+    # empujón con el tubo en la izquierda y remate con la derecha
+    "empujar_rematar": (_k((0, {}), (0.2, dict(Ladel=60, Lcodo=100, giro=20)), (0.35, dict(Ladel=88, Lcodo=5, giro=-10, adelante=14, pieL=-0.25, rz=-0.09)),
+                           (0.55, dict(Ladel=50, Lcodo=40, Radel=160, Rcodo=90, adelante=-4)), (0.72, dict(Radel=45, Rcodo=10, adelante=25, giro=14, rz=-0.1, pieL=-0.25)),
+                           (1.0, {})), 1.3),
+    # puñetazos: jab, recto, gancho
+    "punos": (_k((0, dict(Ladel=55, Lcodo=120, Radel=50, Rcodo=125)), (0.15, dict(Ladel=88, Lcodo=5, Labrir=-8, giro=-15, Radel=50, Rcodo=125)),
+                 (0.3, dict(Ladel=55, Lcodo=120, Radel=50, Rcodo=125)), (0.45, dict(Radel=88, Rcodo=5, Rabrir=-10, giro=28, adelante=10, pieL=-0.22, Ladel=55, Lcodo=120)),
+                 (0.6, dict(Ladel=55, Lcodo=120, Radel=50, Rcodo=125)), (0.75, dict(Ladel=80, Lcodo=90, Labrir=40, Lgiro=-40, giro=-35, Radel=50, Rcodo=125)),
+                 (1.0, dict(Ladel=55, Lcodo=120, Radel=50, Rcodo=125))), 1.4),
+    "embestida_hombro": (_k((0, {}), (0.3, dict(adelante=20, giro=-35, rz=-0.12, Ladel=40, Lcodo=90, Labrir=-20, Radel=20, Rcodo=80)),
+                            (0.5, dict(adelante=28, giro=-45, rz=-0.12, ry=-0.35, pieL=-0.45, pieR=-0.05, Ladel=45, Lcodo=95, Labrir=-25)),
+                            (0.7, dict(adelante=15, giro=-25, ry=-0.2, pieL=-0.4, pieR=-0.05)), (1.0, {})), 1.1),
+    "patada_frontal": (_k((0, {}), (0.25, dict(pieR=-0.1, altoR=0.3, pitchR=-20, adelante=-5, Ladel=30, Radel=-10)),
+                          (0.42, dict(pieR=-0.55, altoR=0.62, pitchR=-45, adelante=-14, ry=0.06, Ladel=40, Labrir=20, Radel=-20)),
+                          (0.6, dict(pieR=-0.15, altoR=0.25, pitchR=-10)), (1.0, {})), 1.0),
+    "patada_lateral": (_k((0, {}), (0.25, dict(pieR=0.02, altoR=0.35, giro=40, lado=10, rx=0.03)),
+                          (0.45, dict(pieR=-0.05, altoR=0.8, giro=70, lado=30, rx=0.12, rz=-0.1, Labrir=35, Ladel=40, Rabrir=40)),
+                          (0.62, dict(pieR=0.0, altoR=0.3, giro=40, lado=10)), (1.0, {})), 1.1),
+    "disparar": (_k((0, dict(Radel=55, Rcodo=40, Ladel=50, Lcodo=60, Labrir=-15)), (0.25, dict(Radel=85, Rcodo=15, Rabrir=-6, Ladel=78, Lcodo=40, Labrir=-22, cab=8, adelante=4)),
+                    (0.5, dict(Radel=85, Rcodo=15, Rabrir=-6, Ladel=78, Lcodo=40, Labrir=-22, cab=8, adelante=4)),
+                    (0.56, dict(Radel=95, Rcodo=25, Rabrir=-6, Ladel=86, Lcodo=45, Labrir=-22, cab=4, adelante=-6, ry=0.03)),
+                    (0.8, dict(Radel=80, Rcodo=18, Ladel=74, Lcodo=40, Labrir=-20, adelante=2)), (1.0, dict(Radel=55, Rcodo=40, Ladel=50, Lcodo=60, Labrir=-15))), 1.4),
+    "chorro": (_k((0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15)), (0.2, dict(Radel=60, Rcodo=40, Ladel=62, Lcodo=55, Labrir=-22, adelante=10)),
+                  (0.4, dict(Radel=64, Rcodo=38, Ladel=60, Lcodo=55, Labrir=-22, adelante=12, giro=-12)), (0.6, dict(Radel=62, Rcodo=40, Ladel=64, Lcodo=52, Labrir=-22, adelante=12, giro=12)),
+                  (0.8, dict(Radel=60, Rcodo=40, Ladel=62, Lcodo=55, Labrir=-22, adelante=10)), (1.0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15))), 1.5),
+    "golpe_extintor": (_k((0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15)), (0.3, dict(Radel=160, Rcodo=40, Ladel=160, Lcodo=40, Labrir=-25, adelante=-10)),
+                          (0.5, dict(Radel=60, Rcodo=10, Ladel=60, Lcodo=15, Labrir=-25, adelante=30, rz=-0.12, pieL=-0.25)), (1.0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15))), 1.2),
+    "pinchar": (_k((0, {}), (0.3, dict(Radel=70, Rcodo=110, Rabrir=20, giro=20)), (0.45, dict(Radel=88, Rcodo=5, Rabrir=-5, giro=-15, adelante=14, pieL=-0.25, rz=-0.09)),
+                   (0.6, dict(Radel=80, Rcodo=15)), (1.0, {})), 1.0),
+    "empujon": (_k((0, {}), (0.3, dict(Ladel=50, Lcodo=110, Radel=50, Rcodo=110)), (0.45, dict(Ladel=85, Lcodo=10, Radel=85, Rcodo=10, adelante=15, pieL=-0.25, rz=-0.08)), (1.0, {})), 0.9),
+    "botiquin": (_k((0, {}), (0.35, dict(Radel=40, Rcodo=30, Rabrir=60, giro=40)), (0.5, dict(Radel=70, Rcodo=5, Rabrir=-20, giro=-30, adelante=10, pieL=-0.2)), (1.0, {})), 1.0),
+    "trapeador": (_k((0, dict(Ladel=45, Lcodo=50, Labrir=-20)), (0.3, dict(Radel=40, Rcodo=80, Ladel=70, Lcodo=60, Labrir=-25, giro=25)),
+                     (0.5, dict(Radel=85, Rcodo=10, Ladel=60, Lcodo=40, Labrir=-25, giro=-15, adelante=12, pieL=-0.25)), (1.0, dict(Ladel=45, Lcodo=50, Labrir=-20))), 1.1),
+    # infectados
+    "zarpazo": (_k((0, dict(Ladel=50, Lcodo=30, Radel=50, Rcodo=30, adelante=12)), (0.25, dict(Radel=150, Rcodo=40, Rabrir=40, giro=-25, adelante=5, Ladel=60, Lcodo=30)),
+                   (0.4, dict(Radel=60, Rcodo=10, Rabrir=-30, giro=25, adelante=25, pieL=-0.28, rz=-0.1)),
+                   (0.55, dict(Ladel=150, Lcodo=40, Labrir=40, giro=25, Radel=40, Rcodo=20)),
+                   (0.7, dict(Ladel=60, Lcodo=10, Labrir=-30, giro=-25, adelante=25, pieL=-0.28, rz=-0.1)), (1.0, dict(Ladel=50, Lcodo=30, Radel=50, Rcodo=30, adelante=12))), 1.2),
+    "embestida": (_k((0, dict(adelante=12, Ladel=50, Radel=50)), (0.3, dict(adelante=30, rz=-0.14, ry=0.05, Ladel=30, Radel=30, Lcodo=60, Rcodo=60)),
+                     (0.5, dict(adelante=35, ry=-0.45, rz=-0.12, pieL=-0.5, pieR=-0.05, Ladel=95, Radel=95, Lcodo=5, Rcodo=5, Labrir=10, Rabrir=10, cab=-15)),
+                     (0.7, dict(adelante=28, ry=-0.3, pieL=-0.45, Ladel=70, Radel=70)), (1.0, dict(adelante=12, Ladel=50, Radel=50))), 1.2),
+    "desgarrar": (_k((0, dict(adelante=12, Ladel=60, Radel=60)), (0.2, dict(Ladel=150, Radel=150, Lcodo=50, Rcodo=50, Labrir=30, Rabrir=30, adelante=-5)),
+                     (0.35, dict(Ladel=50, Radel=50, Lcodo=10, Rcodo=10, Labrir=-25, Rabrir=-25, adelante=30, rz=-0.1, pieL=-0.25)),
+                     (0.5, dict(Ladel=30, Radel=80, Lcodo=40, Rcodo=20, Labrir=60, Rabrir=-10, giro=20, adelante=28)),
+                     (0.65, dict(Ladel=85, Radel=30, Lcodo=20, Rcodo=40, Labrir=-10, Rabrir=60, giro=-20, adelante=28)), (1.0, dict(adelante=12, Ladel=60, Radel=60))), 1.4),
+    "mordida": (_k((0, dict(adelante=10, Ladel=60, Radel=60)), (0.3, dict(adelante=-8, cab=-25, Ladel=90, Radel=90, Lcodo=40, Rcodo=40, Labrir=25, Rabrir=25)),
+                   (0.45, dict(adelante=35, cab=25, rz=-0.1, pieL=-0.3, Ladel=80, Radel=80, Lcodo=60, Rcodo=60, Labrir=-15, Rabrir=-15)), (1.0, dict(adelante=10, Ladel=60, Radel=60))), 1.1),
+}
+
+def ataque(E, rig, nombre, extra=None):
+    claves, dur = ATAQUES[nombre]
+    if E.joroba:
+        claves = [(t, {**d}) for t, d in claves]
+    return accion(E, rig, claves, dur, base=extra)
