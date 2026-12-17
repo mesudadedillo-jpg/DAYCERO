@@ -17,10 +17,13 @@ def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, 
     zcorte = {"cintura": ci[2] - 0.02*s, "cadera": ca[2] - 0.035*s, "muslo": ca[2] - 0.11*s}[hasta]
     zc = cu[2] + (0.05 if cuello == "alto" else 0.012 if cuello == "redondo" else -0.02)*s
     cortes = [((0, 0, zcorte), (0, 0, -1)), ((0, 0, zc), (0, 0, 1))]
-    E.capa({"torso", "pelvis", "cuello", "muslo_L", "muslo_R"}, t + holgura, tag, k=k, cortes=cortes)
+    pant = getattr(E, "_pantalon", None)
+    if pant: holgura = max(holgura, pant["t"] + 0.005*s - t)    # la prenda de arriba siempre queda por encima del pantalón
+    prims = E.capa({"torso", "pelvis", "cuello", "muslo_L", "muslo_R"}, t + holgura, tag, k=k, cortes=cortes)
     # dobladillo: una franja un poco más gruesa al borde de abajo, para que se vea dónde termina la prenda
     E.capa({"torso", "pelvis", "muslo_L", "muslo_R"}, t + holgura + 0.0055*s, tag, k=0.003,
            cortes=[((0, 0, zcorte), (0, 0, -1)), ((0, 0, zcorte + 0.024*s), (0, 0, 1))], prioridad=0.003)
+    E._arriba = dict(prims=prims + [p for p in E.prims if p.region == "capa_" + tag and p not in prims and p.prioridad == 0.003], t=t + holgura, z=zcorte)
     if cuello in ("redondo", "alto"):   # cuello acanalado
         E.toro(cu + V(0, 0.005*s, zc - cu[2] - 0.006*s), 0.052*s + t*0.6, 0.0075*s, tag=tag, k=0.006, M=Mz(V(0, 0.25, 1)))
     return zcorte
@@ -43,6 +46,15 @@ def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0
         elif largo == "tirante":
             pass
 
+def _engrosar(prims, dt):
+    if dt <= 0: return
+    for p in prims:
+        kw = p.kw
+        if p.tipo == "cono": kw["ra"] += dt; kw["rb"] += dt
+        elif p.tipo == "elip": kw["r"] = tuple(np.array(kw["r"]) + dt)
+        elif p.tipo == "caja": kw["d"] = tuple(np.array(kw["d"]) + 2*dt)
+        p.aabb = p._aabb()
+
 def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None, k=0.012, bastilla=True):
     ci = np.array(J["cintura"])
     ztop = ci[2] - 0.035*s
@@ -50,9 +62,18 @@ def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None
     cortes_base = [((0, 0, ztop), (0, 0, 1))]
     if largo == "largo":
         regiones |= {"pierna_L", "pierna_R"}
-    E.capa({"pelvis"}, t + holgura, tag, k=k, cortes=cortes_base)
-    E.capa({"pelvis", "torso"}, t + holgura + 0.004*s, tag, k=0.003,
-           cortes=[((0, 0, ztop), (0, 0, 1)), ((0, 0, ztop - 0.035*s), (0, 0, -1))], prioridad=-0.003)   # pretina (debajo de la playera si la hay)
+    arriba = getattr(E, "_arriba", None)
+    E._pantalon = dict(t=t + holgura + 0.004*s)
+    E.capa({"pelvis", "torso"}, t + holgura, tag, k=k, cortes=cortes_base)
+    if arriba and cinturon:
+        # camisa fajada: termina dentro del pantalón y se ve el cinturón
+        for p in arriba["prims"]: p.cortes.append(((0, 0, ztop - 0.012*s), (0, 0, -1)))
+    elif arriba:
+        # la prenda de arriba tapa la pretina: se engruesa si el pantalón quedaría por encima
+        _engrosar(arriba["prims"], t + holgura + 0.009*s - arriba["t"])
+    if not arriba or cinturon:
+        E.capa({"pelvis", "torso"}, t + holgura + 0.004*s, tag, k=0.003,
+               cortes=[((0, 0, ztop), (0, 0, 1)), ((0, 0, ztop - 0.035*s), (0, 0, -1))], prioridad=-0.003)   # pretina
     for lado in ("L", "R"):
         cd, ro, tb = (np.array(J[x + "_" + lado]) for x in ("cad", "rod", "tob"))
         if largo == "largo":
@@ -222,7 +243,7 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
     def dentro(p, extra=()):
         return all((p - np.asarray(q)) @ np.asarray(n) < 0 for q, n in list(cortes) + list(extra))
     if estilo == "rapado":
-        E.capa({"craneo"}, 0.004*s, tag, k=0.012, cortes=cortes, prioridad=0.004); return
+        E.capa({"craneo"}, 0.0035*s, "rapado" if tag == "pelo" else tag, k=0.012, cortes=cortes, prioridad=0.004); return
     if estilo == "coronilla":   # calvo de la coronilla (Ortega): solo los lados y la nuca
         corona = (ca + V(0, 0, 0.055*s), (0, 0, 1))
         E.capa({"craneo"}, 0.005*s, tag, k=0.01, cortes=[frente, corona], prioridad=0.004)
