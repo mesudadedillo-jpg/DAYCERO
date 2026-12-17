@@ -1142,9 +1142,9 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Zarpazo",
+"ataque": "Grito",
 "ataque_2": "Mordida",
-"especial": "Gritar"
+"especial": "Llamar «¡ayuda!»"
 },
 "ficha": [
 [
@@ -1176,9 +1176,9 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Zarpazo",
+"ataque": "Soltar humo amarillo",
 "ataque_2": "Mordida",
-"especial": "Soltar la nube"
+"especial": "Nube amarilla"
 },
 "ficha": [
 [
@@ -1210,9 +1210,9 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Zarpazo",
-"ataque_2": "Mordida",
-"especial": "Lengua"
+"ataque": "Lanzar la lengua",
+"ataque_2": "Zarpazo",
+"especial": "Sacar la lengua"
 },
 "ficha": [
 [
@@ -1244,9 +1244,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Embestida",
-"ataque_2": "Zarpazo",
-"especial": "Escupir"
+"ataque": "Escupir ácido",
+"ataque_2": "Embestida"
 },
 "ficha": [
 [
@@ -1271,7 +1270,7 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 1.1,
+"caminar": 0.8,
 "correr": 3.3
 },
 "nombres": {

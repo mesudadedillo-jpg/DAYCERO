@@ -324,11 +324,11 @@ def mordida(J, l="R"):
     p.esfera(c + Vector((0, -0.04, 0)), 0.012, "biomasa", esc=(1, 0.4, 1))
     return p
 
-def ojos_rojos(J, s=1.0, hundidos=0.0):
+def ojos_rojos(J, s=1.0, hundidos=0.0, tam=1.0):
     ca = np.array(J["cabeza"]); p = Pieza("ojos", "Head")
     for sx in (1, -1):
         c = ca + np.array([sx*0.03, -0.083 + hundidos, 0.005])*s
-        p.esfera(c, 0.0105*s, "ojo_rojo", esc=(1.2, 0.6, 0.8), segs=12)
+        p.esfera(c, 0.0105*s*tam, "ojo_rojo", esc=(1.2, 0.6, 0.8), segs=12)
     return p
 
 def bolsa_garganta(J):
@@ -367,12 +367,16 @@ def lengua_gancho(J):
     for i, q in enumerate(pts): J[f"lengua{i}"] = np.array(q)
     for i in range(4):
         p = Pieza(f"lengua{i+1}", f"Lengua{i+1}")
-        p.cil(pts[i], pts[i + 1], 0.016 - 0.002*i, "biomasa", segs=10, r2=0.014 - 0.002*i)
-        p.esfera(pts[i + 1], 0.014 - 0.002*i, "biomasa", segs=10)
-        if i == 3:
+        p.cil(pts[i], pts[i + 1], 0.03 - 0.0025*i, "lengua", segs=12, r2=0.0275 - 0.0025*i)
+        p.esfera(pts[i + 1], 0.0275 - 0.0025*i, "lengua", segs=12)
+        if i == 3:   # anzuelo de hueso
             q = pts[4]
-            p.cil(q, q + Vector((0, -0.01, -0.05)), 0.008, "blanco", segs=8, r2=0.006)
-            p.cil(q + Vector((0, -0.01, -0.05)), q + Vector((0, -0.045, -0.03)), 0.006, "blanco", segs=8, r2=0.002)
+            hk = [q, q + Vector((0, -0.005, -0.06)), q + Vector((0, -0.035, -0.1)), q + Vector((0, -0.075, -0.085)), q + Vector((0, -0.085, -0.045))]
+            rr = [0.022, 0.016, 0.014, 0.011, 0.007]
+            for a, b, r1, r2 in zip(hk, hk[1:], rr, rr[1:]):
+                p.cil(a, b, r1, "hueso", segs=10, r2=r2); p.esfera(b, r2, "hueso", segs=8)
+            p.cil(hk[-1], hk[-1] + Vector((0, 0.012, 0.035)), 0.007, "hueso", segs=8, r2=0.001)
+            p.cil(hk[2], hk[2] + Vector((0, 0.03, -0.015)), 0.006, "hueso", segs=8, r2=0.001)
         out.append(p)
     return out, pts
 

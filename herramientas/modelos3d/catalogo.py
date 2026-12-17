@@ -21,8 +21,8 @@ NOMBRES = {
  "camila_1": ("Empujón", "Manotazo", None), "camila_2": ("Zarpazo", "Mordida", None),
  "ortega_1": ("Empujón", "Manotazo", None), "ortega_2": ("Zarpazo", "Mordida", None),
  "comun": ("Zarpazo", "Mordida", None), "corredor": ("Embestida", "Zarpazo", None), "bata": ("Desgarrar", "Embestida", None),
- "guardia": ("Zarpazo", "Mordida", None), "eco": ("Zarpazo", "Mordida", "Gritar"), "caminante": ("Zarpazo", "Mordida", "Soltar la nube"),
- "gancho": ("Zarpazo", "Mordida", "Lengua"), "crisol": ("Embestida", "Zarpazo", "Escupir"), "alfa": ("Ordenar", "Contar hasta cinco", "Señalar"),
+ "guardia": ("Zarpazo", "Mordida", None), "eco": ("Grito", "Mordida", "Llamar «¡ayuda!»"), "caminante": ("Soltar humo amarillo", "Mordida", "Nube amarilla"),
+ "gancho": ("Lanzar la lengua", "Zarpazo", "Sacar la lengua"), "crisol": ("Escupir ácido", "Embestida", None), "alfa": ("Ordenar", "Contar hasta cinco", "Señalar"),
 }
 REPOSO = {"josh_1": "Reposo (BARK le habla)", "mateo_1": "Brazos cruzados", "mateo_2": "Brazos cruzados", "mateo_3": "Reposo con la barreta",
           "sofia_1": "Reposo (mira el reloj)", "sofia_2": "Reposo (mira el reloj)", "camila_1": "Al teléfono", "bata": "Golpear la puerta",
