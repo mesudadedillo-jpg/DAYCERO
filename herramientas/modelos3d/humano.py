@@ -91,11 +91,11 @@ def cuerpo(E, J, P):
     E.region = "craneo"
     E.elip(ca + V(0, 0.012, 0.025) * s, (0.077*s, 0.096*s, 0.098*s), tag=piel, k=0.03)                # cráneo
     E.region = "cara"
-    E.elip(ca + V(0, -0.016, -0.04) * s, (0.062*s, 0.064*s, 0.07*s), tag=piel, k=0.035)             # mandíbula
-    E.elip(ca + V(0, -0.05, -0.09) * s, (0.028*s, 0.026*s, 0.022*s), tag=piel, k=0.03)                # barbilla
+    E.elip(ca + V(0, -0.024, -0.034) * s, (0.053*s, 0.058*s, 0.064*s), tag=piel, k=0.03)            # mandíbula (más angosta que el cráneo)
+    E.elip(ca + V(0, -0.054, -0.086) * s, (0.022*s, 0.021*s, 0.019*s), tag=piel, k=0.025)             # barbilla
     for sx in (1, -1):
         E.elip(ca + V(sx*0.077, 0.012, -0.005) * s, (0.01*s, 0.022*s, 0.031*s), tag=piel, k=0.008)      # orejas
-        E.elip(ca + V(sx*0.052, -0.035, -0.06) * s, (0.025*s, 0.04*s, 0.035*s), tag=piel, k=0.03)       # mejillas
+        E.elip(ca + V(sx*0.043, -0.052, -0.012) * s, (0.017*s, 0.018*s, 0.014*s), tag=piel, k=0.018)    # pómulos discretos
     # brazos
     for lado, sx in (("L", 1), ("R", -1)):
         h, co, mu = (np.array(J[k + "_" + lado]) for k in ("hombro", "codo", "muneca"))
