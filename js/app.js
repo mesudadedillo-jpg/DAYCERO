@@ -589,6 +589,33 @@
   /* ---------- Lector ---------- */
   let limpiarLector = null;
 
+  /* Al final de cada parte, a veces (al azar) se muestra lo que el lector desbloqueó en el Taller 3D
+     en lugar de la invitación a apoyar. */
+  const GRUPOS_DESBLOQUEO = { humanos: "Humano", infectados: "Infectado", maquinas: "Máquina" };
+  function desbloqueosDeParte(p) {
+    const esta = (m) => p.id === "prologo" ? (!m.aparece || m.aparece === "prologo") : m.aparece === p.id;
+    return Object.values(MODELOS).filter((m) => GRUPOS_DESBLOQUEO[m.grupo] && !m.secreto && m.archivo && esta(m));
+  }
+  function finDeParte(p) {
+    const nuevos = desbloqueosDeParte(p);
+    const apoyo = `<div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
+          <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button>${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar</a>` : ""}</span></div>`;
+    if (!nuevos.length || Math.random() < 0.5) return apoyo;
+    const total = Object.values(MODELOS).filter((m) => GRUPOS_DESBLOQUEO[m.grupo] && !m.secreto && m.archivo);
+    const llevas = total.filter((m) => desbloqueado(m.aparece) || esta_hasta(m, p)).length;
+    return `<div class="desbloqueos">
+          <span class="etiqueta">Archivo BARK · Desbloqueado</span>
+          <strong>${nuevos.length === 1 ? "Desbloqueaste un modelo 3D" : `Desbloqueaste ${nuevos.length} modelos 3D`}</strong>
+          <div class="desbloqueos-lista">${nuevos.map((m) => `<a class="desbloqueo" href="#/taller/${esc(m.id)}"><b>${esc(m.nombre)}</b><span>${esc(GRUPOS_DESBLOQUEO[m.grupo])}${m.version ? " · " + esc(m.version) : ""}</span></a>`).join("")}</div>
+          <span class="desbloqueos-pie">Llevas ${llevas} de ${total.length} en el Taller 3D. <a href="#/taller/${esc(nuevos[0].id)}">Verlos en 3D →</a></span>
+        </div>`;
+  }
+  function esta_hasta(m, p) {
+    if (!m.aparece || m.aparece === "prologo") return true;
+    const i = indiceParte(m.aparece);
+    return i >= 0 && i <= indiceParte(p.id);
+  }
+
   function vistaLeer(id) {
     const p = buscarParte(id);
     if (!p) { location.hash = "#/capitulos"; return ""; }
@@ -638,8 +665,7 @@
           ? `<a class="siguiente" href="#/leer/${esc(sig.id)}"><span class="etiqueta">Sigue leyendo</span><strong>${esc(nombreParte(sig))} · ${esc(sig.titulo)}</strong><span style="color:var(--suave);font-size:.85rem">${sig.minutos} min</span></a>`
           : `<div class="siguiente"><span class="etiqueta">Fin de lo publicado</span><strong>El Capítulo ${HIST.capitulos.length + 1} viene en camino</strong><span style="color:var(--suave);font-size:.85rem">Sigue las redes para enterarte primero.</span></div>`}
         ${p.id === "1.9" ? `<a class="siguiente archivo-gancho" href="#/archivo"><span class="etiqueta">Registro interno · 12:58:31</span><strong>${SELLO.abierto ? "Archivo 12:58 · Extra" : "🔒 Hay un archivo que BARK no le enseñó a Josh"}</strong><span style="color:var(--suave);font-size:.85rem">${SELLO.abierto ? "Ya tienes la llave." : "La llave está en Morse, en los comentarios de los videos."}</span></a>` : ""}
-        <div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
-          <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button>${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar</a>` : ""}</span></div>
+        ${finDeParte(p)}
         <div class="navegacion-partes">
           ${ant ? `<a class="boton fantasma" href="#/leer/${esc(ant.id)}">← ${esc(nombreParte(ant))}</a>` : "<span></span>"}
           <a class="boton fantasma" href="#/capitulos">Índice</a>

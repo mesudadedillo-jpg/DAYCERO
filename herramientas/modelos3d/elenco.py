@@ -1,7 +1,7 @@
 """El elenco de Día Cero: cada versión de cada personaje según el libro."""
 import math
 import numpy as np
-import humano, ropa, armas
+import humano, ropa, armas, mutaciones as mut
 import movimientos as mv
 
 PIEL = {"clara": (0.88, 0.71, 0.6), "media": (0.76, 0.56, 0.42), "morena": (0.6, 0.42, 0.3), "oscura": (0.42, 0.29, 0.21),
@@ -16,13 +16,60 @@ def mats(piel, infectado=False, **ropa_):
          "garra": ("biomasa", (0.07, 0.05, 0.05), 0.35), "cinturon": ("cuero", (0.1, 0.07, 0.05), 0.5),
          # equipo de protección negro
          "antibalas": ("tela", (0.035, 0.035, 0.04), 0.85, {"escala": 1.6}), "correa": ("tela", (0.015, 0.015, 0.018), 0.75),
-         "velcro": ("tela", (0.09, 0.09, 0.1), 0.95), "protector": ("cuero", (0.03, 0.03, 0.034), 0.4)}
+         "velcro": ("tela", (0.09, 0.09, 0.1), 0.95), "protector": ("cuero", (0.03, 0.03, 0.034), 0.4),
+         # mutaciones
+         "tumor": ("biomasa", (0.36, 0.12, 0.15), 0.3), "herida": ("biomasa", (0.32, 0.03, 0.05), 0.25),
+         "hueso_exp": ("plastico", (0.86, 0.8, 0.66), 0.5), "pustula_gas": ("biomasa", (0.78, 0.66, 0.2), 0.25),
+         "acido_piel": ("biomasa", (0.48, 0.86, 0.14), 0.2, {"emision": (0.4, 0.9, 0.1, 1.2)})}
+    if "pelo" in ropa_:   # pelo rapado: sombra corta del color del pelo sobre la piel
+        pc, sc = np.array(ropa_["pelo"][1]), np.array(PIEL[piel])
+        M["rapado"] = ("tela", tuple(pc*0.8 + sc*0.2), 0.95, {"escala": 3.0})
     for k, v in ropa_.items():
         tipo, col = v[0], v[1]
         extra = dict(v[2]) if len(v) > 2 else {}
         if infectado and tipo not in ("pelo",): extra.setdefault("sucio", 0.75)
         M[k] = (tipo, col, {"pelo": 0.55, "cuero": 0.45, "goma": 0.8}.get(tipo, 0.85), extra)
     return M
+
+
+# --------------------------------------------------------------------------- mutaciones de los infectados
+def _m_comun(E, J):
+    mut.herida(E, "torso", J["hombro_L"] + V3(-0.04, 0, -0.06), (0, 1, 0), tam=0.035)          # la mordida de Diego
+    mut.brotes(E, "cuello", J["cuello"] + V3(0, 0, 0.04), (1, 0, 0), n=5, r=(0.008, 0.016), radio=0.03, seed=11)
+
+def _m_guardia(E, J):    # fracturado: huesos que salen del antebrazo y la espinilla, brazo derecho hinchado
+    mut.brotes(E, "brazo_R", (J["hombro_R"] + J["codo_R"])/2, (1, 0, 0), n=12, r=(0.014, 0.028), radio=0.05, seed=21)
+    mut.espolones(E, "antebrazo_R", J["codo_R"], J["muneca_R"], (0, 1, 0), n=3, largo=(0.04, 0.07), r=0.012, seed=22)
+    mut.espolones(E, "pierna_L", J["rod_L"], J["tob_L"], (0, 1, 0), n=1, largo=(0.04, 0.05), r=0.012, seed=23, inclinar=(0, 0, 0.2))
+
+def _m_bata(E, J):
+    mut.brotes(E, "cuello", J["cuello"] + V3(0, 0, 0.03), (0, -1, 0), n=7, r=(0.01, 0.022), radio=0.04, seed=31)
+    mut.herida(E, "torso", J["cintura"] + V3(0.04, 0, 0.04), (0, 1, 0), tam=0.04, seed=32)
+
+def _m_eco(E, J):
+    for sx in (1, -1):
+        mut.brotes(E, "cara", J["cabeza"] + V3(sx*0.045, -0.02, -0.03), (-sx, 0.4, 0), n=4, r=(0.006, 0.012), radio=0.02, seed=41 + sx)
+
+def _m_caminante(E, J):  # sacos de gas por la espalda y el hombro
+    mut.brotes(E, "torso", J["pecho"] + V3(0, 0, -0.02), (0, -1, 0), n=12, r=(0.025, 0.05), radio=0.12, tag="pustula_gas", seed=51)
+    mut.brotes(E, "brazo_R", J["hombro_R"] + V3(0, 0, 0.02), (0, 0, -1), n=5, r=(0.02, 0.035), radio=0.04, tag="pustula_gas", seed=52)
+
+def _m_gancho(E, J):     # tumores que le deforman el lado derecho del cuello, la cara y el hombro
+    mut.brotes(E, "cuello", J["cuello"] + V3(-0.02, 0, 0.05), (1, 0, 0), n=10, r=(0.012, 0.03), radio=0.05, seed=61)
+    mut.brotes(E, "cara", J["cabeza"] + V3(-0.035, -0.02, -0.03), (1, 0, 0), n=5, r=(0.01, 0.02), radio=0.03, seed=62)
+    mut.brotes(E, "brazo_R", J["hombro_R"], (0, 0, -1), n=6, r=(0.015, 0.03), radio=0.05, seed=63)
+
+def _m_crisol(E, J):     # ampollas de ácido que brillan en la panza y los hombros
+    mut.brotes(E, "torso", J["cintura"], (0, 1, 0), n=12, r=(0.015, 0.035), radio=0.12, tag="acido_piel", seed=71)
+    for k, sx in (("L", 1), ("R", -1)):
+        mut.brotes(E, "brazo_" + k, J["hombro_" + k], (0, 0, -1), n=5, r=(0.012, 0.025), radio=0.04, tag="acido_piel", seed=72 + sx)
+
+def _m_corredor(E, J):   # la columna se le marca y le rompe la playera
+    mut.espolones(E, "torso", J["cintura"], J["cuello"] + V3(0, 0, -0.05), (0, -1, 0), n=5, largo=(0.02, 0.035), r=0.009, seed=81, inclinar=(0, 0, 0.6))
+
+V3 = lambda *a: np.array(a, float)
+MUTACIONES = {"comun": _m_comun, "guardia": _m_guardia, "bata": _m_bata, "eco": _m_eco, "caminante": _m_caminante,
+              "gancho": _m_gancho, "crisol": _m_crisol, "corredor": _m_corredor}
 
 # --------------------------------------------------------------------------- recetas
 class Receta:
@@ -213,7 +260,6 @@ def construir_elenco():
             humano.cuerpo(E, J, P); manos(E, J, P, L="puno", R="agarre" if v == 3 else "puno")
             tenis(E, J, P)
             sudadera(E, J, "sudadera", bolsa=False, cordones=False)
-            h = np.array(J["hombro_L"]); E.elip(h + np.array([0.02, -0.02, 0.03]), (0.045, 0.05, 0.03), tag="piel", k=0.004, prioridad=0.03)   # rota en un hombro
             ropa.pantalon(E, J, "pants", t=0.014); ropa.pelo(E, J, "rapado")
             if v == 1: ropa.vendas(E, J)
             if v >= 2: ropa.antibalas(E, J, s=1.08); ropa.protectores(E, J, s=1.08)
@@ -380,6 +426,7 @@ def construir_elenco():
         M = mats(piel, True, **prendas)
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); vestir_extra(E, J, P)
+            if cid in MUTACIONES: MUTACIONES[cid](E, {k: np.array(v, float) for k, v in J.items()})
         add(cid, P=P, MATS=M, vestir=vestir, piezas=lambda J: piezas(J) + [armas.ojos_rojos(J, P.get("s", 1))], estilo=estilo, anims=anims, huesos_extra=huesos_extra)
 
     base_inf = dict(joroba=16, brazos_zombi=0.7, temblor=0.7, v_caminar=1.0)

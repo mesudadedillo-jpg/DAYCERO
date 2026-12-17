@@ -67,15 +67,26 @@ def cuerpo(E, J, P):
     cad_w = 1 + 0.12 * fem
     hom_w = 1 - 0.12 * fem
     E.region = "pelvis"
-    E.elip(c + V(0, 0.012, -0.012) * s, (0.138*mp*cad_w*s, 0.098*mp*s, 0.095*s), tag=piel, k=0.05)
+    # pelvis y glúteos: cadera más ancha que la cintura, glúteos redondos por detrás
+    E.elip(c + V(0, 0.008, -0.008) * s, (0.128*mp*cad_w*s, 0.09*mp*s, 0.09*s), tag=piel, k=0.045)
     for sx in (1, -1):
-        E.elip(c + V(sx*0.058*cad_w, 0.052, -0.05) * s, (0.068*mp*cad_w*s, 0.058*mp*s, 0.078*s), tag=piel, k=0.04)
+        E.elip(c + V(sx*0.056*cad_w, 0.058, -0.052) * s, (0.07*mp*cad_w*s, (0.062 + 0.012*fem)*mp*s, 0.08*s), tag=piel, k=0.035)   # glúteo
+        E.elip(c + V(sx*(0.085 + 0.015*fem)*cad_w, 0.0, -0.035) * s, ((0.04 + 0.01*fem)*mp*cad_w*s, 0.055*mp*s, 0.07*s), tag=piel, k=0.035)   # costado de la cadera
     E.region = "torso"
     panza = P.get("panza", 0)
-    E.elip(ci + V(0, -0.005 - 0.03*panza, -0.02) * s, ((0.142 - 0.012*fem + 0.04*panza)*mp*s, (0.09 + 0.06*panza)*m*s, 0.105*s), tag=piel, k=0.06)
-    E.elip(pe + V(0, 0.008, -0.01) * s, (0.152*m*hom_w*s, 0.1*m*s, 0.14*s), tag=piel, k=0.07)
+    # cintura angosta: el torso forma una V (hombre) o un reloj de arena (mujer)
+    cint = (0.112 - 0.012*fem + 0.045*panza) * mp
+    E.elip(ci + V(0, -0.006 - 0.035*panza, -0.015) * s, (cint*s, (0.082 + 0.06*panza)*m*s, 0.11*s), tag=piel, k=0.05)
+    E.elip(ci + V(0, -0.03 - 0.03*panza, 0.035) * s, ((0.085 + 0.03*panza)*m*s, (0.05 + 0.04*panza)*m*s, 0.12*s), tag=piel, k=0.04)   # abdomen
+    E.elip(pe + V(0, 0.006, -0.005) * s, ((0.128 - 0.01*fem)*m*s, 0.094*m*s, 0.145*s), tag=piel, k=0.06)                              # caja torácica
+    if not fem:
+        for sx in (1, -1):
+            E.elip(pe + V(sx*0.095, 0.03, -0.015) * s, (0.05*m*s, 0.055*m*s, 0.115*s), tag=piel, k=0.04)                                # dorsales
     for sx in (1, -1):
-        E.elip(ci + V(sx*0.085, 0.0, 0.0) * s, (0.06*mp*s, 0.075*mp*s, 0.1*s), tag=piel, k=0.05)   # oblicuos
+        E.elip(ci + V(sx*0.075, 0.0, -0.01) * s, (0.04*mp*s, 0.06*mp*s, 0.085*s), tag=piel, k=0.045)   # oblicuos
+    for sx in (1, -1):   # clavículas: hombros rectos en lugar de caídos
+        h = np.array(J["hombro_" + ("L" if sx > 0 else "R")])
+        E.cono(cu + V(sx*0.025, -0.02, -0.05) * s, h + V(-sx*0.02, -0.012, 0.022) * s, 0.024*s, 0.022*s, tag=piel, k=0.02)
     E.elip(pe + V(0, -0.002, 0.085) * s, (0.16*m*hom_w*s, 0.088*m*s, 0.075*s), tag=piel, k=0.05)
     for sx in (1, -1):
         if fem:
@@ -112,14 +123,15 @@ def cuerpo(E, J, P):
     for lado, sx in (("L", 1), ("R", -1)):
         cd, ro, tb = (np.array(J[k + "_" + lado]) for k in ("cad", "rod", "tob"))
         E.region = "muslo_" + lado
-        E.cono(cd + V(sx*0.004, 0, 0.02)*s, ro, 0.074*m*cad_w*s, 0.05*m*s, tag=piel, k=0.05)
+        E.cono(cd + V(sx*0.004, 0, 0.02)*s, ro + V(0, 0, 0.03)*s, 0.074*m*cad_w*s, 0.052*m*s, tag=piel, k=0.05)
         th = ro - cd; th /= np.linalg.norm(th); Mt = eje_a_matriz(th, V(0, -1, 0))
         E.elip(cd + (ro - cd)*0.42 + V(0, -0.02, 0)*s, (0.15*s, 0.055*m*s, 0.06*m*s), tag=piel, k=0.04, M=Mt)       # cuádriceps
         E.elip(cd + (ro - cd)*0.38 + V(-sx*0.012, 0.015, 0)*s, (0.12*s, 0.042*m*s, 0.045*m*s), tag=piel, k=0.04, M=Mt)  # aductores
+        E.elip(cd + (ro - cd)*0.8 + V(-sx*0.012, -0.012, 0)*s, (0.075*s, 0.04*m*s, 0.042*m*s), tag=piel, k=0.035, M=Mt)  # vasto interno, sobre la rodilla
         E.region = "pierna_" + lado
-        E.elip(ro + V(0, -0.012, 0.01)*s, (0.042*m*s, 0.038*m*s, 0.045*s), tag=piel, k=0.03)                        # rodilla
-        E.cono(ro, tb + V(0, 0, 0.01)*s, 0.047*m*s, 0.026*m*s, tag=piel, k=0.03)
-        E.elip(ro + (tb - ro)*0.3 + V(0, 0.022, 0)*s, (0.04*m*s, 0.04*m*s, 0.095*s), tag=piel, k=0.04)            # pantorrilla
+        E.elip(ro + V(0, -0.014, 0.008)*s, (0.036*m*s, 0.03*m*s, 0.04*s), tag=piel, k=0.03)                         # rodilla
+        E.cono(ro + V(0, 0, 0.02)*s, tb + V(0, 0, 0.01)*s, 0.046*m*s, 0.025*m*s, tag=piel, k=0.035)
+        E.elip(ro + (tb - ro)*0.27 + V(0, 0.02, 0)*s, (0.045*m*s, 0.044*m*s, 0.105*s), tag=piel, k=0.045)         # pantorrilla
         E.elip(tb + V(0, 0, 0.005)*s, (0.03*s, 0.035*s, 0.03*s), tag=piel, k=0.02)                               # tobillo
 
 def pie_descalzo(E, J, lado, s=1, tag="piel"):

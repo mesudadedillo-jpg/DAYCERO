@@ -279,6 +279,21 @@ main { outline: none; }
 .siguiente .etiqueta { color: #ff8a98; }
 .siguiente strong { display: block; font-family: var(--f-titulo); font-weight: 400; font-size: 1.8rem; letter-spacing: .02em; margin-top: .2rem; }
 .mini-apoyo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; border-radius: var(--radio); border: 1px dashed var(--linea); color: var(--suave); font-size: .9rem; }
+.desbloqueos { display: grid; gap: .7rem; padding: 1.1rem 1.2rem; border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--bark) 45%, var(--linea)); background: linear-gradient(135deg, color-mix(in srgb, var(--bark) 10%, var(--panel)), var(--panel)); font-family: var(--f-ui); }
+.desbloqueos .etiqueta { color: var(--bark); }
+.desbloqueos > strong { font-family: var(--f-titulo); font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; color: var(--texto); }
+.desbloqueos-lista { display: flex; flex-wrap: wrap; gap: .5rem; }
+.desbloqueo { display: grid; gap: .1rem; padding: .55rem .8rem; border-radius: 10px; border: 1px solid var(--linea); background: var(--panel-2); color: var(--texto); text-decoration: none; animation: desbloquear .5s ease both; }
+.desbloqueo:nth-child(2) { animation-delay: .08s; } .desbloqueo:nth-child(3) { animation-delay: .16s; } .desbloqueo:nth-child(n+4) { animation-delay: .24s; }
+.desbloqueo:hover { border-color: var(--bark); }
+.desbloqueo b { font-size: .95rem; }
+.desbloqueo span { font-size: .78rem; color: var(--suave); }
+.desbloqueos-pie { font-size: .85rem; color: var(--suave); }
+.desbloqueos-pie a { color: var(--bark); }
+@keyframes desbloquear { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .desbloqueo { animation: none; } }
+body.tema-sepia .desbloqueos, body.tema-claro .desbloqueos { background: transparent; }
+body.tema-sepia .desbloqueo, body.tema-claro .desbloqueo { background: transparent; color: inherit; }
 .navegacion-partes { display: flex; justify-content: space-between; gap: .5rem; margin-top: 1.5rem; }
 
 /* Panel de ajustes del lector */
