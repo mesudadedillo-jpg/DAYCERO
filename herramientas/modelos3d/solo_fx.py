@@ -15,5 +15,5 @@ info, E, rig = ct.animar(rec, r["arm"], r["accesorios"], efectos)
 ct.mallas_fx(rig, r["arm"], efectos)
 n = info[clip]
 fr = [int(x) for x in sys.argv[4:]] or [1 + round(i*n/5) for i in range(5)]
-hoja(r["arm"], clip, f"/home/claude/out/prev/t_{cid}_{clip}.png", fr, angulo=ang, tam=(420, 360), dist=5.0, muestras=6)
+hoja(r["arm"], clip, f"/home/claude/out/prev/t_{cid}_{clip}.png", fr, angulo=ang, tam=(420, 360), dist=float(__import__("os").environ.get("DIST", 5.0)), muestras=int(__import__("os").environ.get("MU", 6)), centro=(float(__import__("os").environ.get("CX", 0)), 0, float(__import__("os").environ.get("CZ", 0.9))))
 print("CUADROS", n, fr)

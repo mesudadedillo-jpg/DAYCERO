@@ -41,6 +41,7 @@ class Cuerpo:
         self.rodilla = {}
         self.dedos = None
         self.lengua = 0.0
+        self.escala = {}
         # brazos colgando (la pose de reposo es en A)
         self.gira("LeftUpperArm", ay=31); self.gira("RightUpperArm", ay=-31)
         self.brazo("L", codo=8); self.brazo("R", codo=8)
@@ -74,7 +75,7 @@ class Cuerpo:
             self.rot["Lengua1"] = R(-85*self.lengua, 0, 0) @ self.rot.get("Lengua1", Matrix.Identity(3))
             for i in (2, 3, 4):
                 self.rot[f"Lengua{i}"] = R(10*self.lengua*math.sin(i), 0, 0) @ self.rot.get(f"Lengua{i}", Matrix.Identity(3))
-        return {"raiz": self.raiz, "D": dict(self.rot), "pies": dict(self.pies), "rodilla": dict(self.rodilla)}
+        return {"raiz": self.raiz, "D": dict(self.rot), "pies": dict(self.pies), "rodilla": dict(self.rodilla), "escala": dict(self.escala)}
 
     # --- atajos ---
     def columna(self, adelante=0, lado=0, giro=0, reparto=(0.4, 0.6)):
@@ -307,9 +308,34 @@ ATAQUES = {
                      (0.65, dict(Ladel=85, Radel=30, Lcodo=20, Rcodo=40, Labrir=-10, Rabrir=60, giro=-20, adelante=28)), (1.0, dict(adelante=12, Ladel=60, Radel=60))), 1.4),
     "mordida": (_k((0, dict(adelante=10, Ladel=60, Radel=60)), (0.3, dict(adelante=-8, cab=-25, Ladel=90, Radel=90, Lcodo=40, Rcodo=40, Labrir=25, Rabrir=25)),
                    (0.45, dict(adelante=35, cab=25, rz=-0.1, pieL=-0.3, Ladel=80, Radel=80, Lcodo=60, Rcodo=60, Labrir=-15, Rabrir=-15)), (1.0, dict(adelante=10, Ladel=60, Radel=60))), 1.1),
+    # --- ataques especiales de infectados
+    # el Cazador lanza la lengua: se echa atrás, la escupe al frente, engancha y la recoge de un tirón
+    "lanzar_lengua": (_k((0, dict(adelante=14, Ladel=40, Radel=40)), (0.16, dict(adelante=-12, cab=-30, Ladel=20, Radel=20, Labrir=35, Rabrir=35, Lcodo=40, Rcodo=40, rz=-0.02)),
+                         (0.28, dict(adelante=30, cab=22, rz=-0.1, pieL=-0.3, Ladel=-15, Radel=-15, Labrir=40, Rabrir=40, Lcodo=30, Rcodo=30)),
+                         (0.5, dict(adelante=28, cab=18, rz=-0.1, pieL=-0.3, Ladel=-10, Radel=-10, Labrir=40, Rabrir=40)),
+                         (0.58, dict(adelante=10, cab=-10, rz=-0.06, pieL=-0.2, ry=0.06, Ladel=30, Radel=30, Lcodo=70, Rcodo=70)),
+                         (0.8, dict(adelante=4, cab=-6, ry=0.08, Ladel=45, Radel=45, Lcodo=60, Rcodo=60)), (1.0, dict(adelante=14, Ladel=40, Radel=40))), 2.0),
+    # el Caminante se infla y suelta el humo amarillo
+    "soplo": (_k((0, dict(adelante=20, Ladel=40, Radel=40)), (0.25, dict(adelante=-14, cab=-25, Ladel=25, Radel=25, Labrir=55, Rabrir=55, Lcodo=50, Rcodo=50)),
+                 (0.4, dict(adelante=32, cab=15, rz=-0.08, Ladel=10, Radel=10, Labrir=70, Rabrir=70, Lcodo=20, Rcodo=20)),
+                 (0.7, dict(adelante=28, cab=10, rz=-0.08, Ladel=15, Radel=15, Labrir=60, Rabrir=60)), (1.0, dict(adelante=20, Ladel=40, Radel=40))), 2.6),
+    # el Eco grita con todo el cuerpo
+    "grito": (_k((0, dict(adelante=18, Ladel=50, Radel=50)), (0.2, dict(adelante=28, cab=20, rz=-0.1, Ladel=10, Radel=10, Lcodo=60, Rcodo=60, Labrir=-10, Rabrir=-10)),
+                 (0.3, dict(adelante=-20, cab=-40, rz=-0.02, Ladel=-30, Radel=-30, Labrir=50, Rabrir=50, Lcodo=25, Rcodo=25, pieL=-0.2)),
+                 (0.75, dict(adelante=-16, cab=-36, rz=-0.03, Ladel=-25, Radel=-25, Labrir=55, Rabrir=55, Lcodo=30, Rcodo=30, pieL=-0.2)),
+                 (1.0, dict(adelante=18, Ladel=50, Radel=50))), 2.0),
+    # el Crisol escupe ácido
+    "escupir_acido": (_k((0, dict(adelante=10, Ladel=40, Radel=40)), (0.25, dict(adelante=-22, cab=-28, Ladel=30, Radel=30, Labrir=30, Rabrir=30)),
+                         (0.42, dict(adelante=30, cab=22, rz=-0.08, pieL=-0.25, Ladel=20, Radel=20, Labrir=25, Rabrir=25)),
+                         (0.6, dict(adelante=22, cab=12, rz=-0.06, pieL=-0.25)), (1.0, dict(adelante=10, Ladel=40, Radel=40))), 1.8),
 }
 
+def base_lengua(C, p, t):
+    """La lengua colgante se guarda mientras va la lanzada."""
+    if 0.2 < t < 0.86: C.escala["Lengua1"] = 0.02
+
 def ataque(E, rig, nombre, extra=None):
+    if nombre == "lanzar_lengua" and extra is None: extra = base_lengua
     claves, dur = ATAQUES[nombre]
     if E.joroba:
         claves = [(t, {**d}) for t, d in claves]

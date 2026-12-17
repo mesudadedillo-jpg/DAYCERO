@@ -110,7 +110,12 @@ class Rig:
         for i in range(n):
             t = (i / cuadros) % 1.0 if ciclo else i / max(cuadros - 1, 1)
             if ciclo and i == cuadros: t = 0.0
-            qs, loc = self.resolver(fn(t))
+            pose = fn(t)
+            qs, loc = self.resolver(pose)
+            esc = pose.get("escala", {})
+            for nb in self.orden:
+                if nb.startswith("Lengua"):
+                    e = esc.get(nb, 1.0); pb[nb].scale = (e, e, e); pb[nb].keyframe_insert("scale", frame=i + 1)
             for nb, q in qs.items():
                 bb = pb[nb]
                 if i > 0:  # continuidad del cuaternión

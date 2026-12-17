@@ -83,9 +83,11 @@ def uno(cid, rec, hojas=False):
     fx_obs = mallas_fx(rig, arm, efectos)
     objs = [arm, r["baja"]] + r["accesorios"] + fx_obs
     exportar(f"{OUT}/web/{cid}.glb", objs)
-    # foto de control
+    # foto de control (sin los efectos, que en reposo están en la cadera)
     J = r["J"]
+    for o in fx_obs: o.hide_render = True
     foto(f"{OUT}/prev/{cid}.png", (0, 0, 0.92*rec.P.get("s", 1)), 3.0*rec.P.get("s", 1), muestras=16, ancho=480, altoimg=640)
+    for o in fx_obs: o.hide_render = False
     if hojas:
         for nombre, n in info.items():
             fr = [1 + round(i*n/5) for i in range(5)]

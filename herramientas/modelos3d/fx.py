@@ -22,7 +22,13 @@ def mfx(nombre):
         "fx_cura": ((0.25, 1.0, 0.45), 0.4, 0.0, (0.2, 1.0, 0.4, 5.0), None),
         "fx_agua": ((0.55, 0.75, 0.95), 0.1, 0.0, (0.4, 0.6, 0.9, 0.4), 0.6),
         "fx_onda": ((0.85, 0.92, 1.0), 0.3, 0.0, (0.7, 0.85, 1.0, 1.5), 0.35),
-        "fx_gas": ((0.72, 0.8, 0.3), 0.9, 0.0, (0.6, 0.72, 0.15, 0.5), 0.22),
+        "fx_gas": ((0.97, 0.84, 0.12), 0.9, 0.0, (0.95, 0.78, 0.08, 1.2), 0.24),
+        "fx_hueso": ((0.86, 0.8, 0.66), 0.45, 0.0, None, None),
+        "fx_carne": ((0.33, 0.06, 0.08), 0.35, 0.0, (0.25, 0.02, 0.03, 0.3), None),
+        "fx_carne_osc": ((0.12, 0.03, 0.04), 0.4, 0.0, None, None),
+        "fx_rojo": ((0.75, 0.01, 0.02), 0.3, 0.0, (1.0, 0.02, 0.02, 9.0), 0.85),
+        "fx_ojo": ((1.0, 0.1, 0.06), 0.3, 0.0, (1.0, 0.08, 0.04, 14.0), 0.5),
+        "fx_onda_fuerte": ((0.9, 0.95, 1.0), 0.3, 0.0, (0.75, 0.9, 1.0, 3.0), 0.5),
         "fx_acido": ((0.6, 0.9, 0.1), 0.15, 0.0, (0.55, 0.9, 0.05, 3.0), 0.85),
         "fx_lapiz": ((0.95, 0.72, 0.1), 0.6, 0.0, None, None),
         "fx_madera": ((0.85, 0.65, 0.42), 0.8, 0.0, None, None),
@@ -341,8 +347,14 @@ class Nube(Efecto):
     def preparar(self, rig, fn, snaps, n):
         self.P = [Vector((s[0]["UpperTorso"].x, s[0]["UpperTorso"].y, 0.9)) for s in snaps]
     def cuadro(self, i, n, snaps):
-        k = i/n; w = ventana(k, self.a, self.b, 0.3, 0.3)
-        return {self.huesos[0]: (self.P[i], Matrix.Rotation(math.radians(20*k), 3, "Z"), max(OCULTO, w*(0.55 + 0.5*k)))}
+        k = i/n
+        if k < self.a or k > 0.97: S = OCULTO
+        else:
+            u = (k - self.a) / (0.97 - self.a)
+            S = min(1, u/0.25) * (0.6 + 0.6*min(1, u*1.5)) * (1 if k < 0.9 else (0.97 - k)/0.07)
+        P = self.P[min(i, len(self.P) - 1)] if k < 0.4 else self.P[round(0.4*n)]   # se queda donde la soltó
+        P = P + Vector((0, 0, 0.12*max(0, k - 0.4)))
+        return {self.huesos[0]: (P, Matrix.Rotation(math.radians(25*k), 3, "Z"), max(OCULTO, S))}
     def mallas(self, H):
         H = Vector(H); rnd = random.Random(13); p = Pieza("fx_gas", self.huesos[0])
         for _ in range(34):
@@ -399,7 +411,7 @@ class Acido(Efecto):
     def mallas(self, H):
         H = Vector(H); rnd = random.Random(17)
         a = Pieza("fx_acido", self.huesos[0])
-        a.esfera(H, 0.05, mfx("fx_acido"), esc=(0.8, 1.6, 0.8), segs=10)
+        a.esfera(H, 0.08, mfx("fx_acido"), esc=(0.8, 1.6, 0.8), segs=12)
         for _ in range(4):
             a.esfera(H + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(0.05, 0.15), rnd.uniform(-0.03, 0.03))), 0.018, mfx("fx_acido"), segs=6)
         b = Pieza("fx_acido", self.huesos[1])
@@ -407,6 +419,214 @@ class Acido(Efecto):
         for _ in range(8):
             ang = rnd.uniform(0, 2*math.pi); r = rnd.uniform(0.25, 0.42)
             b.esfera(H + Vector((r*math.cos(ang), r*math.sin(ang), 0)), rnd.uniform(0.03, 0.07), mfx("fx_acido"), esc=(1, 1, 0.3), segs=8)
+        return [(self.huesos[0], a), (self.huesos[1], b)]
+
+# ---------------------------------------------------------------- humo amarillo que se queda en el aire
+class Humo(Efecto):
+    n_huesos = 6
+    def preparar(self, rig, fn, snaps, n):
+        s = snaps[min(n, round(self.t*n))]
+        self.O = cabeza(rig, s) + Vector((0, 0, -0.06)); F = adelante(s)
+        rnd = random.Random(21)
+        self.dest = []
+        for j in range(6):
+            d = (Matrix.Rotation(math.radians(rnd.uniform(-35, 35)), 3, "Z") @ F)
+            dist = 0.7 + 0.35*j + rnd.uniform(-0.1, 0.1)
+            self.dest.append(self.O + d*dist + Vector((0, 0, rnd.uniform(-0.35, 0.25))))
+    def cuadro(self, i, n, snaps):
+        k = i/n; out = {}
+        for j in range(6):
+            t0 = self.t + 0.025*j
+            if k < t0 or k > 0.98:
+                out[self.huesos[j]] = (self.O, Matrix.Identity(3), OCULTO); continue
+            u = min(1, (k - t0)/0.22); e = 1 - (1 - u)**3
+            P = self.O.lerp(self.dest[j], e) + Vector((0, 0, 0.18*max(0, k - t0 - 0.22)))
+            S = (0.35 + 0.75*e + 0.25*max(0, k - t0 - 0.22)) * (1 if k < 0.9 else max(OCULTO, (0.98 - k)/0.08))
+            out[self.huesos[j]] = (P, Matrix.Rotation(math.radians(40*k + 60*j), 3, "Z"), max(OCULTO, S))
+        return out
+    def mallas(self, H):
+        H = Vector(H); rnd = random.Random(23); res = []
+        for j in range(6):
+            p = Pieza("fx_humo", self.huesos[j])
+            for _ in range(7):
+                p.esfera(H + Vector((rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.12, 0.12))), rnd.uniform(0.13, 0.24), mfx("fx_gas"), segs=8)
+            res.append((self.huesos[j], p))
+        return res
+
+# ---------------------------------------------------------------- lengua del Cazador de Gancho
+class LenguaLanzada(Efecto):
+    """La lengua sale de la boca, vuela al frente con un latigazo, engancha y regresa."""
+    N = 10; LMAX = 3.2
+    n_huesos = 11
+    def L(self, k):
+        a, b, c, d = 0.26, 0.42, 0.56, 0.84
+        if k < a or k > d: return 0.0
+        if k < b: u = (k - a)/(b - a); return self.LMAX*(1 - (1 - u)**3)
+        if k < c: return self.LMAX*(1 - 0.06*math.sin(math.pi*(k - b)/(c - b)))
+        u = (k - c)/(d - c); return self.LMAX*(1 - u*u)
+    def preparar(self, rig, fn, snaps, n):
+        self.O = [cabeza(rig, s) + Vector((0, 0, -0.05)) for s in snaps]
+        self.F = [(adelante(s) + Vector((0, 0, 0.04))).normalized() for s in snaps]
+    def cuadro(self, i, n, snaps):
+        k = i/n; L = self.L(k); out = {}
+        O, F = self.O[i], self.F[i]
+        lat = F.cross(Vector((0, 0, 1))).normalized(); up = lat.cross(F).normalized()
+        amp = (0.12 + 0.3*max(0, 1 - L/self.LMAX))*(1 if k < 0.42 else 0.5)
+        def onda(x):  # x en 0..1 a lo largo de la lengua
+            return lat*amp*math.sin(math.pi*x)*math.sin(6*x + 18*k) + up*0.6*amp*math.sin(math.pi*x)*math.cos(5*x + 15*k) - up*0.08*x*x*L/self.LMAX
+        if L < 0.06:
+            for b in self.huesos: out[b] = (O, Matrix.Identity(3), OCULTO)
+            return out
+        for j in range(self.N):
+            x0, x1 = j/self.N, (j + 1)/self.N
+            p0 = O + F*L*x0 + onda(x0); p1 = O + F*L*x1 + onda(x1)
+            out[self.huesos[j]] = ((p0 + p1)/2, apuntar(p1 - p0), 1.0)
+        tip = O + F*L + onda(1.0)
+        gancho = 0.0
+        if 0.42 <= k <= 0.56: gancho = math.sin(math.pi*(k - 0.42)/0.14)
+        Q = apuntar(F) @ Matrix.Rotation(math.radians(-55*gancho), 3, "X")
+        out[self.huesos[self.N]] = (tip, Q, 1.0)
+        return out
+    def mallas(self, H):
+        H = Vector(H); res = []; rnd = random.Random(31)
+        seg = self.LMAX/self.N
+        for j in range(self.N):
+            p = Pieza("fx_lengua", self.huesos[j])
+            r = 0.036 - 0.0013*j
+            p.esfera(H, r, mfx("fx_carne"), esc=(1.0, seg*0.62/r, 1.0), segs=14)   # tramo carnoso, sin tapas
+            for q in range(5):     # verrugas y venas
+                a = rnd.uniform(0, 2*math.pi); y = rnd.uniform(-seg*0.45, seg*0.45)
+                p.esfera(H + Vector((math.cos(a)*r*0.9, y, math.sin(a)*r*0.9)), r*0.28, mfx("fx_carne_osc"), segs=6)
+            res.append((self.huesos[j], p))
+        g = Pieza("fx_anzuelo", self.huesos[self.N]); mt = mfx("fx_hueso")
+        pts = [Vector((0, 0.03, 0)), Vector((0, -0.08, 0)), Vector((0, -0.13, -0.035)), Vector((0, -0.12, -0.1)), Vector((0, -0.06, -0.13)), Vector((0, -0.02, -0.09))]
+        rr = [0.03, 0.022, 0.02, 0.018, 0.015, 0.009]
+        for a, b, r1, r2 in zip(pts, pts[1:], rr, rr[1:]):
+            g.cil(H + a, H + b, r1, mt, segs=10, r2=r2); g.esfera(H + b, r2, mt, segs=8)
+        g.cil(H + pts[-1], H + pts[-1] + Vector((0, 0.012, 0.045)), 0.009, mt, segs=8, r2=0.001)   # punta
+        g.cil(H + pts[-2], H + pts[-2] + Vector((0, 0.04, -0.01)), 0.008, mt, segs=8, r2=0.001)    # lengüeta
+        g.esfera(H + Vector((0, 0.03, 0)), 0.04, mfx("fx_carne"), segs=10)                        # donde se pega a la lengua
+        res.append((self.huesos[self.N], g))
+        return res
+
+# ---------------------------------------------------------------- grito fuerte del Eco
+class OndasFuertes(Efecto):
+    n_huesos = 7
+    def preparar(self, rig, fn, snaps, n):
+        self.P = [cabeza(rig, s) for s in snaps]; self.F = [adelante(s) for s in snaps]
+    def cuadro(self, i, n, snaps):
+        k = i/n; out = {}
+        for j in range(6):
+            t0 = self.a + 0.075*j
+            u = (k - t0)/0.3
+            if u < 0 or u > 1 or k > self.b: out[self.huesos[j]] = (self.P[i], yaw_a(self.F[i]), OCULTO); continue
+            out[self.huesos[j]] = (self.P[i] + self.F[i]*(0.1 + 1.9*u), yaw_a(self.F[i]), max(OCULTO, (0.4 + 2.8*u)*(1 - u**2)))
+        w = ventana(k, self.a, self.b, 0.1, 0.2)
+        jit = 1 + 0.15*math.sin(i*1.7)
+        out[self.huesos[6]] = (self.P[i] + self.F[i]*0.1, yaw_a(self.F[i]) @ Matrix.Rotation(math.radians(i*17), 3, ADELANTE), max(OCULTO, w*jit))
+        return out
+    def mallas(self, H):
+        H = Vector(H); res = []
+        for j in range(6):
+            p = Pieza("fx_onda", self.huesos[j])
+            for q in range(40):
+                a = 2*math.pi*q/40
+                p.esfera(H + Vector((0.25*math.cos(a), 0, 0.25*math.sin(a))), 0.02, mfx("fx_onda_fuerte"), esc=(1.8, 0.5, 1.8), segs=6)
+            res.append((self.huesos[j], p))
+        p = Pieza("fx_onda", self.huesos[6]); rnd = random.Random(41)
+        for q in range(14):          # rayas de sonido que salen de la boca
+            a = 2*math.pi*q/14; r0 = 0.08; r1 = rnd.uniform(0.35, 0.6); L = rnd.uniform(0.6, 1.1)
+            p.cil(H + Vector((r0*math.cos(a), -0.05, r0*math.sin(a))), H + Vector((r1*math.cos(a), -L, r1*math.sin(a))), 0.008, mfx("fx_onda_fuerte"), segs=5, r2=0.001)
+        res.append((self.huesos[6], p))
+        return res
+
+# ---------------------------------------------------------------- mordida
+class Mordida(Efecto):
+    n_huesos = 2
+    def preparar(self, rig, fn, snaps, n):
+        s = snaps[min(n, round(self.t*n))]
+        self.P = cabeza(rig, s) + adelante(s)*0.14 + Vector((0, 0, -0.04)); self.Q = yaw_a(adelante(s))
+    def cuadro(self, i, n, snaps):
+        u = (i/n - (self.t - 0.06))/0.2
+        if u < 0 or u > 1: return {b: (self.P, self.Q, OCULTO) for b in self.huesos}
+        cierre = min(1, u/0.35); S = 1.0 if u < 0.6 else max(OCULTO, (1 - u)/0.4)
+        d = 0.09*(1 - cierre)
+        return {self.huesos[0]: (self.P + Vector((0, 0, d)), self.Q, S), self.huesos[1]: (self.P - Vector((0, 0, d)), self.Q, S)}
+    def mallas(self, H):
+        H = Vector(H); res = []
+        for j, sg in enumerate((1, -1)):
+            p = Pieza("fx_mordida", self.huesos[j])
+            for q in range(9):
+                a = math.pi*(0.15 + 0.7*q/8)
+                c = H + Vector((0.11*math.cos(a), -0.05*math.sin(a), sg*0.012))
+                p.cil(c, c + Vector((0, 0, -sg*0.04)), 0.011, mfx("fx_chispa"), segs=5, r2=0.001)
+            for q in range(16):
+                a = math.pi*(0.1 + 0.8*q/15)
+                p.esfera(H + Vector((0.12*math.cos(a), -0.055*math.sin(a), sg*0.016)), 0.008, mfx("fx_chispa"), segs=5)
+            res.append((self.huesos[j], p))
+        return res
+
+# ---------------------------------------------------------------- el Alfa da órdenes
+class Pulso(Efecto):
+    """Onda roja por el piso: la orden que mueve a los demás."""
+    def preparar(self, rig, fn, snaps, n):
+        s = snaps[min(n, round(self.t*n))]
+        pos = s[0]; self.P = Vector((pos["LowerTorso"].x, pos["LowerTorso"].y, 0.02))
+    def cuadro(self, i, n, snaps):
+        u = (i/n - self.t)/self.get("dur", 0.4)
+        if u < 0 or u > 1: return {self.huesos[0]: (self.P, Matrix.Identity(3), OCULTO)}
+        return {self.huesos[0]: (self.P, Matrix.Rotation(math.radians(30*u), 3, "Z"), max(OCULTO, self.get("tam", 6.0)*(0.08 + 0.92*u)))}
+    def mallas(self, H):
+        H = Vector(H); p = Pieza("fx_pulso", self.huesos[0])
+        for q in range(48):
+            a = 2*math.pi*q/48
+            p.esfera(H + Vector((0.5*math.cos(a), 0.5*math.sin(a), 0)), 0.03, mfx("fx_rojo"), esc=(1.6, 1.6, 0.35), segs=6)
+        for q in range(12):          # marcas como de reloj
+            a = 2*math.pi*q/12
+            p.caja(Vector((0.44, 0, 0)), (0.05, 0.016, 0.006), mfx("fx_rojo"),
+                   M=Matrix.Translation(H) @ Matrix.Rotation(a, 4, "Z"))
+        return [(self.huesos[0], p)]
+
+class OjosEncendidos(Efecto):
+    def preparar(self, rig, fn, snaps, n):
+        self.P = []
+        for s in snaps:
+            pos, G, T = s
+            self.P.append(pos["Head"] + G["Head"] @ ((rig.cola["Head"] - rig.cab["Head"])*0.38) + adelante(s)*0.075)
+    def cuadro(self, i, n, snaps):
+        k = i/n; w = ventana(k, self.a, self.b, 0.15, 0.35)
+        pul = 1 + 0.2*math.sin(i*0.9)
+        return {self.huesos[0]: (self.P[i], yaw_a(adelante(snaps[i])), max(OCULTO, w*pul))}
+    def mallas(self, H):
+        H = Vector(H); p = Pieza("fx_ojos", self.huesos[0])
+        for sx in (1, -1):
+            p.esfera(H + Vector((sx*0.03, 0, 0)), 0.035, mfx("fx_ojo"), esc=(1.3, 0.5, 0.8), segs=10)
+            p.cil(H + Vector((sx*0.03, -0.01, 0)), H + Vector((sx*0.06, 0.04, 0.0)), 0.01, mfx("fx_ojo"), segs=6, r2=0.001)   # estela de luz
+        return [(self.huesos[0], p)]
+
+class Marca(Efecto):
+    """El Alfa señala y aparece una marca roja en el piso, adonde manda a los suyos."""
+    n_huesos = 2
+    def preparar(self, rig, fn, snaps, n):
+        s = snaps[min(n, round(self.t*n))]
+        pos = s[0]; F = adelante(s)
+        self.P = Vector((pos["LowerTorso"].x, pos["LowerTorso"].y, 0.02)) + F*2.6
+    def cuadro(self, i, n, snaps):
+        u = (i/n - self.t)/0.5
+        if u < 0 or u > 1: return {b: (self.P, Matrix.Identity(3), OCULTO) for b in self.huesos}
+        S = min(1, u/0.15) * (1 if u < 0.75 else (1 - u)/0.25)
+        return {self.huesos[0]: (self.P, Matrix.Rotation(math.radians(60*u), 3, "Z"), max(OCULTO, S)),
+                self.huesos[1]: (self.P, Matrix.Identity(3), max(OCULTO, S*(1 + 0.2*math.sin(i))))}
+    def mallas(self, H):
+        H = Vector(H); a = Pieza("fx_marca", self.huesos[0]); mt = mfx("fx_rojo")
+        for q in range(36):
+            t = 2*math.pi*q/36
+            a.esfera(H + Vector((0.45*math.cos(t), 0.45*math.sin(t), 0)), 0.025, mt, esc=(1.6, 1.6, 0.35), segs=6)
+            if q % 3 == 0: a.esfera(H + Vector((0.3*math.cos(t), 0.3*math.sin(t), 0)), 0.02, mt, esc=(1.3, 1.3, 0.3), segs=6)
+        for t in (0, math.pi/2):
+            a.caja(Vector((0, 0, 0)), (0.7, 0.025, 0.006), mt, M=Matrix.Translation(H) @ Matrix.Rotation(t, 4, "Z"))
+        b = Pieza("fx_marca", self.huesos[1])
+        b.cil(H, H + Vector((0, 0, 1.6)), 0.05, mt, segs=12, r2=0.005)                                # columna de luz
         return [(self.huesos[0], a), (self.huesos[1], b)]
 
 # ---------------------------------------------------------------- qué efecto lleva cada ataque
@@ -432,10 +652,17 @@ def efectos_de(kind, rec):
         "zarpazo": lambda: [G(donde="RightHand", a=0.25, b=0.42), G(donde="LeftHand", a=0.55, b=0.72)],
         "embestida": lambda: [I(donde="hombro", t=0.5, tam=1.2), PolvoSuelo(donde="pie", t=0.5)],
         "desgarrar": lambda: [G(donde="RightHand", a=0.2, b=0.37), G(donde="LeftHand", a=0.5, b=0.68)],
-        "mordida": lambda: [I(donde="cabeza", t=0.45, tam=0.6, avance=0.12)],
+        "mordida": lambda: [Mordida(t=0.45), I(donde="cabeza", t=0.47, tam=0.5, avance=0.2, anillo=False)],
         "g_nube": lambda: [Nube(a=0.08, b=0.95)],
-        "g_gritar": lambda: [Ondas(a=0.12)],
+        "g_gritar": lambda: [OndasFuertes(a=0.12, b=0.75), PolvoSuelo(donde="pie", t=0.15)],
         "g_escupir": lambda: [Acido(t=0.45)],
+        "lanzar_lengua": lambda: [LenguaLanzada()],
+        "soplo": lambda: [Humo(t=0.4)],
+        "grito": lambda: [OndasFuertes(a=0.3, b=0.8), PolvoSuelo(donde="pie", t=0.3)],
+        "escupir_acido": lambda: [Acido(t=0.42)],
+        "g_ordenar": lambda: [OjosEncendidos(a=0.05, b=0.95), Pulso(t=0.3), Pulso(t=0.55)],
+        "g_contar": lambda: [OjosEncendidos(a=0.02, b=0.98)] + [Pulso(t=tt, tam=3.0, dur=0.22) for tt in (0.17, 0.33, 0.5, 0.67, 0.83)],
+        "g_senalar": lambda: [OjosEncendidos(a=0.1, b=0.95), Marca(t=0.35)],
     }
     return T[kind]() if kind in T else []
 
