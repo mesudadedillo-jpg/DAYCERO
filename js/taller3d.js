@@ -65,10 +65,18 @@ export function montar(cont, op) {
   cargador.load(op.archivo, (gltf) => {
     if (!vivo) return;
     const m = gltf.scene;
-    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    m.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.name.startsWith("fx")) { o.frustumCulled = false; o.castShadow = false; return; }   // efectos de los ataques
+      o.castShadow = true; o.receiveShadow = true;
+    });
     if (op.ocultar && op.ocultar.length) m.traverse((o) => { if (op.ocultar.some((p) => o.name.startsWith(p))) o.visible = false; });
     escena.add(m);
-    const caja = new THREE.Box3().setFromObject(m);
+    // encuadre: sin los efectos (en la pose de reposo están en la cadera a tamaño completo)
+    m.updateMatrixWorld(true);
+    const caja = new THREE.Box3();
+    m.traverse((o) => { if (o.isMesh && !o.name.startsWith("fx") && o.visible) caja.expandByObject(o); });
+    if (caja.isEmpty()) caja.setFromObject(m);
     const tam = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
     const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
     cam.position.set(c.x + d * 0.75, c.y + d * (op.alto || 0.42), c.z + d * 0.8);

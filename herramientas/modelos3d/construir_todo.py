@@ -6,6 +6,8 @@ import numpy as np
 from personaje import construir, seleccionar, diezmar
 from anim import Rig
 import movimientos as mv
+import fx
+from mathutils import Vector
 from elenco import construir_elenco
 from render import foto
 from hoja import hoja
@@ -13,8 +15,22 @@ from hoja import hoja
 OUT = "/home/claude/out"
 for d in ("web", "roblox", "tex", "prev"): os.makedirs(f"{OUT}/{d}", exist_ok=True)
 
-def animar(rec, arm):
+def puntas(rig, accesorios):
+    """Punta de lo que lleva cada mano (el vértice más lejano de la muñeca)."""
+    out = {}
+    for ob in accesorios:
+        h = ob.get("hueso")
+        if h not in ("RightHand", "LeftHand"): continue
+        c = rig.cab[h]
+        for v in ob.data.vertices:
+            p = ob.matrix_world @ v.co
+            if (p - c).length > (out.get(h, rig.cola[h]) - c).length: out[h] = p.copy()
+    return out
+
+def animar(rec, arm, accesorios=(), efectos=None):
     rig = Rig(arm); E = mv.Estilo(**rec.estilo)
+    rig.puntas = puntas(rig, accesorios)
+    efectos = efectos or {}
     info = {}
     for nombre, spec in rec.anims.items():
         k = spec[0]; g = spec[1] if len(spec) > 1 else None
@@ -23,9 +39,21 @@ def animar(rec, arm):
         elif k == "correr": fn, n = mv.correr(E, rig, g)
         elif k == "gesto": fn, n = mv.reposo(E, rig, gesto=g, dur=spec[2])
         else: fn, n = mv.ataque(E, rig, k)
-        rig.grabar(nombre, fn, n)
+        rig.grabar(nombre, fn, n, efectos=efectos.get(nombre))
         info[nombre] = n
-    return info, E
+    return info, E, rig
+
+def mallas_fx(rig, arm, efectos):
+    obs = []
+    for efs in efectos.values():
+        for e in efs:
+            H = rig.cab[e.huesos[0]]
+            for hueso, pz in e.mallas(H):
+                ob = pz.objeto()
+                vg = ob.vertex_groups.new(name=hueso); vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
+                ob.parent = arm; md = ob.modifiers.new("Esqueleto", "ARMATURE"); md.object = arm
+                obs.append(ob)
+    return obs
 
 def guardar_texturas(cid):
     for clave in ("color", "rug", "normal"):
@@ -47,11 +75,13 @@ def exportar(ruta, objetos, fbx=False):
 
 def uno(cid, rec, hojas=False):
     t0 = time.time()
+    efectos, rec._fx_huesos = fx.plan(rec)
     r = construir(cid, rec, OUT)
     guardar_texturas(cid)
-    info, E = animar(rec, r["arm"])
+    info, E, rig = animar(rec, r["arm"], r["accesorios"], efectos)
     arm = r["arm"]
-    objs = [arm, r["baja"]] + r["accesorios"]
+    fx_obs = mallas_fx(rig, arm, efectos)
+    objs = [arm, r["baja"]] + r["accesorios"] + fx_obs
     exportar(f"{OUT}/web/{cid}.glb", objs)
     # foto de control
     J = r["J"]

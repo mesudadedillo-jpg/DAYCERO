@@ -31,3 +31,13 @@ python herramientas/modelos3d/construir_todo.py josh_2 --hojas   # con hojas de 
    `gltf-transform resize --width 1024`, `webp` y `meshopt`.
 
 El reparto completo, con la ropa, las armas y las animaciones de cada versión, está en `elenco.py`.
+
+## Efectos de los ataques (`fx.py`)
+
+Cada ataque lleva sus efectos: polvo blanco del extintor, lápices que dispara la ballesta, estela del arma,
+destello del golpe, polvo en el piso, zarpazos rojos de los infectados, cruces verdes del botiquín, gotas del
+trapeador, gas del Caminante, ondas del grito de Eco y el escupitajo de ácido del Crisol.
+
+Son mallas pegadas a huesos `FX_*` hijos de la raíz; la animación les da posición, giro y escala (escala casi
+cero = oculto). El visor deja fuera del encuadre las mallas que empiezan con `fx`. No van a la versión de Roblox:
+allá conviene rehacerlos con ParticleEmitter y Beam.
