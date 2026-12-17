@@ -52,6 +52,12 @@ class Pieza:
         me2 = bpy.data.meshes.new("t"); tmp.to_mesh(me2); tmp.free()
         self.bm.from_mesh(me2); bpy.data.meshes.remove(me2); bpy.data.meshes.remove(me)
 
+    def cara(self, pts, mt, M=Matrix()):
+        me = bpy.data.meshes.new("q"); b = bmesh.new()
+        vs = [b.verts.new(Vector(q)) for q in pts]
+        b.faces.new(vs)
+        b.to_mesh(me); b.free(); self._add(me, mt, M)
+
     def caja(self, c, d, mt, M=Matrix(), bisel=0.0):
         me = bpy.data.meshes.new("c"); b = bmesh.new()
         bmesh.ops.create_cube(b, size=1.0)

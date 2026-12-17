@@ -21,9 +21,9 @@ def hoja(arm, accion, ruta, cuadros, angulo=90, dist=3.2, centro=(0, 0, 0.9), ta
     imgs = []
     for f in cuadros:
         bpy.context.scene.frame_set(f)
-        bpy.context.scene.render.filepath = f"/tmp/_c{f}.png"
+        bpy.context.scene.render.filepath = f"/tmp/_c{os.getpid()}_{f}.png"
         bpy.ops.render.render(write_still=True)
-        im = bpy.data.images.load(f"/tmp/_c{f}.png")
+        im = bpy.data.images.load(f"/tmp/_c{os.getpid()}_{f}.png")
         imgs.append(np.array(im.pixels[:]).reshape(tam[1], tam[0], 4)[::-1])
         bpy.data.images.remove(im)
     hojaimg = np.concatenate(imgs, 1)

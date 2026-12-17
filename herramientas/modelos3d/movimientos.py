@@ -107,7 +107,7 @@ class Cuerpo:
 
 # ---------------------------------------------------------------- locomoción
 def ciclo_pies(C, E, t, v, T, beta, alza, run=False):
-    """Coloca los pies sobre una cinta que corre hacia atrás a v m/s."""
+    """Coloca los pies sobre una cinta que corre hacia atrás a v m/s (adelante es -Y)."""
     S = v*T*beta*E.paso
     for lado, fase in (("L", 0.0), ("R", 0.5)):
         u = (t + fase) % 1.0
@@ -116,49 +116,65 @@ def ciclo_pies(C, E, t, v, T, beta, alza, run=False):
             k = u / beta
             y = -S/2 + S*k
             z = 0.0
-            pitch = mezcla(-14 if not run else -6, 0, min(1, k*4)) if k < 0.25 else (mezcla(0, 28 if not run else 35, (k - 0.7)/0.3) if k > 0.7 else 0)
-            if k > 0.7: z += 0.07*math.sin(math.radians(pitch))  # talón despega
+            if run:
+                pitch = mezcla(-4, 0, min(1, k*5)) if k < 0.2 else (mezcla(0, 38, (k - 0.6)/0.4) if k > 0.6 else 0)
+                if k > 0.6: z += 0.06*math.sin(math.radians(pitch))
+            else:
+                # talón -> planta -> punta
+                pitch = mezcla(-16, 0, k/0.18) if k < 0.18 else (mezcla(0, 32, (k - 0.72)/0.28) if k > 0.72 else 0)
+                if k > 0.72: z += 0.075*math.sin(math.radians(pitch))
         else:                              # vuelo: el pie regresa al frente
             k = (u - beta) / (1 - beta)
-            kk = 0.5 - 0.5*math.cos(math.pi*k)
-            y = S/2 - S*kk
-            z = alza*math.sin(math.pi*k)**(0.8 if run else 1.2)
-            pitch = mezcla(28 if not run else 35, -14 if not run else -6, k)
-            if run: z += 0.12*math.sin(math.pi*k)
+            if run:
+                # primero sube el talón hacia atrás, luego la rodilla lleva el pie al frente
+                ky = 0.5 - 0.5*math.cos(math.pi*min(1, max(0, (k - 0.1)/0.9)))
+                y = S/2 - S*ky + 0.12*math.sin(math.pi*min(1, k/0.55))
+                z = (alza + 0.1)*math.sin(math.pi*min(1, k/0.75))**0.9 if k < 0.75 else (alza + 0.1)*0.0 + 0.05*math.sin(math.pi*(k - 0.75)/0.5)
+                pitch = mezcla(38, 70, min(1, k/0.3)) if k < 0.3 else mezcla(70, -4, (k - 0.3)/0.7)
+            else:
+                kk = 0.5 - 0.5*math.cos(math.pi*k)
+                y = S/2 - S*kk
+                z = alza*math.sin(math.pi*min(1, k/0.85))**1.4 if k < 0.85 else 0.004
+                pitch = mezcla(32, 8, min(1, k/0.35)) if k < 0.35 else mezcla(8, -16, (k - 0.35)/0.65)
         if arrastra:                       # la pierna rota no se levanta: se arrastra
             z = 0.0 if u < beta else 0.006*math.sin(math.pi*((u - beta)/(1 - beta)))
             pitch = 14
             y *= 0.75
-        C.pie(lado, (0, y, 0), pitch=pitch, alto=z, yaw=(-6 if lado == "L" else 6))
+        C.pie(lado, (0, y, 0), pitch=pitch, alto=z, yaw=(-5 if lado == "L" else 5))
         if arrastra:
             C.rodilla[lado] = (0, -0.3, -1)
 
 def caminar(E, rig, gesto=None):
-    T = 0.9 / max(E.paso, 0.5) * (1.25 if E.cojera else 1.0)
-    beta = 0.62
+    T = 1.05 * (1.3/max(E.v_caminar, 0.3))**0.4 / max(E.paso, 0.5)**0.5 * (1.25 if E.cojera else 1.0)
+    beta = 0.61
     def fn(t, C=None):
-        from movimientos import Cuerpo
         C = Cuerpo(rig, E)
-        ciclo_pies(C, E, t, E.v_caminar, T, beta, 0.09 + 0.02*E.pesado)
-        bob = 0.022 + 0.015*E.pesado
-        C.raiz = Vector((0.018*(1 + E.pesado)*s(t), 0, -0.035 - bob*0.5 + bob*0.5*c(2*t + 0.08)))
+        ciclo_pies(C, E, t, E.v_caminar, T, beta, 0.075 + 0.02*E.pesado)
+        bob = 0.026 + 0.014*E.pesado
+        # más bajo al apoyar el talón (t=0 y 0.5), más alto a media pisada
+        C.raiz = Vector((0.022*(1 + E.pesado)*s(t), 0, -0.045 - bob*0.5*(1 + c(2*t - 0.03))))
         if E.cojera:  # cae sobre la pierna buena
             lado = 1 if E.cojera == "R" else -1
             C.raiz.z -= 0.035*max(0, s(t + (0.25 if E.cojera == "R" else 0.75)))
             C.raiz.x += lado*0.02
             C.columna(lado=lado*6*s(t + 0.25), adelante=4)
-        C.gira("LowerTorso", ax=3, ay=-3*s(t)*(1 + E.pesado), az=6*c(t))
-        C.columna(adelante=E.joroba*0.8 + 4, giro=-9*c(t))
-        brz = 22*E.braceo
+        # cadera: avanza con la pierna que va adelante y baja del lado que se balancea
+        C.gira("LowerTorso", ax=2, ay=-3.5*s(t)*(1 + E.pesado), az=-6*c(t))
+        # hombros al revés que la cadera
+        C.gira("UpperTorso", ax=E.joroba*0.6 + 3, ay=2.5*s(t), az=11*c(t))
+        brz = 24*E.braceo
         for lado, f in (("L", 0.5), ("R", 0.0)):
             lleva = E.agarre_R if lado == "R" else E.agarre_L
             amp = brz*(0.45 if lleva else 1.0)
+            w = c(t + f)
             if E.brazos_zombi > 0:
-                C.brazo(lado, adelante=mezcla(amp*c(t + f), 75 + 6*s(t + f), E.brazos_zombi),
-                        abrir=8*E.brazos_zombi, codo=mezcla(E.codo + 10*c(t + f), 20, E.brazos_zombi))
+                C.brazo(lado, adelante=mezcla(amp*w, 75 + 6*s(t + f), E.brazos_zombi),
+                        abrir=8*E.brazos_zombi, codo=mezcla(E.codo + 10*w, 20, E.brazos_zombi))
             else:
-                C.brazo(lado, adelante=amp*c(t + f), abrir=4, codo=E.codo + (12 if lleva else 0) + 10*max(0, c(t + f)))
-        C.cabeza(adelante=-E.joroba*0.5 - 3, lado=E.ladeo, giro=6*c(t))
+                C.brazo(lado, adelante=amp*w + 2, abrir=5, codo=E.codo + (12 if lleva else 0) + 22*max(0, w) + 4*max(0, -w),
+                        muneca=4*max(0, w))
+        # la cabeza mira al frente: compensa el giro de los hombros
+        C.cabeza(adelante=-E.joroba*0.4 + 4 + 1.5*c(2*t), lado=E.ladeo - 1.5*s(t), giro=-5*c(t))
         if E.temblor:
             C.cabeza(lado=E.temblor*8*ruido(t, 3, 0.2), giro=E.temblor*10*ruido(t, 2, 0.7))
             C.gira("UpperTorso", az=E.temblor*5*ruido(t, 2, 0.4))
@@ -167,21 +183,23 @@ def caminar(E, rig, gesto=None):
     return fn, round(T*30)
 
 def correr(E, rig, gesto=None):
-    T = 0.66
+    T = 0.7 * (3.3/max(E.v_correr, 0.8))**0.3
     beta = 0.36
     def fn(t):
         C = Cuerpo(rig, E)
-        ciclo_pies(C, E, t, E.v_correr, T, beta, 0.2, run=True)
-        C.raiz = Vector((0.012*s(t), -0.03, -0.07 + 0.045*c(2*t - 0.15)))
-        C.gira("LowerTorso", ax=8, az=9*c(t))
-        C.columna(adelante=10 + E.joroba*0.6, giro=-13*c(t))
+        ciclo_pies(C, E, t, E.v_correr, T, beta, 0.16, run=True)
+        # más bajo a media pisada (t=beta/2), arriba en el vuelo
+        C.raiz = Vector((0.01*s(t), -0.04, -0.075 - 0.035*c(2*(t - beta/2))))
+        C.gira("LowerTorso", ax=7, ay=-3*s(t), az=-10*c(t))
+        C.gira("UpperTorso", ax=8 + E.joroba*0.5, az=19*c(t))
         for lado, f in (("L", 0.5), ("R", 0.0)):
             lleva = E.agarre_R if lado == "R" else E.agarre_L
+            w = c(t + f)
             if E.brazos_zombi > 0.5:
-                C.brazo(lado, adelante=60 + 25*c(t + f), abrir=10, codo=25)
+                C.brazo(lado, adelante=60 + 25*w, abrir=10, codo=25)
             else:
-                C.brazo(lado, adelante=(30 if not lleva else 18)*c(t + f) + 10, abrir=6, codo=85 - 15*c(t + f), muneca=-10)
-        C.cabeza(adelante=-8 - E.joroba*0.4, giro=5*c(t), lado=E.ladeo)
+                C.brazo(lado, adelante=(38 if not lleva else 20)*w + 8, abrir=8, codo=88 + 18*max(0, w) - 22*max(0, -w), muneca=-8)
+        C.cabeza(adelante=-5 - E.joroba*0.4 + 2*c(2*t), giro=-9*c(t), lado=E.ladeo)
         if E.temblor:
             C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))
         if gesto: gesto(C, 0.5)

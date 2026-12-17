@@ -61,7 +61,12 @@ class Rig:
             out[n] = L.to_quaternion()
         raiz = self.orden[0]
         loc = self.rest[raiz].inverted() @ T
+        self.ult = (dict(pos), dict(G), Vector(T))
         return out, loc
+
+    def muestra(self, fn, t):
+        self.resolver(fn(t))
+        return self.ult
 
     def _ik(self, s, H, Gpel, pie, polo, D):
         A, Gf = pie
@@ -92,7 +97,7 @@ class Rig:
         D[sh] = Gth.inverted() @ Gsh
         D[ft] = Gsh.inverted() @ Gf
 
-    def grabar(self, nombre, fn, cuadros, fps=30, ciclo=True):
+    def grabar(self, nombre, fn, cuadros, fps=30, ciclo=True, efectos=None):
         """fn(t en [0,1)) -> pose. Crea una acción con un cuadro clave por cuadro."""
         arm = self.arm
         act = bpy.data.actions.new(nombre); act.use_fake_user = True
@@ -101,6 +106,7 @@ class Rig:
         pb = arm.pose.bones
         for b in pb: b.rotation_mode = "QUATERNION"
         n = cuadros + (1 if ciclo else 0)
+        snaps = []
         for i in range(n):
             t = (i / cuadros) % 1.0 if ciclo else i / max(cuadros - 1, 1)
             if ciclo and i == cuadros: t = 0.0
@@ -114,10 +120,38 @@ class Rig:
                 bb.keyframe_insert("rotation_quaternion", frame=i + 1)
             pb[self.orden[0]].location = loc
             pb[self.orden[0]].keyframe_insert("location", frame=i + 1)
+            snaps.append(self.ult)
+        self._efectos(pb, fn, snaps, cuadros, n, efectos or [])
         for fc in getattr(act, "fcurves", []):
             for k in fc.keyframe_points: k.interpolation = "LINEAR"
         arm.animation_data.action = None
         return act
+
+    def _efectos(self, pb, fn, snaps, cuadros, n, efectos):
+        import fx
+        fxs = [b for b in self.orden if b.startswith("FX_")]
+        if not fxs: return
+        for e in efectos: e.preparar(self, fn, snaps, cuadros)
+        prev = {}
+        for i in range(n):
+            tr = {}
+            for e in efectos: tr.update(e.cuadro(i, cuadros, snaps))
+            T = snaps[i][2]
+            for b in fxs:
+                if b in tr:
+                    P, Q, S = tr[b]
+                    loc, q, S = fx.canales(self, b, P, Q, S, T)
+                elif i not in (0, n - 1):
+                    continue
+                else:
+                    loc, q, S = Vector((0, 0, 0)), Quaternion(), fx.OCULTO
+                bb = pb[b]
+                if b in prev and prev[b].dot(q) < 0: q = -q
+                prev[b] = q
+                bb.location = loc; bb.rotation_quaternion = q; bb.scale = (S, S, S)
+                bb.keyframe_insert("location", frame=i + 1)
+                bb.keyframe_insert("rotation_quaternion", frame=i + 1)
+                bb.keyframe_insert("scale", frame=i + 1)
 
 def suave(x):
     return x*x*(3 - 2*x)

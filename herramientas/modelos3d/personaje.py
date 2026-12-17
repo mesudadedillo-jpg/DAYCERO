@@ -99,12 +99,12 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     print("  baja", len(baja.data.polygons), "caras", round(time.time() - t0, 1), "s", flush=True)
     hornear(alta, baja, tam)
     # esqueleto y pesos
-    arm = armar_esqueleto(Jv, extra=getattr(receta, "HUESOS_EXTRA", ()))
+    arm = armar_esqueleto(Jv, extra=tuple(getattr(receta, "HUESOS_EXTRA", ())) + tuple(getattr(receta, "_fx_huesos", ())))
     huesos = {b.name: (tuple(b.head_local), tuple(b.tail_local)) for b in arm.data.bones}
     def pesar(ob):
         P_ = np.array([vv.co[:] for vv in ob.data.vertices])
         reg = E.regiones(P_)
-        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith("Lengua")})
+        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith(("Lengua", "FX_"))})
         for h, w in W.items():
             vg = ob.vertex_groups.new(name=h)
             nz = np.nonzero(w)[0]
