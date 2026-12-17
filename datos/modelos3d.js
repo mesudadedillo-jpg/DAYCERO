@@ -149,12 +149,12 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Reposo (BARK le habla)",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Tubo y guillotina",
-"ataque_2": "Tajo de revés",
-"especial": "Especial"
+"ataque": "Golpe con el tubo",
+"ataque_2": "Revés",
+"especial": "Tocar el auricular"
 },
 "ficha": [
 [
@@ -188,7 +188,7 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Tubo y guillotina",
 "ataque_2": "Tajo de revés",
-"especial": "Especial"
+"especial": "Tocar el auricular"
 },
 "ficha": [
 [
@@ -222,7 +222,7 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Tubo y guillotina",
 "ataque_2": "Tajo de revés",
-"especial": "Especial"
+"especial": "Tocar el auricular"
 },
 "ficha": [
 [
@@ -248,15 +248,14 @@ window.DC_MODELOS3D = [
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
-"correr": 3.3
+"correr": 3.6
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Patada frontal",
-"ataque_2": "Patada lateral",
-"especial": "Especial"
+"ataque_2": "Patada lateral"
 },
 "ficha": [
 [
@@ -282,15 +281,14 @@ window.DC_MODELOS3D = [
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
-"correr": 3.3
+"correr": 3.6
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Disparar",
-"ataque_2": "Patada lateral",
-"especial": "Especial"
+"ataque": "Disparar la ballesta",
+"ataque_2": "Patada lateral"
 },
 "ficha": [
 [
@@ -323,8 +321,7 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
-"ataque_2": "Golpe con el extintor",
-"especial": "Especial"
+"ataque_2": "Golpe con el extintor"
 },
 "ficha": [
 [
@@ -357,8 +354,7 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
-"ataque_2": "Golpe con el extintor",
-"especial": "Especial"
+"ataque_2": "Golpe con el extintor"
 },
 "ficha": [
 [
@@ -391,8 +387,7 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Machete",
-"ataque_2": "Revés",
-"especial": "Especial"
+"ataque_2": "Revés"
 },
 "ficha": [
 [
@@ -421,12 +416,11 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Brazos cruzados",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Golpear",
-"ataque_2": "Embestida con el hombro",
-"especial": "Especial"
+"ataque": "Jab, recto y gancho",
+"ataque_2": "Embestida con el hombro"
 },
 "ficha": [
 [
@@ -455,12 +449,11 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Brazos cruzados",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Golpear",
-"ataque_2": "Embestida con el hombro",
-"especial": "Especial"
+"ataque": "Jab, recto y gancho",
+"ataque_2": "Embestida con el hombro"
 },
 "ficha": [
 [
@@ -489,12 +482,11 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Reposo con la barreta",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Golpear",
-"ataque_2": "Embestida con el hombro",
-"especial": "Especial"
+"ataque": "Barreta",
+"ataque_2": "Embestida con el hombro"
 },
 "ficha": [
 [
@@ -537,12 +529,12 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Reposo (mira el reloj)",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Golpe con el botiquín",
 "ataque_2": "Revés",
-"especial": "Especial"
+"especial": "Mirar el reloj"
 },
 "ficha": [
 [
@@ -571,12 +563,12 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Reposo (mira el reloj)",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Jeringa",
-"ataque_2": "Botiquín",
-"especial": "Especial"
+"ataque_2": "Golpe con el botiquín",
+"especial": "Mirar el reloj"
 },
 "ficha": [
 [
@@ -619,12 +611,11 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Muñecas amarradas",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Empujón",
+"ataque_2": "Embestida"
 },
 "ficha": [
 [
@@ -656,9 +647,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Hachazo",
+"ataque_2": "Revés con el hacha"
 },
 "ficha": [
 [
@@ -690,9 +680,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Picar con el cuchillo",
-"ataque_2": "Empujón",
-"especial": "Especial"
+"ataque": "Picar",
+"ataque_2": "Empujón"
 },
 "ficha": [
 [
@@ -725,8 +714,7 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Picar con el cuchillo",
-"ataque_2": "Empujón",
-"especial": "Especial"
+"ataque_2": "Empujón"
 },
 "ficha": [
 [
@@ -751,16 +739,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 1.3,
+"caminar": 1.1,
 "correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Trapeador",
+"ataque_2": "Empujón"
 },
 "ficha": [
 [
@@ -792,9 +779,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Empujón",
+"ataque_2": "Embestida"
 },
 "ficha": [
 [
@@ -819,16 +805,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Zarpazo",
+"ataque_2": "Mordida"
 },
 "ficha": [
 [
@@ -857,12 +842,11 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Al teléfono",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Empujón",
+"ataque_2": "Manotazo"
 },
 "ficha": [
 [
@@ -887,16 +871,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Zarpazo",
+"ataque_2": "Mordida"
 },
 "ficha": [
 [
@@ -928,9 +911,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Empujón",
+"ataque_2": "Manotazo"
 },
 "ficha": [
 [
@@ -955,16 +937,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Zarpazo",
+"ataque_2": "Mordida"
 },
 "ficha": [
 [
@@ -996,9 +977,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Golpe con el tubo",
+"ataque_2": "Revés"
 },
 "ficha": [
 [
@@ -1023,16 +1003,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Zarpazo",
+"ataque_2": "Mordida"
 },
 "ficha": [
 [
@@ -1057,16 +1036,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.4,
+"correr": 4.2
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Embestida",
+"ataque_2": "Zarpazo"
 },
 "ficha": [
 [
@@ -1091,16 +1069,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Golpear la puerta",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Desgarrar",
-"ataque_2": "Embestida",
-"especial": "Especial"
+"ataque_2": "Embestida"
 },
 "ficha": [
 [
@@ -1125,16 +1102,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 0.8,
+"correr": 1.6
 },
 "nombres": {
 "reposo": "Reposo",
-"caminar": "Caminar",
+"caminar": "Caminar arrastrando la pierna",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
-"especial": "Especial"
+"ataque": "Zarpazo",
+"ataque_2": "Mordida"
 },
 "ficha": [
 [
@@ -1159,15 +1135,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Zarpazo",
+"ataque_2": "Mordida",
 "especial": "Gritar"
 },
 "ficha": [
@@ -1193,15 +1169,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 0.6,
+"correr": 1.4
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Zarpazo",
+"ataque_2": "Mordida",
 "especial": "Soltar la nube"
 },
 "ficha": [
@@ -1227,15 +1203,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.0,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Zarpazo",
+"ataque_2": "Mordida",
 "especial": "Lengua"
 },
 "ficha": [
@@ -1261,15 +1237,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 0.8,
+"correr": 3.3
 },
 "nombres": {
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Atacar",
-"ataque_2": "Atacar 2",
+"ataque": "Embestida",
+"ataque_2": "Zarpazo",
 "especial": "Escupir"
 },
 "ficha": [
@@ -1295,15 +1271,15 @@ window.DC_MODELOS3D = [
 "inicial": "caminar",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.68,
-"correr": 4.0
+"caminar": 1.1,
+"correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Contar con los dedos",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Ordenar",
-"ataque_2": "Ordenar",
+"ataque_2": "Contar hasta cinco",
 "especial": "Señalar"
 },
 "ficha": [
