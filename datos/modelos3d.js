@@ -998,7 +998,7 @@ window.DC_MODELOS3D = [
 "grupo": "infectados",
 "nombre": "Infectado común",
 "version": "Diego, el primero",
-"aparece": "1.1",
+"aparece": "prologo",
 "archivo": "modelos/personajes/comun.glb",
 "inicial": "caminar",
 "zoom": 1.55,
