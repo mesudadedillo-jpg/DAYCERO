@@ -164,6 +164,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Tubo de acero"
+],
+[
+"Habilidad en el juego",
+"BARK le avisa por el auricular de dónde viene el siguiente infectado"
 ]
 ],
 "texto": "Medio metro de tubo de acero que le arrancó a la butaca que bailaba mucho. Se toca el auricular cuando BARK le habla."
@@ -186,8 +190,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Tubo y guillotina",
-"ataque_2": "Tajo de revés",
+"ataque": "Tajo de guillotina",
+"ataque_2": "Empujón y remate",
 "especial": "Tocar el auricular"
 },
 "ficha": [
@@ -198,6 +202,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Hoja de guillotina con mango de cinta y Tubo de acero"
+],
+[
+"Habilidad en el juego",
+"BARK le avisa por el auricular de dónde viene el siguiente infectado"
 ]
 ],
 "texto": "El tubo en la izquierda para empujar, la hoja de la guillotina en la derecha para terminar. Diecisiete vueltas de cinta en el mango."
@@ -220,8 +228,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Tubo y guillotina",
-"ataque_2": "Tajo de revés",
+"ataque": "Tajo de guillotina",
+"ataque_2": "Empujón y remate",
 "especial": "Tocar el auricular"
 },
 "ficha": [
@@ -232,6 +240,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Hoja de guillotina con mango de cinta y Tubo de acero"
+],
+[
+"Habilidad en el juego",
+"BARK le avisa por el auricular de dónde viene el siguiente infectado"
 ]
 ],
 "texto": "Libros de Cálculo enrollados en los antebrazos con cinta de aislar y la placa de polietileno con las cuatro rayas de las uñas de la explanada."
@@ -265,6 +277,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"La más rápida del grupo; con la ballesta tira lápices a distancia"
 ]
 ],
 "texto": "Uniforme de entrenamiento y la trenza larga. Cuarenta y tres zancadas en los cien metros; si son cuarenta y cuatro, algo salió mal."
@@ -298,6 +314,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Ballesta plegable con lápices"
+],
+[
+"Habilidad en el juego",
+"La más rápida del grupo; con la ballesta tira lápices a distancia"
 ]
 ],
 "texto": "La ballesta de Josh, lápices sin punta en la bolsa, nueve varillas de soldadura a la espalda y la quinta placa bien apretada."
@@ -331,6 +351,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Extintor de 4.5 kg"
+],
+[
+"Habilidad en el juego",
+"Sus llaves maestras abren puertas cerradas; el extintor ciega a los infectados"
 ]
 ],
 "texto": "El extintor rojo de cuatro kilos y medio, el llavero de llaves maestras y la lista de asistencia doblada en la chamarra."
@@ -364,6 +388,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Extintor de 4.5 kg"
+],
+[
+"Habilidad en el juego",
+"Sus llaves maestras abren puertas cerradas; el extintor ciega a los infectados"
 ]
 ],
 "texto": "Placa al pecho y libros en los antebrazos con cinta canela."
@@ -386,8 +414,8 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Machete",
-"ataque_2": "Revés"
+"ataque": "Tajo de machete",
+"ataque_2": "Revés con el machete"
 },
 "ficha": [
 [
@@ -397,6 +425,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Extintor de 4.5 kg"
+],
+[
+"Habilidad en el juego",
+"Sus llaves maestras abren puertas cerradas; el extintor ciega a los infectados"
 ]
 ],
 "texto": "Machete de monte con la etiqueta del precio y el extintor colgado al hombro con una correa de mochila."
@@ -430,6 +462,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"El muro: aguanta golpes y tumba infectados con el hombro"
 ]
 ],
 "texto": "Uno noventa y seis, las manos vendadas para entrenar y la sudadera de box rota en un hombro. Cruza los brazos y respira como si hubiera cargado el edificio."
@@ -463,6 +499,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"El muro: aguanta golpes y tumba infectados con el hombro"
 ]
 ],
 "texto": "Dos libros en los antebrazos, apretados con sus propias vendas, y la placa que él mismo le ajustó a Sofía con cuidado."
@@ -485,7 +525,7 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo con la barreta",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Barreta",
+"ataque": "Barretazo a dos manos",
 "ataque_2": "Embestida con el hombro"
 },
 "ficha": [
@@ -496,6 +536,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"El muro: aguanta golpes y tumba infectados con el hombro"
 ]
 ],
 "texto": "La barreta en la derecha. La izquierda pegada al estómago: el libro abierto en canal y, debajo, el arañazo que no dejó ver."
@@ -544,6 +588,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Botiquín"
+],
+[
+"Habilidad en el juego",
+"Cura al grupo con el botiquín y anota la hora de todo"
 ]
 ],
 "texto": "El botiquín, la libreta roja de letra apretada y un reloj de manecillas demasiado grande para su muñeca."
@@ -578,6 +626,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Jeringa"
+],
+[
+"Habilidad en el juego",
+"Cura al grupo con el botiquín y anota la hora de todo"
 ]
 ],
 "texto": "Bata, pantalón quirúrgico, la placa y una jeringa contra la luz. El botiquín en la otra mano."
@@ -625,6 +677,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"Callado: se acerca sin que lo oigan"
 ]
 ],
 "texto": "La mordida de las 11:24 en el antebrazo y las muñecas amarradas, por si acaso. Él mismo extendió los brazos."
@@ -658,6 +714,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Hacha"
+],
+[
+"Habilidad en el juego",
+"Callado: se acerca sin que lo oigan"
 ]
 ],
 "texto": ""
@@ -691,6 +751,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"Ataca rápido con el cuchillo, aunque no sabe usarlo"
 ]
 ],
 "texto": ""
@@ -713,7 +777,7 @@ window.DC_MODELOS3D = [
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
-"ataque": "Picar con el cuchillo",
+"ataque": "Estocada con el cuchillo",
 "ataque_2": "Empujón"
 },
 "ficha": [
@@ -724,6 +788,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Sus manos"
+],
+[
+"Habilidad en el juego",
+"Ataca rápido con el cuchillo, aunque no sabe usarlo"
 ]
 ],
 "texto": "Arremangada, con el cuchillo cebollero que Josh le dio con el mango por delante. Le tiembla, pero no lo baja."
@@ -757,6 +825,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Trapeador"
+],
+[
+"Habilidad en el juego",
+"Conoce cada cuarto de limpieza; el trapeador mantiene lejos a los infectados"
 ]
 ],
 "texto": ""
@@ -1021,6 +1093,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Su mordida contagia"
 ]
 ],
 "texto": "Diego, el primero: la credencial girando en el cordón y la cabeza en un ángulo que un cuello no debería permitir. Mastica aire."
@@ -1054,6 +1130,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Rápido y contagioso: embiste a toda velocidad"
 ]
 ],
 "texto": "Corre como quien entrenó toda la vida: los brazos bien puestos y el número de competidor todavía en el pecho."
@@ -1087,6 +1167,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Rompe puertas a golpes"
 ]
 ],
 "texto": "La doctora Paredes. No mordía: desgarraba. En reposo golpea la puerta del cuarto frío con las palmas abiertas."
@@ -1120,6 +1204,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"No se cae: sigue subiendo con los huesos rotos"
 ]
 ],
 "texto": "Don Ramiro: la pierna derecha doblada hacia donde no se dobla, un paso firme y otro arrastrado. La radio sigue pidiendo reporte."
@@ -1154,6 +1242,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Copia voces para atraer a los humanos"
 ]
 ],
 "texto": ""
@@ -1188,6 +1280,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Su nube amarilla contagia a quien la respira"
 ]
 ],
 "texto": ""
@@ -1222,6 +1318,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Lanza la lengua desde el techo y arrastra a su presa"
 ]
 ],
 "texto": ""
@@ -1255,6 +1355,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Escupe ácido desde la sombra"
 ]
 ],
 "texto": ""
@@ -1289,6 +1393,10 @@ window.DC_MODELOS3D = [
 [
 "Arma",
 "Garras"
+],
+[
+"Habilidad en el juego",
+"Manda a los demás y rompe las cámaras que lo miran"
 ]
 ],
 "texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."

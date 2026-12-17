@@ -196,7 +196,7 @@ def construir_elenco():
             return ps
         E = dict(agarre_R=True, agarre_L=v >= 2)
         A = {"reposo": ("reposo", g_auricular if v == 1 else None), "caminar": ("caminar",), "correr": ("correr",),
-             "ataque": ("golpe_arriba",) if v == 1 else ("empujar_rematar",), "ataque_2": ("tajo_reves",), "especial": ("gesto", g_auricular, 2.4)}
+             "ataque": ("golpe_arriba",) if v == 1 else ("tajo_diagonal",), "ataque_2": ("tajo_reves",) if v == 1 else ("empujar_rematar",), "especial": ("gesto", g_auricular, 2.4)}
         return dict(P=P, MATS=M, vestir=vestir, piezas=piezas, estilo=E, anims=A)
     for v in (1, 2, 3): add(f"josh_{v}", **josh(v))
 
@@ -247,7 +247,7 @@ def construir_elenco():
             return ps
         E = dict(agarre_R=True, agarre_L=v < 3)
         A = {"reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",),
-             "ataque": ("chorro",) if v < 3 else ("golpe_arriba",), "ataque_2": ("golpe_extintor",) if v < 3 else ("tajo_reves",)}
+             "ataque": ("chorro",) if v < 3 else ("tajo_diagonal",), "ataque_2": ("golpe_extintor",) if v < 3 else ("tajo_reves",)}
         return dict(P=P, MATS=M, vestir=vestir, piezas=piezas, estilo=E, anims=A)
     for v in (1, 2, 3): add(f"elena_{v}", **elena(v))
 
@@ -269,7 +269,7 @@ def construir_elenco():
             return ps
         E = dict(pesado=0.6, codo=25, agarre_R=v == 3, v_caminar=1.3)
         A = {"reposo": ("reposo", g_cruzar if v < 3 else g_barreta), "caminar": ("caminar", g_barreta if v == 3 else None),
-             "correr": ("correr",), "ataque": ("punos",) if v < 3 else ("golpe_arriba",), "ataque_2": ("embestida_hombro",)}
+             "correr": ("correr",), "ataque": ("punos",) if v < 3 else ("golpe_dos_manos",), "ataque_2": ("embestida_hombro",)}
         return dict(P=P, MATS=M, vestir=vestir, piezas=piezas, estilo=E, anims=A)
     for v in (1, 2, 3): add(f"mateo_{v}", **mateo(v))
 
@@ -337,7 +337,7 @@ def construir_elenco():
             ps.append(armas.celular(J, "L") if v == 1 else armas.cuchillo(J, "R"))
             return ps
         E = dict(agarre_L=v == 1, agarre_R=v == 2, joroba=4)
-        A = {"reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",), "ataque": ("pinchar",), "ataque_2": ("empujon",)}
+        A = {"reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",), "ataque": ("estocada",) if v == 2 else ("pinchar",), "ataque_2": ("empujon",)}
         return dict(P=P, MATS=M, vestir=vestir, piezas=piezas, estilo=E, anims=A)
     for v in (1, 2): add(f"fernanda_{v}", **fernanda(v))
 

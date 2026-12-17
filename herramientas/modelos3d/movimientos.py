@@ -257,6 +257,19 @@ ATAQUES = {
     "golpe_arriba": (_k((0, {}), (0.3, dict(Radel=165, Rcodo=95, Rabrir=15, adelante=-8, giro=-18, rz=-0.03, cab=-6)),
                         (0.45, dict(Radel=40, Rcodo=8, adelante=26, giro=12, rz=-0.1, pieL=-0.25, cab=10, Ladel=10, Lcodo=30)),
                         (0.6, dict(Radel=15, Rcodo=15, adelante=22, giro=16, rz=-0.1, pieL=-0.25)), (1.0, {})), 1.1),
+    # tajo diagonal con hoja (guillotina, machete): carga sobre el hombro derecho, corta en diagonal hacia la cadera izquierda
+    "tajo_diagonal": (_k((0, dict(Rmun=-25)), (0.28, dict(Radel=150, Rabrir=45, Rcodo=115, Rmun=-55, giro=-30, adelante=-6, rz=-0.03, cab=-4, Ladel=35, Lcodo=60)),
+                         (0.42, dict(Radel=70, Rabrir=-20, Rcodo=15, Rmun=25, giro=30, adelante=18, pieL=-0.28, rz=-0.1, Ladel=20, Lcodo=30)),
+                         (0.58, dict(Radel=30, Rabrir=-35, Rcodo=25, Rmun=35, giro=38, adelante=22, pieL=-0.28, rz=-0.1)), (1.0, dict(Rmun=-25))), 1.0),
+    # estocada: recoge el brazo y clava la hoja al frente (cuchillo, jeringa)
+    "estocada": (_k((0, dict(Rmun=-25)), (0.3, dict(Radel=35, Rcodo=115, Rabrir=10, Rmun=-10, giro=-25, adelante=0)),
+                    (0.44, dict(Radel=88, Rcodo=0, Rabrir=-6, Rmun=60, giro=22, adelante=16, pieL=-0.32, rz=-0.1)),
+                    (0.6, dict(Radel=84, Rcodo=6, Rabrir=-6, Rmun=60, giro=20, adelante=16, pieL=-0.32, rz=-0.1)), (1.0, dict(Rmun=-25))), 0.9),
+    # golpe a dos manos (barreta): las dos manos arriba y el golpe baja con todo el cuerpo
+    "golpe_dos_manos": (_k((0, dict(Ladel=35, Lcodo=70, Labrir=-25, Radel=35, Rcodo=70, Rabrir=-10)),
+                           (0.32, dict(Radel=170, Rcodo=70, Rabrir=-5, Ladel=165, Lcodo=80, Labrir=-30, adelante=-12, giro=-8, rz=-0.02, cab=-8)),
+                           (0.47, dict(Radel=45, Rcodo=5, Rabrir=-15, Ladel=48, Lcodo=10, Labrir=-35, adelante=32, giro=6, rz=-0.13, pieL=-0.28, cab=12)),
+                           (0.62, dict(Radel=25, Rcodo=12, Rabrir=-15, Ladel=28, Lcodo=15, Labrir=-35, adelante=30, rz=-0.13, pieL=-0.28)), (1.0, {})), 1.3),
     # tajo horizontal de revés
     "tajo_reves": (_k((0, {}), (0.3, dict(Radel=70, Rcodo=100, Rabrir=-35, Rgiro=40, giro=35, adelante=4)),
                       (0.48, dict(Radel=85, Rcodo=10, Rabrir=75, Rgiro=-20, giro=-35, adelante=10, pieL=-0.2, rz=-0.08)),
