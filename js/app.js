@@ -29,7 +29,7 @@
     leidos: new Set(guardado.leer("leidos", [])),
     posiciones: guardado.leer("posiciones", {}),
     ultima: guardado.leer("ultima", null),
-    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false }, guardado.leer("ajustes", {}))
+    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false }, guardado.leer("ajustes", {}))
   };
   const guardarTodo = () => {
     guardado.escribir("leidos", Array.from(estado.leidos));
@@ -137,11 +137,26 @@
       return;
     }
     cancionActual = c;
-    audio.src = c.archivo;
+    audio.src = fuente(c);
     audio.volume = 0.8;
     audio.play().catch(() => { if (!silencioso) aviso("Toca ▶ para empezar la música."); });
     pintarReproductor();
   }
+  /* Versión sin voz (solo ambiente): la voz se separó de cada canción con herramientas gratuitas */
+  const fuente = (c) => (estado.ajustes.sinVoz && c.sinVoz ? c.sinVoz : c.archivo);
+  function cambiarSinVoz(valor) {
+    estado.ajustes.sinVoz = !!valor; guardarTodo();
+    $$("[data-sin-voz]").forEach((x) => { x.checked = estado.ajustes.sinVoz; });
+    if (!cancionActual) return;
+    const seguia = !audio.paused, t = audio.currentTime;
+    audio.src = fuente(cancionActual);
+    audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = Math.min(t, audio.duration || t); } catch (e) {} }, { once: true });
+    if (seguia) audio.play().catch(() => {});
+    pintarReproductor();
+  }
+  document.addEventListener("change", (ev) => { if (ev.target.matches("[data-sin-voz]")) cambiarSinVoz(ev.target.checked); });
+  const interruptorSinVoz = () => `<label class="interruptor"><span>Canciones sin voz (solo ambiente)</span><input type="checkbox" data-sin-voz ${estado.ajustes.sinVoz ? "checked" : ""}></label>`;
+
   function alternar() {
     if (!cancionActual) return;
     if (audio.paused) audio.play().catch(() => {}); else audio.pause();
@@ -156,7 +171,7 @@
     if (!cancionActual) { rep.hidden = true; return; }
     rep.hidden = false;
     $("#rep-titulo").textContent = cancionActual.titulo;
-    $("#rep-sub").textContent = cancionActual.subtitulo + " · " + (CFG.autor || "");
+    $("#rep-sub").textContent = cancionActual.subtitulo + " · " + (estado.ajustes.sinVoz && cancionActual.sinVoz ? "sin voz" : (CFG.autor || ""));
     $("#rep-color").style.background = cancionActual.color;
     $("#rep-color").style.color = cancionActual.color;
     $("#rep-avance").style.background = cancionActual.color;
@@ -517,6 +532,7 @@
     return `<section class="seccion entrada">
       <h1 class="seccion-titulo">Banda sonora</h1>
       <p class="seccion-intro">Canciones originales de ${esc(CFG.autor)} para cada personaje. La música sigue sonando mientras lees, y en el lector puedes activar «Música automática» para que cambie según la escena.</p>
+      <div class="filtros">${interruptorSinVoz()}</div>
       <div class="lista-canciones">${MUSICA.map(filaCancion).join("")}</div>
       ${CFG.enlaces && CFG.enlaces.canciones ? `<p style="margin-top:1.5rem">${botonEnlace("Ver los videos de las canciones", CFG.enlaces.canciones)}</p>` : ""}
     </section>${pie()}`;
@@ -647,6 +663,7 @@
         <button data-tema="claro" class="${estado.ajustes.tema === "claro" ? "activo" : ""}">Claro</button>
       </div>
       <label class="interruptor"><span>Música automática según la escena</span><input type="checkbox" id="musica-auto" ${estado.ajustes.musicaAuto ? "checked" : ""}></label>
+      ${interruptorSinVoz()}
     </div>
 
     <article class="texto" id="texto">
@@ -691,6 +708,7 @@
       if (el) marcas.push({ el, e });
     });
     const inicial = marcas.find((m) => !m.el);
+    const quitarNombres = marcarPersonajes(id);
     let escenaActiva = null;
     const activar = (m) => {
       if (!m || m === escenaActiva) return;
@@ -774,9 +792,65 @@
       removeEventListener("pagehide", alGuardar);
       removeEventListener("keydown", alTeclado);
       clearInterval(guardarCada);
+      quitarNombres();
       guardarTodo();
       document.body.classList.remove("modo-lector", "tema-sepia", "tema-claro");
     };
+  }
+
+  /* Lectura interactiva: la primera vez que aparece un personaje en la parte, su nombre se puede tocar
+     para ver su expediente (solo si ya lo desbloqueaste, para no adelantar nada). */
+  function marcarPersonajes(id) {
+    const parte = indiceParte(id);
+    const alias = (p) => {
+      const base = p.nombre.replace(/«.*?»/g, "").replace(/^(El|La)\s+/, "").trim();
+      const extra = { vale: ["Vale"], aranoide: ["Arañoide"], alfa: ["Alfa"] }[p.id] || [];
+      if (p.id === "camion") return [];
+      const primero = p.grupo === "infectado" && p.id !== "alfa" ? base : base.split(" ")[0];   // «Bata Rota», no «Bata»
+      return [...new Set([primero, ...extra])].filter((x) => x.length > 2);
+    };
+    const lista = PERS.filter((p) => { const i = indiceParte(p.aparece); return p.aparece === "prologo" || (i >= 0 && i <= parte); })
+      .map((p) => ({ p, re: new RegExp(`(^|[^\\p{L}])(${alias(p).join("|")})(?![\\p{L}])`, "u") }))
+      .filter((x) => x.re.source.indexOf("()") < 0);
+    const vistos = new Set();
+    const recorrer = document.createTreeWalker($("#cuerpo"), NodeFilter.SHOW_TEXT);
+    const nodos = []; while (recorrer.nextNode()) nodos.push(recorrer.currentNode);
+    for (const nodo of nodos) {
+      if (nodo.parentElement.closest("button, a, .nombre-pj")) continue;
+      for (const { p, re } of lista) {
+        if (vistos.has(p.id)) continue;
+        const m = re.exec(nodo.nodeValue);
+        if (!m) continue;
+        const ini = m.index + m[1].length, fin = ini + m[2].length;
+        const despues = nodo.splitText(ini); despues.splitText(fin - ini);
+        const b = document.createElement("button");
+        b.className = "nombre-pj"; b.type = "button"; b.dataset.pj = p.id; b.style.setProperty("--c", p.color);
+        b.textContent = despues.nodeValue; despues.replaceWith(b);
+        vistos.add(p.id);
+        break;
+      }
+    }
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "pj-flotante"; tarjeta.hidden = true; document.body.appendChild(tarjeta);
+    const cerrar = () => { tarjeta.hidden = true; };
+    const alTocar = (ev) => {
+      const b = ev.target.closest(".nombre-pj");
+      if (!b) { if (!ev.target.closest(".pj-flotante")) cerrar(); return; }
+      const p = PERS.find((x) => x.id === b.dataset.pj); if (!p) return;
+      tarjeta.style.setProperty("--c", p.color);
+      tarjeta.innerHTML = `${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}<div><span class="rol">${esc(p.rol)}</span><strong>${esc(p.nombre)}</strong>
+        <em>«${esc(p.frase)}»</em>${p.arma && p.arma !== "—" ? `<span class="arma">${esc(p.arma)}</span>` : ""}
+        ${p.modelo3d ? `<a href="${esc(p.modelo3d)}">Ver en 3D →</a>` : ""}</div>`;
+      tarjeta.hidden = false;
+      const r = b.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
+      tarjeta.style.width = w + "px";
+      tarjeta.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+      const abajo = r.bottom + 10 + tarjeta.offsetHeight < innerHeight;
+      tarjeta.style.top = (abajo ? r.bottom + 10 : Math.max(12, r.top - tarjeta.offsetHeight - 10)) + scrollY + "px";
+    };
+    document.addEventListener("click", alTocar);
+    addEventListener("scroll", cerrar, { passive: true });
+    return () => { document.removeEventListener("click", alTocar); removeEventListener("scroll", cerrar); tarjeta.remove(); };
   }
 
   function aplicarAjustes() {

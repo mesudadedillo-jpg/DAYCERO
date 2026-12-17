@@ -603,3 +603,16 @@ a.chip { text-decoration: none; }
 .archivo-gancho { border-color: #b3262f !important; }
 .visor3d.sellado { background: radial-gradient(circle at 50% 40%, rgba(179,38,47,.18), transparent 65%); }
 .enlace-archivo { opacity: .75; }
+
+/* Lectura interactiva: nombres de personajes que abren su expediente */
+.nombre-pj { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-bottom: 1px dotted var(--c, var(--bark)); text-decoration: none; }
+.nombre-pj:hover, .nombre-pj:focus-visible { color: var(--c, var(--bark)); outline: none; }
+.pj-flotante { position: absolute; z-index: 60; display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; padding: .85rem; border-radius: var(--radio);
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--c, var(--bark)) 55%, var(--linea)); box-shadow: 0 12px 32px rgba(0,0,0,.45); font-family: var(--f-ui); animation: desbloquear .25s ease both; }
+.pj-flotante[hidden] { display: none; }
+.pj-flotante img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.pj-flotante div { display: grid; gap: .2rem; font-size: .85rem; color: var(--suave); }
+.pj-flotante strong { color: var(--texto); font-size: 1rem; }
+.pj-flotante .rol { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--c, var(--bark)); }
+.pj-flotante em { color: var(--texto); }
+.pj-flotante a { color: var(--c, var(--bark)); margin-top: .2rem; }
