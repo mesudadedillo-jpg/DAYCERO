@@ -41,6 +41,9 @@ class Prim:
         if self.tipo == "toro":
             c = np.array(kw["c"]); r = kw["R"] + kw["r"]
             return c - r, c + r
+        if self.tipo == "tubo":
+            P = np.asarray(kw["P"]); r = max(np.max(kw["RX"]), np.max(kw["RY"]))
+            return P.min(0) - r, P.max(0) + r
 
     def dist(self, p):
         d = self._dist(p)
@@ -75,6 +78,26 @@ class Prim:
             if M is not None: q = q @ M
             q = np.abs(q) - (d - rd)
             return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(np.max(q, axis=1), 0) - rd
+        if self.tipo == "tubo":
+            # tubo de sección elíptica que cambia suave a lo largo de una curva (loft)
+            P, RX, RY, X = (np.asarray(kw[k_], float) for k_ in ("P", "RX", "RY", "X"))
+            best = np.full(len(p), 1e9)
+            for i in range(len(P) - 1):
+                a, b = P[i], P[i + 1]; d = b - a; L2 = d @ d; T = d / np.sqrt(L2)
+                tr = ((p - a) @ d) / L2
+                t = np.clip(tr, 0, 1)
+                lo_ = 0.0 if i == 0 else -0.6; hi_ = 1.0 if i == len(P) - 2 else 1.6   # uniones internas sin tapas: sin abolladuras
+                tp = np.clip(tr, lo_, hi_)
+                v = p - (a + tp[:, None] * d)
+                rx = RX[i] + t * (RX[i + 1] - RX[i]); ry = RY[i] + t * (RY[i + 1] - RY[i])
+                Xp = X[i] + t[:, None] * (X[i + 1] - X[i]); Xp -= (Xp @ T)[:, None] * T; Xp /= np.linalg.norm(Xp, axis=1)[:, None]
+                Yp = np.cross(T, Xp)
+                lx = np.einsum("ij,ij->i", v, Xp); ly = np.einsum("ij,ij->i", v, Yp); al = np.abs(v @ T)
+                k0 = np.sqrt((lx/rx)**2 + (ly/ry)**2); k1 = np.sqrt((lx/rx**2)**2 + (ly/ry**2)**2)
+                de = np.where(k1 > 1e-6, k0 * (k0 - 1.0) / np.maximum(k1, 1e-9), -np.minimum(rx, ry))
+                dd = np.where(de > 0, np.sqrt(de*de + al*al), np.where(al > 1e-7, np.maximum(de, al), de))
+                best = np.minimum(best, dd)
+            return best
         if self.tipo == "toro":
             c, R, r = np.array(kw["c"]), kw["R"], kw["r"]
             M = kw.get("M"); q = p - c
@@ -109,6 +132,7 @@ class Escultura:
             if p.tipo == "cono": kw["ra"] = kw["ra"] + tt; kw["rb"] = kw["rb"] + tt
             elif p.tipo == "elip": kw["r"] = tuple(np.array(kw["r"]) + tt)
             elif p.tipo == "caja": kw["d"] = tuple(np.array(kw["d"]) + 2*tt)
+            elif p.tipo == "tubo": kw["RX"] = np.asarray(kw["RX"]) + tt; kw["RY"] = np.asarray(kw["RY"]) + tt
             else: continue
             q = Prim(p.tipo, tag, max(k, p.k*0.8), op="union", cortes=list(cortes), region="capa_" + tag, prioridad=prioridad, **kw)
             nuevas.append(q)
@@ -122,6 +146,9 @@ class Escultura:
         if np.linalg.norm(b - a) < 1e-5: b = a + np.array([0, 0, 1e-4])
         return self._add("cono", tag, k, a=a, b=b, ra=ra, rb=rb, op=op, cortes=cortes, prioridad=prioridad)
 
+    def tubo(self, P, RX, RY, X, tag="piel", k=0.02, op="union", cortes=None, prioridad=0.0):
+        return self._add("tubo", tag, k, P=np.asarray(P, float), RX=np.asarray(RX, float), RY=np.asarray(RY, float), X=np.asarray(X, float), op=op, cortes=cortes, prioridad=prioridad)
+
     def elip(self, c, r, tag="piel", k=0.02, M=None, op="union", cortes=None, prioridad=0.0):
         r = (r, r, r) if np.isscalar(r) else r
         return self._add("elip", tag, k, c=np.array(c, float), r=r, M=M, op=op, cortes=cortes, prioridad=prioridad)
@@ -134,13 +161,17 @@ class Escultura:
 
     # --- campo ---
     def malla(self, paso=0.004, margen=0.03):
-        lo = np.min([p.aabb[0] for p in self.prims if p.op == "union"], 0) - margen
-        hi = np.max([p.aabb[1] for p in self.prims if p.op == "union"], 0) + margen
+        kmax = max(p.k for p in self.prims)
+        lo = np.min([p.aabb[0] for p in self.prims if p.op == "union"], 0) - margen - kmax
+        hi = np.max([p.aabb[1] for p in self.prims if p.op == "union"], 0) + margen + kmax
         n = np.ceil((hi - lo) / paso).astype(int) + 1
         F = np.full(tuple(n), 1.0, np.float32)
         for p in self.prims:
-            a0 = np.clip(np.floor((p.aabb[0] - margen - lo) / paso).astype(int), 0, n - 1)
-            a1 = np.clip(np.ceil((p.aabb[1] + margen - lo) / paso).astype(int) + 1, 0, n)
+            mg = margen + p.k          # la mezcla suave llega hasta k más allá de la pieza: sin esto quedan cortes rectos
+            if p.tipo == "elip":       # en elipsoides planos la distancia aproximada crece lento: hay que ir más lejos
+                r_ = np.array(p.kw["r"], float); mg = margen + p.k * min(4.0, r_.max() / r_.min())
+            a0 = np.clip(np.floor((p.aabb[0] - mg - lo) / paso).astype(int), 0, n - 1)
+            a1 = np.clip(np.ceil((p.aabb[1] + mg - lo) / paso).astype(int) + 1, 0, n)
             xs = lo[0] + paso*np.arange(a0[0], a1[0]); ys = lo[1] + paso*np.arange(a0[1], a1[1]); zs = lo[2] + paso*np.arange(a0[2], a1[2])
             G = np.stack(np.meshgrid(xs, ys, zs, indexing="ij"), -1).reshape(-1, 3)
             d = p.dist(G).reshape(len(xs), len(ys), len(zs)).astype(np.float32)

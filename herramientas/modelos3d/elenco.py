@@ -103,6 +103,45 @@ def playera(E, J, tag, manga="corta", t=0.008):
     ropa.torso(E, J, tag, t=t, hasta="cadera")
     ropa.mangas(E, J, tag, manga, t=t)
 
+def lunar(E, J, P, lado="L", alto=-0.02, tag="lunar"):
+    """Lunar pequeño en el cachete (lado L = izquierdo del personaje)."""
+    sx = 1 if lado == "L" else -1; s = P.get("s", 1)
+    ca = np.array(J["cabeza"])
+    E.elip(ca + np.array([sx*0.038, -0.083, alto])*s, (0.004*s, 0.003*s, 0.004*s), tag=tag, k=0.002, prioridad=0.002)
+
+def franjas_pants(E, J, P, tag):
+    """Franja por fuera de cada pierna del pants, de la cadera al tobillo."""
+    s = P.get("s", 1)
+    t = getattr(E, "_pantalon", {}).get("t", 0.02)
+    for lado, sx in (("L", 1), ("R", -1)):
+        cd, ro, tb = (np.array(J[k + "_" + lado]) for k in ("cad", "rod", "tob"))
+        # franja: capa delgada sólo en la banda lateral exterior de la pierna
+        for reg, a_, b_ in (("muslo_" + lado, cd, ro), ("pierna_" + lado, ro, tb)):
+            d = b_ - a_; d = d / np.linalg.norm(d)
+            fuera = np.cross(d, np.array([0, 1.0, 0])); fuera *= sx / max(np.linalg.norm(fuera), 1e-9)
+            if fuera[0]*sx < 0: fuera = -fuera
+            E.capa({reg}, t - 0.0015, tag, k=0.004, prioridad=0.004,
+                   cortes=[(a_ + np.array([0, -0.013, 0])*s, np.array([0, -1.0, 0])), (a_ + np.array([0, 0.013, 0])*s, np.array([0, 1.0, 0])),
+                           (a_, -fuera)])
+
+def cicatriz_ojo(E, J, P, lado="L", tag="cicatriz"):
+    """Tres zarpazos tipo gato que cruzan el ojo de arriba abajo (Mateo)."""
+    sx = 1 if lado == "L" else -1; s = P.get("s", 1); ca = np.array(J["cabeza"])
+    for i, dx in enumerate((-0.012, 0.0, 0.012)):
+        a = ca + np.array([sx*(0.03 + dx), -0.086, 0.042])*s
+        b = ca + np.array([sx*(0.038 + dx), -0.084, -0.03])*s
+        E.cono(a, b, 0.0016*s, 0.0012*s, tag=tag, k=0.0015, prioridad=0.0015)
+
+def bigote(E, J, P, tag="pelo"):
+    s = P.get("s", 1); ca = np.array(J["cabeza"])
+    for sx in (1, -1):
+        E.elip(ca + np.array([sx*0.014, -0.091, -0.045])*s, (0.017*s, 0.006*s, 0.006*s), tag=tag, k=0.004, prioridad=0.003)
+
+def barba(E, J, P, tag="pelo"):
+    """Barba corta que cubre quijada y mentón."""
+    E.capa({"cara"}, 0.005*P.get("s", 1), tag, k=0.008, prioridad=0.006,
+           cortes=[(np.array(J["cabeza"]) + np.array([0, 0, -0.035])*P.get("s", 1), np.array([0, 0, 1.0]))])
+
 # --------------------------------------------------------------------------- gestos
 def g_auricular(C, t):        # Josh se toca el auricular cuando BARK le habla
     u = max(0, math.sin(math.pi*min(1, max(0, (t - 0.25)/0.5))))
@@ -182,16 +221,19 @@ def construir_elenco():
 
     # ---------- JOSH ----------
     def josh(v):
-        P = {"g": 0.9}
-        M = mats("media", sudadera=("punto", (0.13, 0.27, 0.6)), jeans=("mezclilla", (0.15, 0.18, 0.26)),
-                 zapato=("cuero", (0.07, 0.07, 0.08)), pelo=("pelo", (0.08, 0.06, 0.05)))
+        P = {"g": 0.9, "s": 1.015}           # 1.78 m (brief)
+        M = mats("clara", sudadera=("punto", (0.13, 0.27, 0.6)), playera=("tela", (0.93, 0.93, 0.91)), jeans=("mezclilla", (0.15, 0.18, 0.26)),
+                 zapato=("cuero", (0.92, 0.92, 0.9)), pelo=("pelo", (0.025, 0.022, 0.022)), lunar=("liso", (0.16, 0.1, 0.07)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, L="agarre" if v >= 2 else "abierta", R="agarre")
-            tenis(E, J, P); sudadera(E, J, "sudadera"); ropa.pantalon(E, J, "jeans", t=0.009); ropa.pelo(E, J, "corto")
+            tenis(E, J, P)
+            ropa.torso(E, J, "playera", t=0.007, hasta="muslo")        # playera blanca que asoma bajo la sudadera
+            sudadera(E, J, "sudadera"); ropa.pantalon(E, J, "jeans", t=0.009); ropa.pelo(E, J, "lacio", s=P.get("s", 1))
+            lunar(E, J, P, "L")
             if v == 3: ropa.antibalas(E, J); ropa.protectores(E, J)
         def piezas(J):
-            ps = [armas.lentes(J), armas.auricular(J), armas.cordones(J)]
-            if v == 1: ps += [armas.tubo(J, "R"), armas.mochila(J)]
+            ps = [armas.lentes(J, s=1.015, r=0.022), armas.auricular(J, s=1.015), armas.cordones(J)]
+            if v == 1: ps += [armas.tubo(J, "R"), armas.mochila(J, color="plastico_negro")]
             else: ps += [armas.guillotina(J, "R"), armas.tubo(J, "L")]
             return ps
         E = dict(agarre_R=True, agarre_L=v >= 2)
@@ -202,19 +244,16 @@ def construir_elenco():
 
     # ---------- VALE ----------
     def vale(v):
-        P = {"s": 0.97, "fem": 1, "g": 0.88, "an": 0.92}
-        M = mats("clara", chamarra=("punto", (0.9, 0.45, 0.1)), franja=("tela", (0.95, 0.95, 0.93)), leggins=("tela", (0.08, 0.08, 0.1)),
-                 zapato=("cuero", (0.94, 0.94, 0.92)), pelo=("pelo", (0.48, 0.28, 0.14)))
+        P = {"s": 0.981, "fem": 1, "g": 0.88, "an": 0.92}     # 1.72 m (brief)
+        M = mats("clara", playera=("tela", (0.92, 0.42, 0.08)), pants=("tela", (0.06, 0.06, 0.07)), franja=("tela", (0.92, 0.42, 0.08)),
+                 zapato=("cuero", (0.8, 0.79, 0.75), {"sucio": 0.35}), suela_esp=("goma", (0.9, 0.86, 0.7)), pelo=("pelo", (0.4, 0.23, 0.11)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, R="agarre" if v == 2 else "abierta")
             tenis(E, J, P)
-            ropa.torso(E, J, "chamarra", t=0.011, hasta="cadera", cuello="alto"); ropa.mangas(E, J, "chamarra", "larga", t=0.011)
-            for lado in "LR":   # franjas blancas en las mangas
-                h, co = np.array(J["hombro_" + lado]), np.array(J["codo_" + lado])
-                d = (co - h) / np.linalg.norm(co - h)
-                E.cono(h + d*0.02, co + d*0.08, 0.05, 0.043, tag="franja", k=0.003,
-                       cortes=[(h, np.array([0, 1.0, 0.0])), (h + np.array([0, -0.012, 0]), np.array([0, -1.0, 0.0]))], prioridad=0.003) if False else None
-            ropa.pantalon(E, J, "leggins", t=0.003, bastilla=False); ropa.pelo(E, J, "trenza")
+            ropa.torso(E, J, "playera", t=0.009, hasta="cadera_alta"); ropa.mangas(E, J, "playera", "corta", t=0.009)   # a la medida, sin pegarse
+            ropa.pantalon(E, J, "pants", t=0.012, holgura=0.012)        # pants negros holgados
+            franjas_pants(E, J, P, "franja")
+            ropa.pelo(E, J, "coleta_larga", s=P.get("s", 1))
             if v == 2: ropa.antibalas(E, J, s=0.95); ropa.protectores(E, J, s=0.95)
         def piezas(J):
             ps = []
@@ -229,19 +268,21 @@ def construir_elenco():
     # ---------- ELENA ----------
     def elena(v):
         P = {"s": 0.96, "fem": 1, "g": 0.9, "an": 0.92}
-        M = mats("morena", chamarra=("punto", (0.14, 0.17, 0.28)), camisa=("tela", (0.92, 0.92, 0.94)), pantalon=("tela", (0.1, 0.1, 0.11)),
-                 zapato=("cuero", (0.06, 0.06, 0.06)), pelo=("pelo", (0.05, 0.04, 0.035)))
+        M = mats("morena", chamarra=("mezclilla", (0.27, 0.38, 0.58)), camisa=("tela", (0.92, 0.92, 0.94)), pantalon=("mezclilla", (0.16, 0.23, 0.42)),
+                 zapato=("cuero", (0.04, 0.04, 0.045)), pelo=("pelo", (0.03, 0.025, 0.022)), lunar=("liso", (0.14, 0.09, 0.06)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, L="agarre" if v < 3 else "abierta", R="agarre")
-            tenis(E, J, P)
+            tenis(E, J, P, alto=True)                                  # botas negras
+            lunar(E, J, P, "R", alto=0.03)                             # lunar arriba del ojo derecho
+            ropa.pantalon(E, J, "pantalon", t=0.01)                     # jeans primero: la ropa de arriba queda por fuera
             ropa.torso(E, J, "camisa", t=0.007, hasta="cadera", cuello="v")
-            ropa.torso(E, J, "chamarra", t=0.016, hasta="cadera", cuello="v")
-            E.caja(np.array(J["pecho"]) + np.array([0, -0.15, -0.05]), (0.09, 0.05, 0.42), tag="camisa", k=0.006, redondeo=0.02, prioridad=0.02)  # abierta al frente
+            ropa.torso(E, J, "chamarra", t=0.016, hasta="cadera", cuello="v", holgura=0.009)    # la chamarra siempre por fuera de la camisa
+            E.caja(np.array(J["pecho"]) + np.array([0, -0.125, -0.05])*P.get("s", 1), (0.075, 0.04, 0.42), tag="camisa", k=0.006, redondeo=0.02, prioridad=0.02)  # abierta al frente
             ropa.mangas(E, J, "chamarra", "larga", t=0.015)
-            ropa.pantalon(E, J, "pantalon", t=0.01, cinturon="cinturon"); ropa.pelo(E, J, "coleta")
+            ropa.pelo(E, J, "coleta")
             if v >= 2: ropa.antibalas(E, J, s=0.95); ropa.protectores(E, J, s=0.95)
         def piezas(J):
-            ps = [armas.lentes(J, "plastico_negro"), armas.llavero(J, 11)]
+            ps = [armas.lentes(J, "plastico_negro", s=0.96), armas.llavero(J, 11), armas.credencial(J)]
             if v < 3: ps.append(armas.extintor(J, "R"))
             if v == 3: ps += [armas.machete(J, "R"), armas.extintor_hombro(J)]
             return ps
@@ -254,17 +295,19 @@ def construir_elenco():
     # ---------- MATEO ----------
     def mateo(v):
         P = {"s": 1.12, "g": 1.18, "an": 1.12}
-        M = mats("morena", sudadera=("punto", (0.32, 0.33, 0.35)), pants=("tela", (0.08, 0.08, 0.09)),
-                 zapato=("cuero", (0.12, 0.12, 0.13)), pelo=("pelo", (0.04, 0.03, 0.03)))
+        M = mats("morena", sudadera=("punto", (0.32, 0.33, 0.35)), pants=("tela", (0.3, 0.3, 0.31), {"sucio": 0.3}),
+                 zapato=("cuero", (0.12, 0.12, 0.13)), pelo=("pelo", (0.03, 0.025, 0.025)), cicatriz=("liso", (0.42, 0.24, 0.2)),
+                 vendas=("vendas", (0.9, 0.87, 0.8), {"sucio": 0.35}))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, L="puno", R="agarre" if v == 3 else "puno")
             tenis(E, J, P)
             sudadera(E, J, "sudadera", bolsa=False, cordones=False)
             ropa.pantalon(E, J, "pants", t=0.014); ropa.pelo(E, J, "rapado")
-            if v == 1: ropa.vendas(E, J)
+            ropa.vendas(E, J)                                          # manos vendadas de boxeo
+            cicatriz_ojo(E, J, P, "L")
             if v >= 2: ropa.antibalas(E, J, s=1.08); ropa.protectores(E, J, s=1.08)
         def piezas(J):
-            ps = []
+            ps = [armas.cadena(J, s=1.12), armas.pulsera(J, "R")]
             if v == 3: ps += [armas.barreta(J, "R")]
             return ps
         E = dict(pesado=0.6, codo=25, agarre_R=v == 3, v_caminar=1.3)
@@ -275,25 +318,21 @@ def construir_elenco():
 
     # ---------- SOFÍA ----------
     def sofia(v):
-        P = {"s": 0.93, "fem": 1, "g": 0.86, "an": 0.9}
-        M = mats("clara", sueter=("punto", (0.94, 0.6, 0.66)), bata=("tela", (0.95, 0.95, 0.94)), quirurgico=("tela", (0.35, 0.55, 0.68)),
-                 jeans=("mezclilla", (0.3, 0.38, 0.55)), zapato=("cuero", (0.92, 0.92, 0.9)), pelo=("pelo", (0.27, 0.16, 0.09)))
+        P = {"s": 0.947, "fem": 1, "g": 0.86, "an": 0.9}     # 1.66 m (brief)
+        M = mats("clara", playera=("tela", (0.2, 0.38, 0.72)), bata=("tela", (0.95, 0.95, 0.94)),
+                 jeans=("mezclilla", (0.42, 0.43, 0.45)), zapato=("cuero", (0.55, 0.56, 0.58)), pelo=("pelo", (0.03, 0.025, 0.022)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, L="abierta" if v == 1 else "agarre", R="agarre")
             tenis(E, J, P)
-            if v == 1:
-                ropa.torso(E, J, "sueter", t=0.011, hasta="cadera"); ropa.mangas(E, J, "sueter", "larga", t=0.011)
-                ropa.pantalon(E, J, "jeans", t=0.008)
-            else:
-                playera(E, J, "quirurgico", "corta", 0.008)
-                ropa.torso(E, J, "bata", t=0.018, hasta="muslo", cuello="v"); ropa.mangas(E, J, "bata", "larga", t=0.017)
-                ropa.falda_bata(E, J, "bata", largo=0.36)
-                E.caja(np.array(J["pecho"]) + np.array([0, -0.15, -0.12]), (0.07, 0.05, 0.5), tag="quirurgico", k=0.006, redondeo=0.02, prioridad=0.02)
-                ropa.pantalon(E, J, "quirurgico", t=0.012)
+            playera(E, J, "playera", "corta", 0.008)
+            ropa.torso(E, J, "bata", t=0.022, hasta="muslo", cuello="v"); ropa.mangas(E, J, "bata", "larga", t=0.021)   # le queda grande
+            ropa.falda_bata(E, J, "bata", largo=0.38)
+            E.caja(np.array(J["pecho"]) + np.array([0, -0.113, -0.12])*P.get("s", 1), (0.07, 0.032, 0.5), tag="playera", k=0.006, redondeo=0.02, prioridad=0.02)  # bata abierta al frente
+            ropa.pantalon(E, J, "jeans", t=0.009)
             ropa.pelo(E, J, "suelto")
             if v == 2: ropa.antibalas(E, J, s=0.93); ropa.protectores(E, J, s=0.93)
         def piezas(J):
-            ps = [armas.reloj(J, "L"), armas.libreta(J)]
+            ps = [armas.reloj(J, "L"), armas.libreta(J), armas.credencial(J, girada=True), armas.pulsera(J, "R")]
             ps.append(armas.botiquin(J, "R" if v == 1 else "L"))
             if v == 2: ps += [armas.jeringa(J, "R")]
             return ps
@@ -305,14 +344,14 @@ def construir_elenco():
 
     # ---------- IVÁN ----------
     def ivan(v):
-        P = {"s": 1.02, "g": 0.82, "flaco": 1, "an": 0.92}
-        M = mats("clara" if v == 1 else "gris_vampiro", sudadera=("punto", (0.06, 0.06, 0.07)), jeans=("mezclilla", (0.09, 0.09, 0.11)),
-                 zapato=("cuero", (0.1, 0.1, 0.1)), pelo=("pelo", (0.13, 0.09, 0.06)))
+        P = {"s": 1.004, "g": 0.82, "flaco": 1, "an": 0.92}   # 1.76 m (brief)
+        M = mats("clara" if v == 1 else "gris_vampiro", sudadera=("punto", (0.06, 0.06, 0.07)), jeans=("tela", (0.05, 0.05, 0.055)),
+                 zapato=("cuero", (0.05, 0.05, 0.05)), pelo=("pelo", (0.03, 0.025, 0.022)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, R="agarre" if v == 2 else "abierta")
-            tenis(E, J, P); sudadera(E, J, "sudadera", bolsa=True); ropa.pantalon(E, J, "jeans", t=0.007); ropa.pelo(E, J, "fleco")
+            tenis(E, J, P, alto=True); sudadera(E, J, "sudadera", holgura=0.012, bolsa=True); ropa.pantalon(E, J, "jeans", t=0.009); ropa.pelo(E, J, "emo", s=P.get("s", 1))
         def piezas(J):
-            ps = [armas.estampado(J, "RUIDO"), armas.mordida(J, "R")]
+            ps = [armas.calavera_estampado(J, dy=-0.15), armas.mordida(J, "R")]
             ps += [armas.cuerda_munecas(J)] if v == 1 else [armas.hacha(J, "R")]
             return ps
         E = dict(joroba=12, agarre_R=v == 2, braceo=0.7)
@@ -325,15 +364,15 @@ def construir_elenco():
     # ---------- FERNANDA ----------
     def fernanda(v):
         P = {"s": 0.94, "fem": 1, "g": 0.86, "an": 0.9}
-        M = mats("media", sudadera=("punto", (0.42, 0.18, 0.5)), jeans=("mezclilla", (0.2, 0.25, 0.38)),
-                 zapato=("cuero", (0.9, 0.9, 0.88)), pelo=("pelo", (0.07, 0.05, 0.04)))
+        M = mats("clara", sudadera=("punto", (0.93, 0.93, 0.91)), playera=("tela", (0.7, 0.1, 0.1)), jeans=("tela", (0.05, 0.05, 0.055)),
+                 zapato=("cuero", (0.05, 0.05, 0.055)), suela=("goma", (0.92, 0.92, 0.9)), pelo=("pelo", (0.03, 0.025, 0.022)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, L="agarre" if v == 1 else "abierta", R="agarre" if v == 2 else "abierta")
             tenis(E, J, P)
-            sudadera(E, J, "sudadera", holgura=0.022, mangas="larga" if v == 1 else "corta", cordones=True)
-            ropa.pantalon(E, J, "jeans", t=0.008); ropa.pelo(E, J, "suelto")
+            sudadera(E, J, "sudadera", holgura=0.03, mangas="larga", cordones=True)        # dos tallas más grande
+            ropa.pantalon(E, J, "jeans", t=0.01); ropa.pelo(E, J, "suelto")
         def piezas(J):
-            ps = [armas.rotulo_espalda(J, "UNIVERSIDAD")]
+            ps = [armas.gato_estampado(J, dy=-0.17, s=0.94), armas.lentes(J, "plastico_negro", s=0.94)]
             ps.append(armas.celular(J, "L") if v == 1 else armas.cuchillo(J, "R"))
             return ps
         E = dict(agarre_L=v == 1, agarre_R=v == 2, joroba=4)
@@ -343,11 +382,12 @@ def construir_elenco():
 
     # ---------- ZET ----------
     P = {"s": 0.98, "g": 1.05, "panza": 0.5}
-    M = mats("oscura", uniforme=("tela", (0.44, 0.46, 0.47)), gorra=("tela", (0.4, 0.42, 0.44)), zapato=("cuero", (0.06, 0.06, 0.06)), pelo=("pelo", (0.75, 0.74, 0.72)))
+    M = mats("clara", uniforme=("tela", (0.44, 0.46, 0.47)), gorra=("tela", (0.4, 0.42, 0.44)), zapato=("cuero", (0.06, 0.06, 0.06)), pelo=("pelo", (0.75, 0.74, 0.72)))
     def vestir(E, J, P):
         humano.cuerpo(E, J, P); manos(E, J, P, L="agarre", R="agarre"); tenis(E, J, P)
         ropa.torso(E, J, "uniforme", t=0.012, hasta="cadera", cuello="v"); ropa.mangas(E, J, "uniforme", "larga", t=0.012)
-        ropa.pantalon(E, J, "uniforme", t=0.014, cinturon="cinturon"); ropa.pelo(E, J, "corto"); ropa.gorra(E, J, "gorra")
+        ropa.pantalon(E, J, "uniforme", t=0.014); ropa.pelo(E, J, "corto"); ropa.gorra(E, J, "gorra")
+        barba(E, J, P)
     add("zet", P=P, MATS=M, vestir=vestir, piezas=lambda J: [armas.trapeador(J, "R"), armas.llavero(J, 9, lado=-1)],
         estilo=dict(joroba=7, agarre_R=True, agarre_L=True, braceo=0.5, v_caminar=1.1),
         anims={"reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",), "ataque": ("trapeador",), "ataque_2": ("empujon",)})
@@ -363,9 +403,9 @@ def construir_elenco():
     # ---------- SAÚL ----------
     def saul(v):
         inf = v == 2
-        P = {"g": 0.84, "flaco": 1}
-        M = mats("clara" if not inf else "infectada", inf, sudadera=("punto", (0.18, 0.2, 0.17)), jeans=("mezclilla", (0.16, 0.18, 0.24)),
-                 zapato=("cuero", (0.12, 0.12, 0.12)), pelo=("pelo", (0.1, 0.07, 0.05)))
+        P = {"g": 0.84, "flaco": 1, "s": 1.01}               # 1.77 m (brief)
+        M = mats("clara" if not inf else "infectada", inf, sudadera=("punto", (0.45, 0.46, 0.47)), jeans=("mezclilla", (0.18, 0.25, 0.42)),
+                 zapato=("cuero", (0.9, 0.42, 0.08)), pelo=("pelo", (0.1, 0.07, 0.05)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, infectado=inf); tenis(E, J, P)
             sudadera(E, J, "sudadera", capucha="puesta", cordones=False); ropa.capucha_puesta(E, J, "sudadera")
@@ -403,14 +443,13 @@ def construir_elenco():
     def ortega(v):
         inf = v == 2
         P = {"s": 0.98, "g": 1.02, "panza": 0.7}
-        M = mats("media" if not inf else "infectada", inf, camisa=("tela", (0.7, 0.8, 0.9)), pantalon=("tela", (0.35, 0.36, 0.38)),
-                 zapato=("cuero", (0.28, 0.17, 0.1)), pelo=("pelo", (0.3, 0.27, 0.25)), corbata=("tela", (0.45, 0.08, 0.1)))
+        M = mats("morena" if not inf else "infectada", inf, camisa=("tela", (0.9, 0.45, 0.1)), pantalon=("tela", (0.6, 0.53, 0.38)),
+                 zapato=("cuero", (0.04, 0.04, 0.045)), pelo=("pelo", (0.62, 0.6, 0.58)), corbata=("tela", (0.45, 0.08, 0.1)))
         def vestir(E, J, P):
             humano.cuerpo(E, J, P); manos(E, J, P, infectado=inf); tenis(E, J, P)
             ropa.torso(E, J, "camisa", t=0.01, hasta="cadera", cuello="alto"); ropa.mangas(E, J, "camisa", "larga", t=0.01)
-            pe, cu = np.array(J["pecho"]), np.array(J["cuello"])
-            E.cono(cu + np.array([0, -0.075, -0.015]), pe + np.array([0, -0.15, -0.12]), 0.016, 0.03, tag="corbata", k=0.005, prioridad=0.02)
-            ropa.pantalon(E, J, "pantalon", t=0.014, cinturon="cinturon"); ropa.pelo(E, J, "coronilla")
+            ropa.pantalon(E, J, "pantalon", t=0.014); ropa.pelo(E, J, "coronilla")      # camisa por fuera, pantalón recto
+            bigote(E, J, P)
         def piezas(J):
             ps = [armas.lentes(J, "cromo", frente=True)]
             if inf: ps.append(armas.ojos_rojos(J))

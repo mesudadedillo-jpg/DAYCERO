@@ -164,23 +164,66 @@ def reloj(J, l="L"):
     return p
 
 # ------------------------------------------------------------ en el cuerpo
-def lentes(J, color="cromo", frente=False):
+def lentes(J, color="cromo", frente=False, s=1.0, r=0.021):
     ca = np.array(J["cabeza"]); p = Pieza("lentes", "Head")
     dz = 0.075 if frente else 0.012
     dy = -0.075 if frente else -0.093
     for sx in (1, -1):
-        p.toro(ca + np.array([sx*0.033, dy, dz]), 0.021, 0.0025, color, eje=(0, 1, 0.3 if frente else 0))
-        p.toro(ca + np.array([sx*0.033, dy, dz]), 0.019, 0.001, "vidrio", eje=(0, 1, 0)) if False else None
-        p.cil(ca + np.array([sx*0.054, dy + 0.002, dz + 0.002]), ca + np.array([sx*0.079, 0.0, dz]), 0.0019, color, segs=8)
-    p.cil(ca + np.array([-0.012, dy - 0.002, dz + 0.002]), ca + np.array([0.012, dy - 0.002, dz + 0.002]), 0.0019, color, segs=8)
+        p.toro(ca + np.array([sx*0.033, dy, dz])*s, r*s, 0.0025, color, eje=(0, 1, 0.3 if frente else 0))
+        p.cil(ca + np.array([sx*(0.033 + r), dy + 0.002, dz + 0.002])*s, ca + np.array([sx*0.079, 0.0, dz])*s, 0.0019, color, segs=8)
+    p.cil(ca + np.array([-(0.033 - r), dy - 0.002, dz + 0.002])*s, ca + np.array([0.033 - r, dy - 0.002, dz + 0.002])*s, 0.0019, color, segs=8)
     return p
 
-def auricular(J):
+def auricular(J, s=1.0):
     ca = np.array(J["cabeza"]); a = Pieza("auricular", "Head")
-    a.esfera(ca + np.array([-0.082, 0.008, -0.004]), 0.014, "plastico_negro", esc=(0.75, 1, 1.25))
-    a.esfera(ca + np.array([-0.091, 0.004, -0.0]), 0.0045, "led")
-    a.cil(ca + np.array([-0.082, -0.004, -0.02]), ca + np.array([-0.075, -0.05, -0.055]), 0.002, "plastico_negro", segs=6)
+    a.esfera(ca + np.array([-0.082, 0.008, -0.004])*s, 0.014, "plastico_negro", esc=(0.75, 1, 1.25))
+    a.esfera(ca + np.array([-0.091, 0.004, -0.0])*s, 0.0045, "led")
+    a.cil(ca + np.array([-0.082, -0.004, -0.02])*s, ca + np.array([-0.075, -0.05, -0.055])*s, 0.002, "plastico_negro", segs=6)
     return a
+
+def cadena(J, s=1.0, color="acero"):
+    """Cadena de plata al cuello (Mateo)."""
+    p = Pieza("cadena", "UpperTorso")
+    cu = Vector(J["cuello"])
+    c = cu + Vector((0, -0.06, -0.05))*s           # rodea el cuello y cuelga por encima de la sudadera, sobre el pecho
+    p.toro(c, 0.1*s, 0.003, color, eje=(0, -0.9, 1), segs=32, anillo=6)
+    return p
+
+def pulsera(J, l="R", color="rojo"):
+    """Pulsera de hilo en la muñeca (Mateo y Sofía llevan la misma)."""
+    p = Pieza("pulsera", "LeftLowerArm" if l == "L" else "RightLowerArm")
+    w = Vector(J["muneca_" + l]); d = (w - Vector(J["codo_" + l])).normalized()
+    p.toro(w - d*0.075, 0.036, 0.004, color, eje=d, segs=20, anillo=6)
+    return p
+
+def calavera_estampado(J, dy=-0.14, s=1.0):
+    """Calavera blanca de banda de rock al frente de la sudadera (Iván)."""
+    p = Pieza("calavera", "UpperTorso")
+    pe = Vector(J["pecho"]); c = pe + Vector((0, dy, -0.01))*s
+    M = Matrix.Translation(c) @ Rx(90)
+    craneo = [(np.cos(a)*0.042, 0.012 + np.sin(a)*0.04) for a in np.linspace(0, 2*np.pi, 22, endpoint=False)]
+    p.prisma([(x*s, y*s) for x, y in craneo], 0, 0.002, "blanco", M=M)
+    p.prisma([(x*s, y*s) for x, y in [(-0.024, -0.018), (0.024, -0.018), (0.02, -0.045), (-0.02, -0.045)]], 0, 0.002, "blanco", M=M)
+    for sx in (1, -1):
+        ojo = [(sx*0.017 + np.cos(a)*0.011, 0.006 + np.sin(a)*0.012) for a in np.linspace(0, 2*np.pi, 12, endpoint=False)]
+        p.prisma([(x*s, y*s) for x, y in ojo], 0.0005, 0.0032, "negro", M=M)
+    p.prisma([(0, -0.006*s), (0.006*s, -0.018*s), (-0.006*s, -0.018*s)], 0.0005, 0.0032, "negro", M=M)
+    return p
+
+def gato_estampado(J, dy=-0.15, s=1.0):
+    """Gato negro sentado estampado al frente de la sudadera (Fernanda)."""
+    p = Pieza("gato", "UpperTorso")
+    pe = Vector(J["pecho"]); c = pe + Vector((0, dy, -0.02))*s
+    M = Matrix.Translation(c) @ Rx(90)
+    cuerpo = [(np.cos(a)*0.042, -0.035 + np.sin(a)*0.05) for a in np.linspace(0, 2*np.pi, 20, endpoint=False)]
+    p.prisma([(x*s, y*s) for x, y in cuerpo], 0, 0.003, "negro", M=M)
+    cab = [(np.cos(a)*0.028, 0.035 + np.sin(a)*0.024) for a in np.linspace(0, 2*np.pi, 16, endpoint=False)]
+    p.prisma([(x*s, y*s) for x, y in cab], 0, 0.003, "negro", M=M)
+    for sx in (1, -1):
+        p.prisma([(sx*0.012*s, 0.05*s), (sx*0.026*s, 0.05*s), (sx*0.024*s, 0.075*s)], 0, 0.003, "negro", M=M)
+    cola = [(0.035, -0.07), (0.07, -0.05), (0.075, -0.01), (0.068, -0.012), (0.062, -0.045), (0.035, -0.06)]
+    p.prisma([(x*s, y*s) for x, y in cola], 0, 0.003, "negro", M=M)
+    return p
 
 def mochila(J, rota=False, color="plastico_negro"):
     p = Pieza("mochila", "UpperTorso")

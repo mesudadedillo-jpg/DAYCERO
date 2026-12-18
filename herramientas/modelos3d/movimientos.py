@@ -199,7 +199,10 @@ def correr(E, rig, gesto=None):
             if E.brazos_zombi > 0.5:
                 C.brazo(lado, adelante=60 + 25*w, abrir=10, codo=25)
             else:
-                C.brazo(lado, adelante=(38 if not lleva else 20)*w + 8, abrir=8, codo=88 + 18*max(0, w) - 22*max(0, -w), muneca=-8)
+                if lleva:   # con algo en la mano el brazo va más abierto y menos doblado: el objeto no cruza el pecho
+                    C.brazo(lado, adelante=18*w + 6, abrir=17, codo=38 + 14*max(0, w), muneca=-4)
+                else:
+                    C.brazo(lado, adelante=38*w + 8, abrir=8, codo=88 + 18*max(0, w) - 22*max(0, -w), muneca=-8)
         C.cabeza(adelante=-5 - E.joroba*0.4 + 2*c(2*t), giro=-9*c(t), lado=E.ladeo)
         if E.temblor:
             C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))

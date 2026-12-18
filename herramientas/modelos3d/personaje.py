@@ -20,10 +20,30 @@ def seleccionar(*obs, activo=None):
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = activo or obs[0]
 
-def diezmar(ob, caras):
+def diezmar(ob, caras, cuadros=None):
     actual = len(ob.data.polygons)
     if actual <= caras: return
     seleccionar(ob)
+    if cuadros is None: cuadros = os.environ.get("CUADROS", "0") == "1"
+    if cuadros:   # malla de cuadros (quads) que sigue la forma, como un base mesh hecho a mano
+        respaldo = ob.data.copy()
+        try:
+            pre = max(60000, caras * 2)
+            if actual > pre:
+                md = ob.modifiers.new("pre", "DECIMATE"); md.ratio = pre / actual
+                bpy.ops.object.modifier_apply(modifier=md.name)
+            bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.mesh.remove_doubles(threshold=1e-5); bpy.ops.mesh.normals_make_consistent(inside=False)
+            bpy.ops.object.mode_set(mode="OBJECT")
+            r = bpy.ops.object.quadriflow_remesh(target_faces=int(caras // 2), use_mesh_symmetry=os.environ.get("SIMETRIA") == "1", use_preserve_sharp=False,
+                                                 use_preserve_boundary=False, smooth_normals=True, seed=0)
+            if "FINISHED" in r and len(ob.data.polygons) > 100:
+                bpy.data.meshes.remove(respaldo); return
+        except Exception as e:
+            print("  quadriflow falló:", e, flush=True)
+        if bpy.context.object and bpy.context.object.mode != "OBJECT": bpy.ops.object.mode_set(mode="OBJECT")
+        viejo = ob.data; ob.data = respaldo; bpy.data.meshes.remove(viejo)
+        actual = len(ob.data.polygons)
     md = ob.modifiers.new("dec", "DECIMATE"); md.ratio = caras / actual; md.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=md.name)
 
@@ -68,6 +88,62 @@ def hornear(alta, baja, tam=1024, muestras=8):
     b.inputs["Specular IOR Level"].default_value = 0.4
     return imgs
 
+
+LISAS = ("torso", "pelvis", "cuello", "brazo_", "antebrazo_", "muslo_", "pierna_")
+
+def alisar_piel(E, v, f, idx, lista, iters=60, lam=0.5, mu=-0.53):
+    """Alisado Taubin (sin encoger) solo de la piel del cuerpo base: quita los bultos de las piezas
+    sin tocar ropa, cara, manos ni mutaciones."""
+    import scipy.sparse as sp
+    if "piel" not in lista: return v
+    ip = lista.index("piel"); n = len(v)
+    no_piel = np.zeros(n, bool); no_piel[f[idx != ip].ravel()] = True
+    d_lisa = np.full(n, 1e9); d_otra = np.full(n, 1e9)
+    for p in E.prims:
+        if p.op != "union": continue
+        lisa = bool(p.region) and p.region.startswith(LISAS) and p.tag == "piel"
+        lo, hi = p.aabb[0] - 0.05, p.aabb[1] + 0.05
+        m = np.all((v >= lo) & (v <= hi), 1)
+        if not m.any(): continue
+        d = p.dist(v[m]); sel = np.where(m)[0]
+        tgt = d_lisa if lisa else d_otra
+        tgt[sel] = np.minimum(tgt[sel], d)
+    mover = (~no_piel) & (d_lisa < d_otra - 0.003)
+    # peso suave: 1 lejos de lo que no se alisa, 0 cerca
+    w = np.clip((d_otra - d_lisa - 0.003) / 0.02, 0, 1) * mover
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    A = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr()
+    A = ((A + A.T) > 0).astype(float)
+    deg = np.asarray(A.sum(1)).ravel(); deg[deg == 0] = 1
+    v = v.copy()
+    for _ in range(iters):
+        for k in (lam, mu):
+            L = (A @ v) / deg[:, None] - v
+            v += (k * w)[:, None] * L
+    print("  piel alisada:", int(mover.sum()), "vértices", flush=True)
+    return v
+
+def alisar_pesos(ob, W, reg, iters=None, maximo=4):
+    """Difunde los pesos por la malla en las uniones grandes (cadera, hombro, rodilla, codo) para que
+    no salgan pliegues duros donde cambia la región. Manos, dedos y cara quedan como están."""
+    import os
+    iters = int(os.environ.get("ALISA_PESOS", "10")) if iters is None else iters
+    if iters <= 0: return W
+    nombres = list(W); M = np.stack([W[h] for h in nombres], 1)
+    fijo = np.array([str(r).startswith(("dedo_", "mano_", "cara", "craneo", "lengua", "pie_")) for r in reg])
+    ed = np.array([e.vertices[:] for e in ob.data.edges])
+    for _ in range(iters):
+        acc = np.zeros_like(M); cnt = np.zeros(len(M))
+        np.add.at(acc, ed[:, 0], M[ed[:, 1]]); np.add.at(acc, ed[:, 1], M[ed[:, 0]])
+        np.add.at(cnt, ed[:, 0], 1); np.add.at(cnt, ed[:, 1], 1)
+        N = 0.5 * M + 0.5 * acc / np.maximum(cnt, 1)[:, None]
+        M = np.where(fijo[:, None], M, N)
+    orden = np.argsort(-M, 1); keep = np.zeros_like(M, bool)
+    np.put_along_axis(keep, orden[:, :maximo], True, 1)
+    M = np.where(keep, M, 0); M /= M.sum(1, keepdims=True)
+    M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
+    return {h: M[:, i] for i, h in enumerate(nombres)}
+
 def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000, paso=0.0038, foto=None, roblox=None):
     """receta(E, J, P) -> lista de (Pieza) accesorios; P en receta.P ; materiales en receta.MATS"""
     t0 = time.time()
@@ -81,6 +157,7 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
         if k not in Jv: Jv[k] = Vector(v_)
     v, f = E.malla(paso)
     tags, lista, idx = E.etiquetas(v[f].mean(1))
+    if getattr(receta, "alisar", True): v = alisar_piel(E, v, f, np.asarray(idx), lista)
     print(cid, "alta:", len(f), "caras", round(time.time() - t0, 1), "s", flush=True)
     alta = malla_de("alta", v, f)
     for t_ in lista:
@@ -104,7 +181,11 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     def pesar(ob):
         P_ = np.array([vv.co[:] for vv in ob.data.vertices])
         reg = E.regiones(P_)
-        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith(("Lengua", "FX_"))})
+        sueltas = tuple(getattr(receta, "TELAS_SUELTAS", ("bata",)))
+        try: suelto = np.isin(np.asarray(E.etiquetas(P_)[0], dtype=object), sueltas)
+        except Exception: suelto = None
+        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith(("Lengua", "FX_"))}, suelto=suelto)
+        W = alisar_pesos(ob, W, reg)
         for h, w in W.items():
             vg = ob.vertex_groups.new(name=h)
             nz = np.nonzero(w)[0]
