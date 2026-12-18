@@ -71,6 +71,8 @@ def cuerpo(E, J, P):
     lf = 1 - 0.08*fem                 # piernas (bajo el muslo alto) más esbeltas en mujer
     ma = 1 - fem                      # 1 = hombre: hombros, brazos y piernas más fuertes (forma de V)
     am = 1 - 0.06*ma
+    mb = P.get("gb", m)                # grosor de brazos (por defecto el del cuerpo)
+    mpi = P.get("gp", m)               # grosor de piernas
     E.region = "pelvis"
     panza = P.get("panza", 0)
     # tronco bajo hecho de una sola pieza: secciones elípticas que cambian con curvas suaves (sin bultos sueltos)
@@ -115,7 +117,7 @@ def cuerpo(E, J, P):
         E.elip(pe + V(sx*0.07, 0.036, 0.07) * s, (0.052*m*s, 0.028*s, 0.06*s), tag=piel, k=0.08)                                # omóplato
         E.cono(cu + V(sx*0.015, 0.02, -0.01) * s, h + V(-sx*0.06, 0.012, -0.024) * s, (0.036 - 0.002*fem)*m*s, (0.021 - 0.001*fem)*m*s, tag=piel, k=0.045)   # trapecio
         E.region = "brazo_" + ("L" if sx > 0 else "R")     # el deltoide se mueve con el brazo
-        E.elip(h + V(sx*(0.0 - 0.008*fem), 0.0, -0.044) * s, ((0.05 - 0.004*ma)*m*hom_w*s, (0.052 + 0.002*ma)*m*af*s, (0.058 - 0.004*ma)*s), tag=piel, k=0.09)      # deltoide
+        E.elip(h + V(sx*(0.0 - 0.008*fem), 0.0, -0.044) * s, ((0.05 - 0.004*ma)*mb*hom_w*s, (0.052 + 0.002*ma)*mb*af*s, (0.058 - 0.004*ma)*s), tag=piel, k=0.09)      # deltoide
         E.region = "torso"
     E.region = "cuello"
     E.cono(cu + V(0, 0.012, -0.05) * s, cu + V(0, -0.005, 0.085) * s, (0.068 - 0.014*fem)*min(m, 1.2)*s, (0.054 - 0.01*fem)*s, tag=piel, k=0.035)
@@ -133,13 +135,13 @@ def cuerpo(E, J, P):
         h, co, mu = (np.array(J[k + "_" + lado]) for k in ("hombro", "codo", "muneca"))
         ua = co - h; ua /= np.linalg.norm(ua); Mu = eje_a_matriz(ua, V(0, -1, 0))
         E.region = "brazo_" + lado
-        E.cono(h + ua*0.01, co, 0.045*m*af*am*s, 0.034*m*af*am*s, tag=piel, k=0.035)
-        E.elip(h + (co - h)*0.55 + V(0, -0.014, 0)*s, (0.08*s, 0.04*m*af*am*s, 0.038*m*af*am*s), tag=piel, k=0.035, M=Mu)   # bíceps
-        E.elip(h + (co - h)*0.42 + V(0, 0.016, 0)*s, (0.09*s, 0.036*m*af*am*s, 0.04*m*af*am*s), tag=piel, k=0.035, M=Mu)     # tríceps
+        E.cono(h + ua*0.01, co, 0.045*mb*af*am*s, 0.034*mb*af*am*s, tag=piel, k=0.035)
+        E.elip(h + (co - h)*0.55 + V(0, -0.014, 0)*s, (0.08*s, 0.04*mb*af*am*s, 0.038*mb*af*am*s), tag=piel, k=0.035, M=Mu)   # bíceps
+        E.elip(h + (co - h)*0.42 + V(0, 0.016, 0)*s, (0.09*s, 0.036*mb*af*am*s, 0.04*mb*af*am*s), tag=piel, k=0.035, M=Mu)     # tríceps
         fa = mu - co; fa /= np.linalg.norm(fa); Mf = eje_a_matriz(fa, V(0, -1, 0))
         E.region = "antebrazo_" + lado
-        E.cono(co, mu, 0.04*m*af*am*s, 0.026*m*af*am*s, tag=piel, k=0.03)
-        E.elip(co + (mu - co)*0.28, (0.08*s, 0.044*m*af*am*s, 0.035*m*af*am*s), tag=piel, k=0.035, M=Mf)                     # antebrazo
+        E.cono(co, mu, 0.04*mb*af*am*s, 0.026*mb*af*am*s, tag=piel, k=0.03)
+        E.elip(co + (mu - co)*0.28, (0.08*s, 0.044*mb*af*am*s, 0.035*mb*af*am*s), tag=piel, k=0.035, M=Mf)                     # antebrazo
     # piernas: cada una en dos tramos de sección suave (muslo y pantorrilla), sin piezas sueltas en la rodilla
     from scipy.interpolate import PchipInterpolator as _pc
     for lado, sx in (("L", 1), ("R", -1)):
@@ -153,11 +155,11 @@ def cuerpo(E, J, P):
         cyk = np.array([0.006, 0.004, -0.008, -0.014, -0.006, -0.006])
         u = np.linspace(0, 1, 40)
         Pm = A + np.outer(u, ro_m - A); Pm[:, 1] += _pc(tt, cyk*s)(u)
-        E.tubo(Pm, _pc(tt, np.array(rx)*m*s)(u), _pc(tt, np.array(ry)*m*s)(u), np.tile([sx, 0, 0], (len(u), 1)), tag=piel, k=0.05)
+        E.tubo(Pm, _pc(tt, np.array(rx)*mpi*s)(u), _pc(tt, np.array(ry)*mpi*s)(u), np.tile([sx, 0, 0], (len(u), 1)), tag=piel, k=0.05)
         E.region = "pierna_" + lado
         B = tb + V(0, 0, -0.012)*s
         tt = np.array([0, 0.08, 0.3, 0.55, 0.85, 1.0])
-        rx = np.array([0.053, 0.054, 0.064 + 0.004*ma, 0.054, 0.036, 0.03])*m*lf; ry = np.array([0.055, 0.056, 0.076 + 0.004*ma, 0.058, 0.037, 0.031])*m*lf
+        rx = np.array([0.053, 0.054, 0.064 + 0.004*ma, 0.054, 0.036, 0.03])*mpi*lf; ry = np.array([0.055, 0.056, 0.076 + 0.004*ma, 0.058, 0.037, 0.031])*mpi*lf
         cyk = np.array([-0.006, -0.004, 0.012, 0.008, 0.002, 0.0])
         ds_ = (B - ro) / np.linalg.norm(B - ro); ro_p = ro - ds_*0.035*s
         Pp = ro_p + np.outer(u, B - ro_p); Pp[:, 1] += _pc(tt, cyk*s)(u)

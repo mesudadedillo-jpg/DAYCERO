@@ -82,9 +82,15 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/autobus_blindado.glb",
 "inicial": "avanzar",
-"velocidades": {},
+"velocidades": {
+"avanzar": 3.3,
+"maxima_marcha": 9.8
+},
 "nombres": {
+"motor_apagado": "Motor apagado",
+"motor_encendido": "Motor encendido",
 "avanzar": "Avanzar",
+"maxima_marcha": "Máxima marcha",
 "abrir_puerta": "Abrir la puerta"
 },
 "ficha": [
@@ -112,9 +118,15 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/autobus_atacado.glb",
 "inicial": "balanceo",
-"velocidades": {},
+"velocidades": {
+"avanzar": 3.3,
+"maxima_marcha": 9.8
+},
 "nombres": {
+"motor_apagado": "Motor apagado",
+"motor_encendido": "Motor encendido",
 "avanzar": "Avanzar",
+"maxima_marcha": "Máxima marcha",
 "abrir_puerta": "Abrir la puerta",
 "balanceo": "Puerta y cadena colgando"
 },
@@ -142,7 +154,7 @@ window.DC_MODELOS3D = [
 "version": "1.1 · El tubo",
 "aparece": "1.1",
 "archivo": "modelos/personajes/josh_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -188,7 +200,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · Guillotina y tubo",
 "aparece": "1.2",
 "archivo": "modelos/personajes/josh_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -234,7 +246,7 @@ window.DC_MODELOS3D = [
 "version": "1.3 · Placa y brazos de libros",
 "aparece": "1.3",
 "archivo": "modelos/personajes/josh_3.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -280,7 +292,7 @@ window.DC_MODELOS3D = [
 "version": "1.4 · Uniforme de entrenamiento",
 "aparece": "1.4",
 "archivo": "modelos/personajes/vale_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -325,7 +337,7 @@ window.DC_MODELOS3D = [
 "version": "1.6 · Ballesta, placa y varillas",
 "aparece": "1.6",
 "archivo": "modelos/personajes/vale_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -370,7 +382,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · Extintor y llaves",
 "aparece": "1.2",
 "archivo": "modelos/personajes/elena_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -415,7 +427,7 @@ window.DC_MODELOS3D = [
 "version": "1.3 · Placa y libros",
 "aparece": "1.3",
 "archivo": "modelos/personajes/elena_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -460,7 +472,7 @@ window.DC_MODELOS3D = [
 "version": "1.6 · Machete y extintor al hombro",
 "aparece": "1.6",
 "archivo": "modelos/personajes/elena_3.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -505,7 +517,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · El boxeador",
 "aparece": "1.2",
 "archivo": "modelos/personajes/mateo_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -550,7 +562,7 @@ window.DC_MODELOS3D = [
 "version": "1.3 · Placa y libros con vendas",
 "aparece": "1.3",
 "archivo": "modelos/personajes/mateo_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -595,7 +607,7 @@ window.DC_MODELOS3D = [
 "version": "1.7 · La barreta",
 "aparece": "1.7",
 "archivo": "modelos/personajes/mateo_3.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -663,7 +675,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · La prodigio",
 "aparece": "1.2",
 "archivo": "modelos/personajes/sofia_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -709,7 +721,7 @@ window.DC_MODELOS3D = [
 "version": "1.5 · Bata, placa y jeringa",
 "aparece": "1.5",
 "archivo": "modelos/personajes/sofia_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -778,7 +790,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · La mordida",
 "aparece": "1.2",
 "archivo": "modelos/personajes/ivan_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -823,7 +835,7 @@ window.DC_MODELOS3D = [
 "version": "1.9 · Gris como un vampiro",
 "aparece": "1.6",
 "archivo": "modelos/personajes/ivan_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -868,7 +880,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · La sudadera grande",
 "aparece": "1.2",
 "archivo": "modelos/personajes/fernanda_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -913,7 +925,7 @@ window.DC_MODELOS3D = [
 "version": "1.9 · El cuchillo",
 "aparece": "1.9",
 "archivo": "modelos/personajes/fernanda_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -958,7 +970,7 @@ window.DC_MODELOS3D = [
 "version": "1.9 · El conserje",
 "aparece": "1.9",
 "archivo": "modelos/personajes/zet.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.1,
@@ -995,7 +1007,7 @@ window.DC_MODELOS3D = [
 "version": "1.2 · Con la capucha puesta",
 "aparece": "1.2",
 "archivo": "modelos/personajes/saul_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -1036,7 +1048,7 @@ window.DC_MODELOS3D = [
 "version": "1.5 · Transformado",
 "aparece": "1.5",
 "archivo": "modelos/personajes/saul_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1077,7 +1089,7 @@ window.DC_MODELOS3D = [
 "version": "1.1 · La del 503",
 "aparece": "1.1",
 "archivo": "modelos/personajes/camila_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -1118,7 +1130,7 @@ window.DC_MODELOS3D = [
 "version": "1.4 · Infectada",
 "aparece": "1.4",
 "archivo": "modelos/personajes/camila_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1159,7 +1171,7 @@ window.DC_MODELOS3D = [
 "version": "1.1 · Ecuaciones Diferenciales",
 "aparece": "1.1",
 "archivo": "modelos/personajes/ortega_1.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -1196,7 +1208,7 @@ window.DC_MODELOS3D = [
 "version": "1.1 · Se levantó",
 "aparece": "1.1",
 "archivo": "modelos/personajes/ortega_2.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1233,7 +1245,7 @@ window.DC_MODELOS3D = [
 "version": "Base del Armario",
 "aparece": "",
 "archivo": "modelos/personajes/estudiante.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.3,
@@ -1266,7 +1278,7 @@ window.DC_MODELOS3D = [
 "version": "Diego, el primero",
 "aparece": "prologo",
 "archivo": "modelos/personajes/comun.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1303,7 +1315,7 @@ window.DC_MODELOS3D = [
 "version": "Daniela, la de la trenza",
 "aparece": "1.6",
 "archivo": "modelos/personajes/corredor.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.4,
@@ -1340,7 +1352,7 @@ window.DC_MODELOS3D = [
 "version": "La doctora Paredes",
 "aparece": "1.3",
 "archivo": "modelos/personajes/bata.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1377,7 +1389,7 @@ window.DC_MODELOS3D = [
 "version": "Su radio sigue pidiendo reporte",
 "aparece": "1.2",
 "archivo": "modelos/personajes/guardia.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 0.8,
@@ -1414,7 +1426,7 @@ window.DC_MODELOS3D = [
 "version": "La voz repetida",
 "aparece": "1.8",
 "archivo": "modelos/personajes/eco.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1452,7 +1464,7 @@ window.DC_MODELOS3D = [
 "version": "La nube amarilla",
 "aparece": "1.9",
 "archivo": "modelos/personajes/caminante.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 0.6,
@@ -1490,7 +1502,7 @@ window.DC_MODELOS3D = [
 "version": "Colgado del techo",
 "aparece": "1.6",
 "archivo": "modelos/personajes/gancho.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 1.0,
@@ -1528,7 +1540,7 @@ window.DC_MODELOS3D = [
 "version": "El ácido",
 "aparece": "1.7",
 "archivo": "modelos/personajes/crisol.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 0.8,
@@ -1565,7 +1577,7 @@ window.DC_MODELOS3D = [
 "version": "El que no persigue el ruido",
 "aparece": "1.2",
 "archivo": "modelos/personajes/alfa.glb",
-"inicial": "caminar",
+"inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
 "caminar": 0.8,

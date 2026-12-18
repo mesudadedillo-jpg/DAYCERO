@@ -11,6 +11,83 @@ V = lambda *a: np.array(a, float)
 
 def _n(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 
+
+# ------------------------------------------------------------------ tela suelta (no licra)
+# La capa sigue cada curva del cuerpo (se ve como licra). Encima de ella va una "caída": un tubo que baja recto
+# desde el pecho, los hombros o el muslo, con el ancho de la parte más ancha que cubre. Así la tela no se mete en la
+# cintura ni marca el bíceps o la pantorrilla. El borde de abajo es una cáscara delgada (se ve el grueso real de la tela).
+SUELTA = True
+
+def _ropa_regiones(E):
+    return {p.region for p in E.prims if p.region and (p.region.startswith("capa_") and not p.region.startswith(("capa_pelo", "capa_rapado")))} | {"torso", "pelvis", "cuello"}
+
+def _medir_seccion(E, regiones, c, dirs, lejos):
+    """Distancia desde c hasta la superficie más externa (de esas regiones) en cada dirección."""
+    prims = [p for p in E.prims if p.region in regiones and p.op == "union"]
+    out = []
+    for d in dirs:
+        d = _n(d); xs = np.arange(lejos, 0, -0.002)
+        P = np.asarray(c, float)[None, :] + xs[:, None]*d[None, :]
+        D = np.min([p.dist(P) for p in prims], 0)
+        i = np.argmax(D <= 0); out.append(xs[i] if D[i] <= 0 else 0.0)
+    return out
+
+def _caida_torso(E, J, tag, z_arriba, z_abajo, holgura, s, labio=True):
+    """holgura: grosor total de la prenda sobre el cuerpo (se mide el cuerpo, no las capas, para no tocar los brazos)."""
+    from scipy.interpolate import PchipInterpolator as _pc
+    regs = {"torso", "pelvis", "muslo_L", "muslo_R"}
+    zs = np.linspace(z_arriba, z_abajo, 9)
+    RX, RY, CY = [], [], []
+    for z in zs:
+        xp, xm, yp, ym = _medir_seccion(E, regs, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0)], 0.26*s)
+        RX.append(min(max(xp, xm), 0.24*s)); RY.append((yp + ym)/2); CY.append((yp - ym)/2)
+    RX = np.maximum.accumulate(np.array(RX)) + holgura          # de arriba hacia abajo nunca se angosta: cae recta
+    RY = np.maximum.accumulate(np.array(RY)) + holgura*0.8
+    CY = np.array(CY)
+    zz = np.linspace(z_arriba, z_abajo, 24)
+    f = lambda K: _pc(zs[::-1], np.asarray(K)[::-1])(zz)
+    P = np.stack([np.zeros_like(zz), f(CY), zz], 1)
+    X = np.tile([1.0, 0, 0], (len(zz), 1))
+    E.tubo(P, f(RX), f(RY), X, tag=tag, k=0.02, cortes=[((0, 0, z_arriba), (0, 0, 1)), ((0, 0, z_abajo + (0.012*s if labio else 0)), (0, 0, -1))],
+           prioridad=0.005, region="capa_" + tag)
+    if labio:   # borde de la tela: cáscara delgada un poco más abajo, con hueco hacia el cuerpo
+        zl = np.linspace(z_abajo + 0.04*s, z_abajo - 0.006*s, 5)
+        fl = lambda K: _pc(zs[::-1], np.asarray(K)[::-1])(np.clip(zl, z_abajo, z_arriba))
+        Pl = np.stack([np.zeros_like(zl), fl(CY), zl], 1)
+        E.tubo(Pl, fl(RX) + 0.002*s, fl(RY) + 0.002*s, np.tile([1.0, 0, 0], (5, 1)), tag=tag, k=0.004,
+               cortes=[((0, 0, z_abajo - 0.006*s), (0, 0, -1))], prioridad=0.006, hueco=0.0028*s, region="capa_" + tag)
+    return zs, RX, RY, CY
+
+def _caida_tramo(E, a, b, tag, regs, holgura, s, rmin=0.0, fin_labio=False, afuera=None, k=0.015, rmax=None, taper=None):
+    """Tramo recto de manga o pierna de a a b, con el ancho de la parte más gruesa del tramo."""
+    a, b = np.asarray(a, float), np.asarray(b, float); u = _n(b - a)
+    ref = V(0, 0, 1) if abs(u[2]) < 0.8 else V(0, 1, 0)
+    e1 = _n(np.cross(u, ref)); e2 = _n(np.cross(u, e1))
+    dirs = [e2, -e2] + ([afuera] if afuera is not None else [e1, -e1])
+    rs = []
+    for t in (0.15, 0.35, 0.55, 0.75, 0.9):
+        c = a + (b - a)*t
+        m = _medir_seccion(E, regs, c, [_n(d - (d @ u)*u) for d in dirs], 0.13*s)
+        rs.append(max(m))
+    R = max(max(rs), rmin)
+    if taper:   # sigue el adelgazamiento general del tramo (muslo a rodilla, rodilla a tobillo) sin meterse en cada curva
+        ra = max(max(rs[:3]), rmin) + holgura; rb = max(max(rs[-2:]) + holgura, ra*taper)
+    else:
+        ra = R + holgura; rb = max(rs[-1] + holgura, R*0.9 + holgura)
+    if rmax is not None: ra = min(ra, rmax[0]); rb = min(rb, rmax[1])   # no cruza al otro lado (piernas separadas)
+    E.cono(a, b, ra, rb, tag=tag, k=k, prioridad=0.005, cortes=None)
+    E.prims[-1].region = "capa_" + tag
+    return ra, rb, u
+
+def _pliegues_anillo(E, c, u, r, tag, n=2, sep=0.018, grosor=0.0035, s=1.0, seed=0):
+    """Arrugas apiladas alrededor de una manga o pierna (tela que sobra)."""
+    rnd = np.random.default_rng(seed)
+    for i in range(n):
+        q = c + u*sep*i*s
+        inc = _n(u + rnd.normal(0, 0.18, 3))
+        E.toro(q, r + grosor*0.4, grosor*s, tag=tag, k=0.006, M=Mz(inc), prioridad=0.004)
+        E.prims[-1].region = "capa_" + tag
+
 def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, holgura=0.0):
     """Prenda del torso. hasta: 'cintura' | 'cadera' | 'muslo'."""
     ci, ca, cu = np.array(J["cintura"]), np.array(J["cadera"]), np.array(J["cuello"])
@@ -19,10 +96,19 @@ def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, 
     cortes = [((0, 0, zcorte), (0, 0, -1)), ((0, 0, zc), (0, 0, 1))]
     pant = getattr(E, "_pantalon", None)
     if pant: holgura = max(holgura, pant["t"] + 0.005*s - t)    # la prenda de arriba siempre queda por encima del pantalón
+    if SUELTA: t = t*0.6        # tela más delgada: el volumen lo da la caída, no el grosor
     prims = E.capa({"torso", "pelvis", "cuello", "muslo_L", "muslo_R"}, t + holgura, tag, k=k, cortes=cortes)
-    # dobladillo: una franja un poco más gruesa al borde de abajo, para que se vea dónde termina la prenda
-    E.capa({"torso", "pelvis", "muslo_L", "muslo_R"}, t + holgura + 0.0055*s, tag, k=0.003,
-           cortes=[((0, 0, zcorte), (0, 0, -1)), ((0, 0, zcorte + 0.024*s), (0, 0, 1))], prioridad=0.003)
+    if SUELTA:
+        pe = np.array(J["pecho"])
+        n0 = len(E.prims)
+        grosor = t + holgura + 0.008*s + getattr(E, "_grosor_torso", 0.0)     # encima de lo que ya trae puesto
+        _caida_torso(E, J, tag, pe[2] - 0.03*s, zcorte, grosor, s)
+        E._grosor_torso = grosor
+        prims = prims + E.prims[n0:]
+    else:
+        # dobladillo: una franja un poco más gruesa al borde de abajo, para que se vea dónde termina la prenda
+        E.capa({"torso", "pelvis", "muslo_L", "muslo_R"}, t + holgura + 0.0055*s, tag, k=0.003,
+               cortes=[((0, 0, zcorte), (0, 0, -1)), ((0, 0, zcorte + 0.024*s), (0, 0, 1))], prioridad=0.003)
     E._arriba = dict(prims=prims + [p for p in E.prims if p.region == "capa_" + tag and p not in prims and p.prioridad == 0.003], t=t + holgura, z=zcorte)
     if cuello in ("redondo", "alto"):   # cuello acanalado
         E.toro(cu + V(0, 0.005*s, zc - cu[2] - 0.006*s), 0.052*s + t*0.6, 0.0075*s, tag=tag, k=0.006, M=Mz(V(0, 0.25, 1)))
@@ -33,12 +119,26 @@ def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0
         h, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
         if largo == "larga":
             fa = _n(mu - co)
-            E.capa({"brazo_" + lado, "antebrazo_" + lado}, t + holgura, tag, k=k,
+            tt = t*0.6 if SUELTA else t
+            E.capa({"brazo_" + lado, "antebrazo_" + lado}, tt + holgura, tag, k=k,
                    cortes=[(mu - fa*0.012*s, fa)])
-            if puno:
-                E.toro(mu - fa*0.025*s, 0.031*s + t, 0.009*s, tag=tag, k=0.006, M=Mz(fa))
-            # pliegue en el codo
-            E.toro(co + _n(co - h)*0.01*s, 0.036*s + t, 0.006*s, tag=tag, k=0.008, M=Mz(_n(co - h)))
+            if SUELTA:
+                regs = {"brazo_" + lado, "antebrazo_" + lado}      # se mide el brazo (no el torso) y se suma el grosor de la tela
+                ua = _n(co - h); afuera = V(1 if lado == "L" else -1, 0, 0)
+                E.region = "brazo_" + lado
+                ra, rb, _ = _caida_tramo(E, h + ua*0.06*s, co, tag, regs, tt + holgura + 0.006*s, s, afuera=afuera, taper=0.85)
+                ra2, rb2, _ = _caida_tramo(E, co, mu - fa*0.022*s, tag, regs, tt + holgura + 0.007*s, s, rmin=rb - tt - holgura - 0.007*s, afuera=afuera, taper=0.8)
+                _pliegues_anillo(E, mu - fa*0.07*s, fa, rb2*0.97, tag, n=2, sep=0.02, s=s, seed=3 if lado == "L" else 4)   # tela que se junta en el puño
+                _pliegues_anillo(E, co - ua*0.01*s, ua, rb*0.95, tag, n=1, s=s, seed=5 if lado == "L" else 6)               # arruga del codo
+                if puno:
+                    E.cono(mu - fa*0.03*s, mu - fa*0.005*s, rb2 - 0.002*s, rb2 - 0.003*s, tag=tag, k=0.004, prioridad=0.006, hueco=0.0025*s) if False else None
+                    E.toro(mu - fa*0.024*s, rb2 - 0.004*s, 0.0045*s, tag=tag, k=0.004, M=Mz(fa), prioridad=0.006)
+                E.region = None
+            else:
+                if puno:
+                    E.toro(mu - fa*0.025*s, 0.031*s + t, 0.009*s, tag=tag, k=0.006, M=Mz(fa))
+                # pliegue en el codo
+                E.toro(co + _n(co - h)*0.01*s, 0.036*s + t, 0.006*s, tag=tag, k=0.008, M=Mz(_n(co - h)))
         elif largo == "corta":
             ua = _n(co - h)
             corte = h + (co - h)*0.62
@@ -78,18 +178,44 @@ def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None
     for lado in ("L", "R"):
         cd, ro, tb = (np.array(J[x + "_" + lado]) for x in ("cad", "rod", "tob"))
         if largo == "largo":
-            E.capa({"muslo_" + lado}, t + holgura, tag, k=k, cortes=cortes_base)
-            E.capa({"pierna_" + lado}, t + holgura + 0.004*s, tag, k=k, cortes=[(tb + V(0, 0, 0.045*s), (0, 0, -1))])
-            if bastilla:
-                E.toro(tb + V(0, 0.003, 0.05*s), 0.036*s + t + holgura, 0.007*s, tag=tag, k=0.008)
-            # pliegues sobre el empeine y detrás de la rodilla
-            E.toro(ro + V(0, 0.01, 0.01*s), 0.045*s + t + holgura, 0.006*s, tag=tag, k=0.01)
+            tt = t*0.6 if SUELTA else t
+            E.capa({"muslo_" + lado}, tt + holgura, tag, k=k, cortes=cortes_base)
+            E.capa({"pierna_" + lado}, tt + holgura + 0.004*s, tag, k=k, cortes=[(tb + V(0, 0, 0.045*s), (0, 0, -1))])
+            if SUELTA:
+                regs = {"muslo_" + lado, "pierna_" + lado}          # se mide la pierna (no la cadera) y se suma el grosor de la tela
+                afuera = V(1 if lado == "L" else -1, 0, 0)
+                dm = _n(ro - cd)
+                E.region = "muslo_" + lado
+                a0 = cd + dm*0.12*s; fin = tb + V(0, 0, 0.035*s)
+                ra, rb, _ = _caida_tramo(E, a0, ro, tag, regs, tt + holgura + 0.005*s, s, afuera=afuera, k=0.012,
+                                         rmax=(abs(a0[0]) - 0.008*s, abs(ro[0]) - 0.006*s), taper=0.72)
+                E.region = "pierna_" + lado
+                ra2, rb2, up = _caida_tramo(E, ro, fin, tag, regs, tt + holgura + 0.006*s, s, rmin=rb - tt - holgura - 0.006*s, afuera=afuera,
+                                            rmax=(rb + 0.002*s, rb), taper=0.82)
+                # la bastilla: borde delgado y la tela que se junta arriba del zapato
+                E.cono(fin + up*0.0, fin + up*0.03*s, rb2 + 0.002*s, rb2 + 0.004*s, tag=tag, k=0.003, prioridad=0.006, hueco=0.0028*s)
+                E.prims[-1].region = "capa_" + tag
+                _pliegues_anillo(E, fin - up*0.06*s, up, rb2*0.96, tag, n=2, sep=0.022, s=s, seed=7 if lado == "L" else 8)
+                _pliegues_anillo(E, ro + V(0, 0.012, 0.0), up, rb*0.93, tag, n=1, s=s, seed=9 if lado == "L" else 10)   # detrás de la rodilla
+                E.region = None
+            else:
+                if bastilla:
+                    E.toro(tb + V(0, 0.003, 0.05*s), 0.036*s + t + holgura, 0.007*s, tag=tag, k=0.008)
+                # pliegues sobre el empeine y detrás de la rodilla
+                E.toro(ro + V(0, 0.01, 0.01*s), 0.045*s + t + holgura, 0.006*s, tag=tag, k=0.01)
         elif largo == "short":
             corte = cd + (ro - cd)*0.5
             E.capa({"muslo_" + lado}, t + 0.008*s + holgura, tag, k=k, cortes=cortes_base + [(corte, _n(ro - cd))])
         elif largo == "rodilla":
             corte = cd + (ro - cd)*0.92
             E.capa({"muslo_" + lado}, t + 0.008*s + holgura, tag, k=k, cortes=cortes_base + [(corte, _n(ro - cd))])
+    if SUELTA and largo in ("largo", "rodilla", "short"):
+        # entrepierna: una ranura entre las dos piernas para que el pantalón no se vea como vestido
+        cdL, cdR = np.array(J["cad_L"]), np.array(J["cad_R"]); tbL = np.array(J["tob_L"])
+        zt = (cdL[2] + cdR[2])/2 - 0.12*s; zb = tbL[2] + 0.04*s
+        cy = (cdL[1] + cdR[1])/2
+        E.caja(V(0, cy, (zt + zb)/2), (0.009*s, 0.2*s, zt - zb), tag=tag, k=0.004, redondeo=0.004, op="resta")
+        E.elip(V(0, cy, zt), (0.0045*s, 0.1*s, 0.02*s), tag=tag, k=0.006, op="resta")     # remate redondo arriba
     if cinturon:
         E.capa({"pelvis", "torso"}, t + holgura + 0.0025*s, cinturon, k=0.004,
                cortes=[((0, 0, ztop + 0.008*s), (0, 0, 1)), ((0, 0, ztop - 0.03*s), (0, 0, -1))], prioridad=0.004)
@@ -146,6 +272,46 @@ def chaleco(E, J, tag, s=1.0, t=0.03, bolsas=True):
             for zz in (0.0, 0.09):
                 E.caja(ci + V(sx*0.07*s, -0.135*s, zz*s), (0.07*s, 0.03*s, 0.065*s), tag=tag, k=0.004, redondeo=0.006, prioridad=0.01)
 
+def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.055, rota=0.0, grosor=0.0055):
+    """Bata que cae suelta desde el pecho, sin pegarse a la cintura ni a las piernas, como bata de dormir o capa.
+    Es una cáscara de tela (no un bloque) abierta al frente, para que se vea la ropa de abajo al caminar.
+    Se mide sobre lo que ya lleva puesto (pantalón incluido): ponerla después del pantalón."""
+    from scipy.interpolate import PchipInterpolator as _pc
+    pe, ca = np.array(J["pecho"]), np.array(J["cadera"])
+    z0 = pe[2] - 0.05*s; zb = ca[2] - largo*s
+    regs = {"torso", "pelvis", "muslo_L", "muslo_R"}           # el cuerpo (los brazos no cuentan); la ropa de abajo va en el margen
+    zs = np.linspace(z0, zb, 8)
+    RXm, RYm, CYm = [], [], []
+    for z in zs:
+        xp, xm, yp, ym = _medir_seccion(E, regs, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0)], 0.26*s)
+        RXm.append(min(max(xp, xm), 0.24*s)); RYm.append((yp + ym)/2); CYm.append((yp - ym)/2)
+    debajo = getattr(E, "_grosor_torso", 0.0) + getattr(E, "_pantalon", {}).get("t", 0.0) + 0.012*s
+    arriba = getattr(E, "_grosor_torso", 0.0) + 0.006*s           # arriba sale justo de la tela del pecho, sin escalón
+    rampa = np.clip(np.linspace(0, 1.6, 8), 0, 1)
+    RXk = np.maximum.accumulate(np.array(RXm)) + arriba + rampa*(debajo + 0.012*s - arriba) + np.linspace(0, 0.03, 8)*s      # cae y se abre abajo
+    RYk = np.maximum.accumulate(np.array(RYm)) + arriba + rampa*(debajo + 0.014*s - arriba) + np.linspace(0, 0.024, 8)*s
+    CYk = np.array(CYm)
+    if rota: RXk[-1] *= 1 + 0.05*rota
+    E._grosor_bata = debajo + 0.014*s
+    zz = np.linspace(z0, zb, 30)
+    f = lambda K: _pc(zs[::-1], np.asarray(K)[::-1])(zz)
+    P = np.stack([np.zeros_like(zz), f(CYk), zz], 1)
+    RX, RY = f(RXk), f(RYk)
+    X = np.tile([1.0, 0, 0], (len(zz), 1))
+    w = abierta*s
+    corte_abajo = (V(0, 0, zb), V(0, 0, -1)); corte_arriba = (V(0, 0, z0 + 0.03*s), V(0, 0, 1))
+    piezas = [[(V(0, -0.001, 0), V(0, -1, 0))],                                  # espalda y costados
+              [(V(w, 0, 0), V(-1, 0, 0)), (V(0, 0.001, 0), V(0, 1, 0))],         # delantero izquierdo
+              [(V(-w, 0, 0), V(1, 0, 0)), (V(0, 0.001, 0), V(0, 1, 0))]]         # delantero derecho
+    for cortes in piezas:
+        E.tubo(P, RX, RY, X, tag=tag, k=0.004, cortes=cortes + [corte_abajo, corte_arriba], prioridad=0.008, hueco=grosor, region="capa_" + tag)
+    zh = np.linspace(zb, zb + 0.03*s, 4)
+    fh = lambda K: _pc(zs[::-1], np.asarray(K)[::-1])(zh)
+    Ph = np.stack([np.zeros_like(zh), fh(CYk), zh], 1)
+    for cortes in piezas:      # dobladillo de abajo, un poco más grueso
+        E.tubo(Ph, fh(RXk), fh(RYk), np.tile([1.0, 0, 0], (4, 1)), tag=tag, k=0.003,
+               cortes=cortes + [corte_abajo, (V(0, 0, zb + 0.03*s), V(0, 0, 1))], prioridad=0.009, hueco=grosor + 0.002*s, region="capa_" + tag)
+
 def falda_bata(E, J, tag, s=1.0, largo=0.38, rota=0.0, rnd=None):
     """Faldón de bata abierto al frente: paneles que siguen a cada muslo."""
     rnd = rnd or np.random.default_rng(3)
@@ -177,6 +343,55 @@ def _superficie(E, regiones, origen, d, lejos=0.4, paso=0.002):
     return P[i]
 
 def antibalas(E, J, tag="antibalas", s=1.0, t=0.028, bolsas=True):
+    """Chaleco antibalas negro: se mide sobre la ropa que ya lleva puesta (lo más externo) para que la cubra toda
+    y nada lo atraviese. Cuerpo del chaleco que da la vuelta completa, placas al frente y atrás, hombreras,
+    tiras MOLLE y portacargadores."""
+    from scipy.interpolate import PchipInterpolator as _pc
+    ci, cu, pe = (np.array(J[k]) for k in ("cintura", "cuello", "pecho"))
+    hx = abs(J["hombro_L"][0])
+    if not SUELTA: return _antibalas_viejo(E, J, tag, s, t, bolsas)
+    ztop = pe[2] + 0.05*s; zbot = ci[2] - 0.05*s
+    regs = {"torso", "pelvis"}                             # el cuerpo; lo que trae puesto se suma como margen
+    zs = np.linspace(zbot, ztop, 8)
+    RX, RY, CY = [], [], []
+    for z in zs:
+        xp, xm, yp, ym = _medir_seccion(E, regs, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0)], 0.25*s)
+        RX.append(max(xp, xm)); RY.append((yp + ym)/2); CY.append((yp - ym)/2)
+    debajo = max(getattr(E, "_grosor_torso", 0.0), getattr(E, "_grosor_bata", 0.0)) + 0.006*s
+    RX = np.array(RX) + debajo; RY = np.array(RY) + debajo; CY = np.array(CY)
+    RX[-2:] = np.minimum(RX[-2:], RX[-3]*1.02)            # arriba no se mete al brazo: se queda bajo la axila
+    zz = np.linspace(zbot, ztop, 20); f = lambda K: _pc(zs, K)(zz)
+    P = np.stack([np.zeros_like(zz), f(CY), zz], 1); X = np.tile([1.0, 0, 0], (len(zz), 1))
+    tela = 0.012*s
+    E.tubo(P, f(RX) + tela, f(RY) + tela, X, tag=tag, k=0.006, prioridad=0.012, region="capa_" + tag)            # el chaleco completo
+    anch = hx*0.7
+    for lado_y in (1, -1):                                 # placas rígidas al frente y atrás, más gruesas
+        E.tubo(P, f(RX) + t, f(RY) + t, X, tag=tag, k=0.004, prioridad=0.013, region="capa_" + tag,
+               cortes=[((anch, 0, 0), (1, 0, 0)), ((-anch, 0, 0), (-1, 0, 0)), ((0, 0, 0), (0, lado_y, 0)),
+                       ((0, 0, zbot + 0.02*s), (0, 0, -1)), ((0, 0, ztop - 0.005*s), (0, 0, 1))])
+    # hombreras: pasan por encima del hombro, del frente a la espalda
+    for sx in (1, -1):
+        x = sx*hx*0.5
+        arriba = _medir_seccion(E, {"torso", "cuello"}, V(x, 0.0, pe[2]), [V(0, 0, 1)], 0.28*s)[0]
+        zh = pe[2] + (arriba if arriba else 0.14*s) + debajo*0.45 + 0.012*s   # encima del hombro, ya con ropa (ahí solo hay la capa, no la caída)
+        yf = f(CY)[-1] - f(RY)[-1] - t*0.6; yb = f(CY)[-1] + f(RY)[-1] + t*0.6
+        pts = [V(x, yf, ztop - 0.01*s), V(x, yf*0.55, zh - 0.006*s), V(x, 0.0, zh), V(x, yb*0.55, zh - 0.006*s), V(x, yb, ztop - 0.01*s)]
+        for a, b in zip(pts, pts[1:]):
+            E.cono(a, b, 0.02*s, 0.02*s, tag=tag, k=0.006, prioridad=0.012); E.prims[-1].region = "capa_" + tag
+    for j in range(4):   # tiras MOLLE al frente
+        z = zbot + 0.04*s + 0.045*j*s
+        E.tubo(P, f(RX) + t + 0.004*s, f(RY) + t + 0.004*s, X, tag="correa", k=0.002, prioridad=0.014, region="capa_correa",
+               cortes=[((anch, 0, 0), (1, 0, 0)), ((-anch, 0, 0), (-1, 0, 0)), ((0, 0, 0), (0, 1, 0)), ((0, 0, z), (0, 0, -1)), ((0, 0, z + 0.016*s), (0, 0, 1))])
+    if bolsas:           # tres portacargadores y un parche de velcro, sobre la placa del frente
+        zb = zbot + 0.07*s; ryb = float(_pc(zs, RY)(zb)); cyb = float(_pc(zs, CY)(zb))
+        for x in (-0.07, 0.0, 0.07):
+            c = np.array([x*s*hx/0.18, cyb - ryb - t - 0.02*s, zb])
+            E.caja(c, (0.055*s, 0.04*s, 0.1*s), tag=tag, k=0.004, redondeo=0.008, prioridad=0.016)
+            E.caja(c + np.array([0, -0.004*s, 0.045*s]), (0.058*s, 0.044*s, 0.016*s), tag="correa", k=0.002, redondeo=0.004, prioridad=0.017)
+        zv = ztop - 0.05*s; ryv = float(_pc(zs, RY)(zv)); cyv = float(_pc(zs, CY)(zv))
+        E.caja(np.array([0, cyv - ryv - t - 0.002*s, zv]), (0.11*s, 0.01*s, 0.05*s), tag="velcro", k=0.002, redondeo=0.003, prioridad=0.018)
+
+def _antibalas_viejo(E, J, tag="antibalas", s=1.0, t=0.028, bolsas=True):
     """Chaleco antibalas negro ajustado: placas al frente y atrás, faja, hombreras, tiras MOLLE y portacargadores."""
     ci, cu, pe = (np.array(J[k]) for k in ("cintura", "cuello", "pecho"))
     hx = abs(J["hombro_L"][0])
@@ -204,10 +419,30 @@ def antibalas(E, J, tag="antibalas", s=1.0, t=0.028, bolsas=True):
         E.caja(sup + np.array([0, -(t + 0.004*s), 0]), (0.11*s, 0.01*s, 0.05*s), tag="velcro", k=0.002, redondeo=0.003, prioridad=0.018)
 
 def protectores(E, J, tag="protector", s=1.0):
-    """Protección negra de antebrazos con correas y coderas."""
+    """Protección negra de antebrazos con correas y coderas, medida sobre la manga para que no la atraviese."""
     for lado in ("L", "R"):
         h, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
         fa = _n(mu - co); L = np.linalg.norm(mu - co)
+        if SUELTA:
+            regs = {p.region for p in E.prims if p.region and p.region.startswith("capa_")} | {"antebrazo_" + lado}
+            regs.discard("capa_pelo")
+            ref = V(0, 0, 1); e1 = _n(np.cross(fa, ref)); e2 = _n(np.cross(fa, e1))
+            R = 0.0
+            for u in (0.25, 0.5, 0.75):
+                c = co + fa*L*u
+                R = max(R, max(_medir_seccion(E, regs, c, [e1, -e1, e2, -e2], 0.085*s)))   # cerca: solo la manga
+            a, b = co + fa*L*0.2, co + fa*L*0.86
+            E.region = "antebrazo_" + lado
+            E.cono(a, b, R + 0.005*s, R + 0.004*s, tag=tag, k=0.004, prioridad=0.014); E.prims[-1].region = "capa_" + tag
+            for u in (0.32, 0.72):      # correas
+                c = co + fa*L*u
+                E.cono(c, c + fa*L*0.07, R + 0.008*s, R + 0.008*s, tag="correa", k=0.002, prioridad=0.016); E.prims[-1].region = "capa_correa"
+            ua = _n(co - h); atras = _n(np.array([0, 1.0, 0]) - ua*ua[1])
+            Rc = max(_medir_seccion(E, regs | {"brazo_" + lado}, co, [atras], 0.085*s)[0], 0.045*s)
+            E.elip(co + atras*(Rc - 0.012*s) + ua*0.005*s, (0.048*s, 0.036*s, 0.048*s), tag=tag, k=0.006, prioridad=0.016)   # codera
+            E.prims[-1].region = "capa_" + tag
+            E.region = None
+            continue
         E.capa({"antebrazo_" + lado}, 0.022*s, tag, k=0.004,
                cortes=[(co + fa*L*0.2, -fa), (co + fa*L*0.86, fa)], prioridad=0.014)
         for u in (0.32, 0.72):      # correas
@@ -226,7 +461,7 @@ def _fib(n):
 def _rot(v, eje, ang):
     eje = _n(eje); return v*np.cos(ang) + np.cross(eje, v)*np.sin(ang) + eje*(eje @ v)*(1 - np.cos(ang))
 
-def _mechon(E, pts, r0, r1, tag, prioridad=0.006, k=0.0022):
+def _mechon(E, pts, r0, r1, tag, prioridad=0.006, k=0.0045):   # k más alto: los mechones se funden y el pelo fluye
     n = len(pts) - 1
     for i in range(n):
         ra = r0 + (r1 - r0)*i/n; rb = r0 + (r1 - r0)*(i + 1)/n
@@ -252,24 +487,24 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
         for u in raices:
             _mechon(E, _camino(C, Rv, u, lambda u_, p_: V(0, 0.4, -1), 3, 0.16, 0.007*s, 0.004*s), 0.007*s, 0.003*s, tag)
         return
-    # base fina debajo de los mechones
-    E.capa({"craneo"}, 0.006*s, tag, k=0.012, cortes=cortes, prioridad=0.004)
+    # base debajo de los mechones: con cuerpo, para que entre mechón y mechón no se vea el cuero cabelludo
+    E.capa({"craneo"}, 0.011*s, tag, k=0.014, cortes=cortes, prioridad=0.004)
     corona = C + V(0, 0.035*s, 0.09*s)
     if estilo in ("corto", "desgrenado", "fleco"):
-        n = {"corto": 150, "desgrenado": 120, "fleco": 150}[estilo]
+        n = {"corto": 220, "desgrenado": 200, "fleco": 220}[estilo]
         for u in _fib(n):
             p0 = C + u*Rv
             if not dentro(p0) and not (estilo == "fleco" and u[1] < -0.3 and u[2] > -0.1): continue
             def flujo(u_, p_, u0=u):
                 d = _n(p_ - corona); d = d + V(0, 0, -0.25)
-                return _rot(d, u0, rnd.normal(0, 0.35 if estilo != "desgrenado" else 0.9))
+                return _rot(d, u0, rnd.normal(0, 0.15 if estilo != "desgrenado" else 0.3))
             pasos = 4 if estilo == "corto" else 5
             if estilo == "fleco" and u[1] < -0.3: pasos = 8
             h1 = (0.015 if estilo == "desgrenado" else 0.009)*s
             pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.14, 0.2), 0.011*s, h1)
-            if estilo == "desgrenado":   # puntas paradas
-                pts.append(pts[-1] + _n(pts[-1] - C)*0.025*s)
-            _mechon(E, pts, rnd.uniform(0.0095, 0.012)*s, 0.003*s, tag)
+            if estilo == "desgrenado":   # puntas un poco levantadas, sin picos
+                pts.append(pts[-1] + _n(pts[-1] - C)*0.008*s)
+            _mechon(E, pts, rnd.uniform(0.011, 0.014)*s, 0.004*s, tag, k=0.006)
         return
     if estilo == "lacio":       # lacio corto, peinado hacia el frente y un lado, pegado al cráneo (Josh)
         for u in _fib(190):
@@ -281,23 +516,44 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
             pts = _camino(C, Rv, u, flujo, 5, rnd.uniform(0.15, 0.19), 0.004*s, 0.003*s)
             _mechon(E, pts, rnd.uniform(0.0085, 0.01)*s, 0.003*s, tag, k=0.006)
         return
-    if estilo == "emo":         # lacio negro, largo de arriba y con el fleco tapándole la cara (Iván)
-        for u in _fib(200):
+    if estilo == "coreano":     # corte coreano: lados cortos, volumen arriba y fleco texturizado que cae a las cejas (Josh)
+        tope_z = ca[2] + 0.045*s         # el fleco termina arriba de las cejas
+        cara_y = ca[1] - 0.098*s         # no se mete en la frente
+        for u in _fib(360):
             p0 = C + u*Rv
-            frente_ = u[1] < -0.25 and u[2] > -0.05
-            if not dentro(p0) and not frente_: continue
+            if not dentro(p0) or u[2] < 0.12:
+                continue                 # solo la parte de arriba: los lados y la nuca quedan cortos (la base los cubre)
+            frente_ = u[1] < -0.3
             def flujo(u_, p_, u0=u):
-                d = _n(p_ - corona) + V(0.15, -0.5 if u0[1] < 0 else 0.1, -0.6)
+                d = _n(p_ - corona) + V(0.06*np.sign(u0[0] + 0.15), -0.75, -0.45)
                 return _rot(d, u0, rnd.normal(0, 0.06))
-            pasos = 9 if frente_ else 6
-            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.15, 0.19), 0.005*s, 0.008*s)
-            if frente_:   # cae por delante de los ojos sin meterse en la cara
+            pasos = 6 if frente_ else 5
+            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.14, 0.17), 0.014*s, 0.003*s if frente_ else 0.008*s,
+                          parar=lambda p_: p_[1] < ca[1] - 0.04*s and p_[2] < tope_z)     # el fleco no baja de las cejas y se pega a la frente
+            if frente_:                  # cae sobre la frente y la punta se curva un poco hacia adentro
                 q = pts[-1].copy()
-                for _ in range(3):
-                    q = q + V(0, -0.004, -0.022)*s
-                    if q[1] > ca[1] - 0.105*s: q[1] = ca[1] - 0.105*s
+                for i in range(3):
+                    if q[2] <= tope_z: break
+                    q = q + V(0, -0.002 + 0.004*i, -0.017)*s
+                    q[1] = max(q[1], cara_y); q[2] = max(q[2], tope_z)
                     pts.append(q.copy())
-            _mechon(E, pts, rnd.uniform(0.009, 0.011)*s, 0.0035*s, tag, k=0.005)
+            _mechon(E, pts, rnd.uniform(0.0075, 0.0095)*s, 0.003*s, tag, k=0.0065)
+        return
+    if estilo == "emo":         # negro y lacio, con volumen arriba y el fleco de lado que llega a las cejas sin tapar los ojos (Iván)
+        tope_z = ca[2] + 0.035*s; cara_y = ca[1] - 0.1*s
+        for u in _fib(380):
+            p0 = C + u*Rv
+            if not dentro(p0): continue
+            frente_ = u[1] < -0.3 and u[2] > 0.05
+            def flujo(u_, p_, u0=u):
+                d = _n(p_ - corona)                                  # cae desde la coronilla
+                if u0[1] < -0.1: d = d + V(-0.55, -0.5, -0.35)      # el frente se peina de lado
+                else: d = d + V(0, 0.1, -0.6)                       # atrás y a los lados cae hacia abajo
+                return _rot(d, u0, rnd.normal(0, 0.05))
+            pasos = 7 if frente_ else 6
+            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.14, 0.17), 0.012*s, 0.003*s if frente_ else 0.007*s,
+                          parar=lambda p_: p_[1] < ca[1] - 0.04*s and p_[2] < tope_z)     # el fleco no baja de las cejas y se pega a la frente
+            _mechon(E, pts, rnd.uniform(0.0075, 0.0095)*s, 0.0022*s if frente_ else 0.003*s, tag, k=0.0065)
         return
     if estilo == "coleta_larga":   # coleta lisa, larga y frondosa a media cabeza (Vale)
         base = ca + V(0, 0.092, 0.02)*s
@@ -350,7 +606,7 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
         return
     if estilo in ("suelto", "largo_negro"):
         zfin = cu[2] + (-0.03 if estilo == "suelto" else -0.2)*s
-        for u in _fib(170):
+        for u in _fib(300):
             p0 = C + u*Rv
             if not dentro(p0): continue
             sx = 1.0 if u[0] >= 0 else -1.0
@@ -367,7 +623,7 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
                     d = _n(V(q[0] - C[0], max(q[1] - C[1], 0.02), 0)); q[:2] = C[:2] + d[:2]*rmin
                 if q[1] < ca[1] - 0.02*s and q[2] < ca[2] - 0.02*s: q[1] = ca[1] - 0.02*s   # no tapa la cara
                 pts.append(q); p = q
-            _mechon(E, pts, rnd.uniform(0.0095, 0.0125)*s, 0.004*s, tag)
+            _mechon(E, pts, rnd.uniform(0.0105, 0.013)*s, 0.0055*s, tag, k=0.0075)
         return
 
 def _camino(C, Rv, u0, flujo, pasos, paso, h0, h1, parar=None):

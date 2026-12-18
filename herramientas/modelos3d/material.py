@@ -29,7 +29,7 @@ def material(nombre, color, tipo="tela", rug=0.75, metal=0.0, escala=1.0, infect
         ruido = _n(nt, "ShaderNodeTexNoise", -1100, 100, Scale=60.0*escala, Detail=6.0, Roughness=0.6)
         L.new(tc.outputs["Object"], ruido.inputs["Vector"])
         var = _n(nt, "ShaderNodeMix", -700, 250, data_type="RGBA", blend_type="MULTIPLY")
-        var.inputs["Factor"].default_value = {"piel": 0.18, "pelo": 0.45, "mezclilla": 0.35, "tela": 0.12, "punto": 0.14, "biomasa": 0.5,
+        var.inputs["Factor"].default_value = {"piel": 0.18, "pelo": 0.15, "mezclilla": 0.35, "tela": 0.12, "punto": 0.14, "biomasa": 0.5,
                                               "cuero": 0.2, "goma": 0.1, "metal": 0.25, "plastico": 0.06, "papel": 0.08, "vendas": 0.25, "liso": 0.04}[tipo]
         L.new(col, var.inputs["A"]); L.new(ruido.outputs["Color"], var.inputs["B"])
         col = var.outputs["Result"]
@@ -52,9 +52,9 @@ def material(nombre, color, tipo="tela", rug=0.75, metal=0.0, escala=1.0, infect
         w = _n(nt, "ShaderNodeTexWave", -1100, -150, wave_type="BANDS", bands_direction="Z", Scale=900.0*escala, Distortion=0.5)
         L.new(tc.outputs["Object"], w.inputs["Vector"]); bump_h = w.outputs["Fac"]
     if tipo == "pelo":        # mechones
-        w = _n(nt, "ShaderNodeTexWave", -1100, -150, wave_type="RINGS", rings_direction="SPHERICAL", Scale=160.0, Distortion=6.0, Detail=4.0)
+        w = _n(nt, "ShaderNodeTexWave", -1100, -150, wave_type="RINGS", rings_direction="SPHERICAL", Scale=420.0, Distortion=1.2, Detail=2.0)   # hebras finas
         L.new(tc.outputs["Object"], w.inputs["Vector"])
-        mx = _n(nt, "ShaderNodeMix", -550, 250, data_type="RGBA", blend_type="MULTIPLY"); mx.inputs["Factor"].default_value = 0.5
+        mx = _n(nt, "ShaderNodeMix", -550, 250, data_type="RGBA", blend_type="MULTIPLY"); mx.inputs["Factor"].default_value = 0.22
         L.new(col, mx.inputs["A"]); L.new(w.outputs["Color"], mx.inputs["B"]); col = mx.outputs["Result"]
         bump_h = w.outputs["Fac"]
     if tipo == "piel" and infectado:   # venas oscuras
@@ -93,7 +93,7 @@ def material(nombre, color, tipo="tela", rug=0.75, metal=0.0, escala=1.0, infect
     L.new(mao.outputs["Result"], bsdf.inputs["Base Color"])
     if bump_h is not None:
         b = _n(nt, "ShaderNodeBump", -200, -300)
-        b.inputs["Strength"].default_value = {"mezclilla": 0.35, "punto": 0.25, "pelo": 0.6, "piel": 0.12, "biomasa": 0.5, "vendas": 0.4}.get(tipo, 0.15)
+        b.inputs["Strength"].default_value = {"mezclilla": 0.35, "punto": 0.25, "pelo": 0.18, "piel": 0.12, "biomasa": 0.5, "vendas": 0.4}.get(tipo, 0.15)
         b.inputs["Distance"].default_value = 0.002
         L.new(bump_h, b.inputs["Height"]); L.new(b.outputs["Normal"], bsdf.inputs["Normal"])
     if emision:
