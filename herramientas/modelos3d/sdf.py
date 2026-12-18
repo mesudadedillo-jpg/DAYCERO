@@ -134,13 +134,17 @@ class Escultura:
 
     # --- campo ---
     def malla(self, paso=0.004, margen=0.03):
-        lo = np.min([p.aabb[0] for p in self.prims if p.op == "union"], 0) - margen
-        hi = np.max([p.aabb[1] for p in self.prims if p.op == "union"], 0) + margen
+        kmax = max(p.k for p in self.prims)
+        lo = np.min([p.aabb[0] for p in self.prims if p.op == "union"], 0) - margen - kmax
+        hi = np.max([p.aabb[1] for p in self.prims if p.op == "union"], 0) + margen + kmax
         n = np.ceil((hi - lo) / paso).astype(int) + 1
         F = np.full(tuple(n), 1.0, np.float32)
         for p in self.prims:
-            a0 = np.clip(np.floor((p.aabb[0] - margen - lo) / paso).astype(int), 0, n - 1)
-            a1 = np.clip(np.ceil((p.aabb[1] + margen - lo) / paso).astype(int) + 1, 0, n)
+            mg = margen + p.k          # la mezcla suave llega hasta k más allá de la pieza: sin esto quedan cortes rectos
+            if p.tipo == "elip":       # en elipsoides planos la distancia aproximada crece lento: hay que ir más lejos
+                r_ = np.array(p.kw["r"], float); mg = margen + p.k * min(4.0, r_.max() / r_.min())
+            a0 = np.clip(np.floor((p.aabb[0] - mg - lo) / paso).astype(int), 0, n - 1)
+            a1 = np.clip(np.ceil((p.aabb[1] + mg - lo) / paso).astype(int) + 1, 0, n)
             xs = lo[0] + paso*np.arange(a0[0], a1[0]); ys = lo[1] + paso*np.arange(a0[1], a1[1]); zs = lo[2] + paso*np.arange(a0[2], a1[2])
             G = np.stack(np.meshgrid(xs, ys, zs, indexing="ij"), -1).reshape(-1, 3)
             d = p.dist(G).reshape(len(xs), len(ys), len(zs)).astype(np.float32)

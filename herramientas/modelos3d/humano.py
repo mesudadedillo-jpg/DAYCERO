@@ -61,84 +61,101 @@ def cuerpo(E, J, P):
     """Cuerpo desnudo de base (todo con la etiqueta de piel)."""
     s = P.get("s", 1); g = P.get("g", 1); an = P.get("an", 1); fem = P.get("fem", 0); flaco = P.get("flaco", 0)
     piel = "piel"
+    n0 = len(E.prims)
     c, ci, pe, cu, ca = (np.array(J[k]) for k in ("cadera", "cintura", "pecho", "cuello", "cabeza"))
     m = g * (1 - 0.15 * flaco)
     mp = 1 + (m - 1) * 0.35          # la cadera crece menos que el torso en gente grande
     cad_w = 1 + 0.12 * fem
     hom_w = 1 - 0.12 * fem
+    af = 1 - 0.18*fem                 # brazos y cuello más finos en mujer
+    lf = 1 - 0.08*fem                 # piernas (bajo el muslo alto) más esbeltas en mujer
+    ma = 1 - fem                      # 1 = hombre: hombros, brazos y piernas más fuertes (forma de V)
+    am = 1 + 0.1*ma
     E.region = "pelvis"
-    # pelvis y glúteos: cadera más ancha que la cintura, glúteos redondos por detrás
-    E.elip(c + V(0, 0.008, -0.008) * s, (0.128*mp*cad_w*s, 0.09*mp*s, 0.09*s), tag=piel, k=0.045)
+    # pelvis ancha que pasa suave a los muslos; glúteos redondos y bajos
+    E.elip(c + V(0, 0.01, 0.022) * s, ((0.112 + 0.038*fem)*mp*s, (0.092 + 0.01*fem)*mp*s, 0.07*s), tag=piel, k=0.05)
     for sx in (1, -1):
-        E.elip(c + V(sx*0.056*cad_w, 0.058, -0.052) * s, (0.07*mp*cad_w*s, (0.062 + 0.012*fem)*mp*s, 0.08*s), tag=piel, k=0.035)   # glúteo
-        E.elip(c + V(sx*(0.085 + 0.015*fem)*cad_w, 0.0, -0.035) * s, ((0.04 + 0.01*fem)*mp*cad_w*s, 0.055*mp*s, 0.07*s), tag=piel, k=0.035)   # costado de la cadera
+        E.elip(c + V(sx*0.06, 0.05 + 0.012*fem, -0.05) * s, ((0.05 - 0.003*ma + 0.028*fem)*mp*s, (0.046 - 0.004*ma + 0.04*fem)*mp*s, (0.07 - 0.004*ma + 0.022*fem)*s), tag=piel, k=0.035)   # glúteo
+        if fem:
+            E.elip(c + V(sx*0.104, 0.014, -0.06) * s, (0.056*mp*s, 0.064*mp*s, 0.085*s), tag=piel, k=0.07)                                                     # cadera ancha
+    yb = 0.05 + 0.012*fem + (0.046 - 0.004*ma + 0.04*fem)*mp - 0.004   # superficie trasera de los glúteos
+    E.elip(c + V(0, yb, -0.065) * s, (0.0055*s, 0.03*s, 0.07*s), tag=piel, k=0.014, op="resta")       # separación entre glúteos
     E.region = "torso"
     panza = P.get("panza", 0)
-    # cintura angosta: el torso forma una V (hombre) o un reloj de arena (mujer)
-    cint = (0.112 - 0.012*fem + 0.045*panza) * mp
-    E.elip(ci + V(0, -0.006 - 0.035*panza, -0.015) * s, (cint*s, (0.082 + 0.06*panza)*m*s, 0.11*s), tag=piel, k=0.05)
-    E.elip(ci + V(0, -0.03 - 0.03*panza, 0.035) * s, ((0.085 + 0.03*panza)*m*s, (0.05 + 0.04*panza)*m*s, 0.12*s), tag=piel, k=0.04)   # abdomen
-    E.elip(pe + V(0, 0.006, -0.005) * s, ((0.128 - 0.01*fem)*m*s, 0.094*m*s, 0.145*s), tag=piel, k=0.06)                              # caja torácica
+    # torso en V (hombre) o de reloj de arena (mujer)
+    cint = (0.096 + 0.014*ma + 0.045*panza) * mp
+    E.elip(ci + V(0, -0.004 - 0.035*panza, 0.02) * s, (cint*s, (0.08 + 0.06*panza)*m*s, 0.16*s), tag=piel, k=0.07)
+    E.elip(ci + V(0, -0.024 - 0.03*panza, 0.035) * s, ((0.084 + 0.03*panza)*m*s, (0.042 + 0.05*panza)*m*s, 0.12*s), tag=piel, k=0.05)   # abdomen
+    E.elip(pe + V(0, 0.006, -0.025) * s, ((0.146 - 0.032*fem)*m*s, (0.09 - 0.006*fem)*m*s, 0.175*s), tag=piel, k=0.07)                   # caja torácica
     if not fem:
         for sx in (1, -1):
-            E.elip(pe + V(sx*0.095, 0.03, -0.015) * s, (0.05*m*s, 0.055*m*s, 0.115*s), tag=piel, k=0.04)                                # dorsales
+            a_ = np.radians(22); Md = np.stack([V(np.cos(a_), 0, -sx*np.sin(a_)), V(0, 1, 0), V(sx*np.sin(a_), 0, np.cos(a_))], 1)
+            E.elip(pe + V(sx*0.088, 0.022, 0.0) * s, (0.056*m*s, 0.044*m*s, 0.16*s), tag=piel, k=0.1, M=Md)                                  # dorsales: la V
     for sx in (1, -1):
-        E.elip(ci + V(sx*0.075, 0.0, -0.01) * s, (0.04*mp*s, 0.06*mp*s, 0.085*s), tag=piel, k=0.045)   # oblicuos
-    for sx in (1, -1):   # clavículas: hombros rectos en lugar de caídos
+        E.elip(ci + V(sx*(0.054 + 0.002*fem + 0.004*ma), 0.0, -0.01) * s, ((0.034 + 0.006*ma)*mp*s, 0.056*mp*s, 0.08*s), tag=piel, k=0.05)   # oblicuos
+    E.elip(pe + V(0, 0.0, 0.08) * s, ((0.146 - 0.036*fem)*m*s, (0.074 - 0.014*fem)*m*s, 0.08*s), tag=piel, k=0.08)   # parte alta del pecho y espalda
+    for sx in (1, -1):
         h = np.array(J["hombro_" + ("L" if sx > 0 else "R")])
-        E.cono(cu + V(sx*0.025, -0.02, -0.05) * s, h + V(-sx*0.02, -0.012, 0.022) * s, 0.024*s, 0.022*s, tag=piel, k=0.02)
-    E.elip(pe + V(0, -0.002, 0.085) * s, (0.16*m*hom_w*s, 0.088*m*s, 0.075*s), tag=piel, k=0.05)
-    for sx in (1, -1):
+        E.cono(cu + V(sx*0.025, -0.02, -0.05) * s, h + V(-sx*0.045, -0.012, 0.018) * s, 0.024*s, 0.02*s, tag=piel, k=0.03)   # clavícula
         if fem:
-            E.elip(pe + V(sx*0.06, -0.06, 0.035) * s, (0.055*s, 0.045*s*fem, 0.05*s), tag=piel, k=0.03)
+            E.elip(pe + V(sx*0.058, -0.07, 0.042) * s, (0.054*s, 0.062*s*fem, 0.056*s), tag=piel, k=0.034)                        # busto
         else:
-            E.elip(pe + V(sx*0.068, -0.058, 0.07) * s, (0.068*m*s, 0.026*min(m, 1.05)*s, 0.045*s), tag=piel, k=0.035)
-        E.elip(pe + V(sx*0.075, 0.07, 0.07) * s, (0.06*m*s, 0.028*s, 0.075*s), tag=piel, k=0.04)   # omóplatos
-        h = np.array(J["hombro_" + ("L" if sx > 0 else "R")])
-        E.cono(cu + V(sx*0.02, 0.018, -0.02) * s, h + V(-sx*0.035, 0.01, 0.025) * s, 0.048*m*s, 0.038*m*s, tag=piel, k=0.035)  # trapecio
-        E.elip(h + V(sx*0.01, 0.0, -0.022) * s, (0.054*m*hom_w*s, 0.056*m*s, 0.066*s), tag=piel, k=0.03)            # deltoide
+            E.elip(pe + V(sx*0.064, -0.056, 0.05) * s, (0.072*m*s, 0.036*min(m, 1.05)*s, 0.056*s), tag=piel, k=0.045)              # pectoral
+        E.elip(pe + V(sx*0.07, 0.036, 0.07) * s, (0.052*m*s, 0.028*s, 0.06*s), tag=piel, k=0.08)                                # omóplato
+        E.cono(cu + V(sx*0.015, 0.02, -0.005) * s, h + V(-sx*0.07, 0.012, -0.012) * s, (0.042 - 0.008*fem)*m*s, (0.024 - 0.004*fem)*m*s, tag=piel, k=0.045)   # trapecio
+        E.region = "brazo_" + ("L" if sx > 0 else "R")     # el deltoide se mueve con el brazo
+        E.elip(h + V(sx*(0.0 - 0.008*fem), 0.0, -0.028 - 0.008*fem) * s, ((0.053 - 0.002*ma)*m*hom_w*s, (0.054 + 0.002*ma)*m*af*s, (0.066 + 0.0*ma)*s), tag=piel, k=0.065)      # deltoide
+        E.region = "torso"
     E.region = "cuello"
-    E.cono(cu + V(0, 0.01, -0.045) * s, cu + V(0, -0.005, 0.085) * s, 0.056*min(m, 1.2)*s, 0.047*s, tag=piel, k=0.03)
+    E.cono(cu + V(0, 0.012, -0.05) * s, cu + V(0, -0.005, 0.085) * s, (0.068 - 0.014*fem)*min(m, 1.2)*s, (0.054 - 0.01*fem)*s, tag=piel, k=0.035)
     E.region = "craneo"
-    E.elip(ca + V(0, 0.012, 0.025) * s, (0.077*s, 0.096*s, 0.098*s), tag=piel, k=0.03)                # cráneo
+    E.elip(ca + V(0, 0.012, 0.028) * s, (0.072*s, 0.094*s, 0.102*s), tag=piel, k=0.03)                # cráneo
     E.region = "cara"
-    E.elip(ca + V(0, -0.024, -0.034) * s, (0.053*s, 0.058*s, 0.064*s), tag=piel, k=0.03)            # mandíbula (más angosta que el cráneo)
+    E.elip(ca + V(0, -0.024, -0.036) * s, (0.05*s, 0.058*s, 0.066*s), tag=piel, k=0.03)            # mandíbula (más angosta que el cráneo)
     E.elip(ca + V(0, -0.054, -0.086) * s, (0.022*s, 0.021*s, 0.019*s), tag=piel, k=0.025)             # barbilla
     for sx in (1, -1):
-        E.elip(ca + V(sx*0.077, 0.012, -0.005) * s, (0.01*s, 0.022*s, 0.031*s), tag=piel, k=0.008)      # orejas
+        E.elip(ca + V(sx*0.07, 0.012, -0.008) * s, (0.0075*s, 0.015*s, 0.023*s), tag=piel, k=0.01)      # orejas
         E.elip(ca + V(sx*0.043, -0.052, -0.012) * s, (0.017*s, 0.018*s, 0.014*s), tag=piel, k=0.018)    # pómulos discretos
     # brazos
     for lado, sx in (("L", 1), ("R", -1)):
         h, co, mu = (np.array(J[k + "_" + lado]) for k in ("hombro", "codo", "muneca"))
         ua = co - h; ua /= np.linalg.norm(ua); Mu = eje_a_matriz(ua, V(0, -1, 0))
         E.region = "brazo_" + lado
-        E.cono(h + ua*0.01, co, 0.046*m*s, 0.034*m*s, tag=piel, k=0.03)
-        E.elip(h + (co - h)*0.55 + V(0, -0.012, 0)*s, (0.07*s, 0.034*m*s, 0.032*m*s), tag=piel, k=0.03, M=Mu)   # bíceps
-        E.elip(h + (co - h)*0.45 + V(0, 0.014, 0)*s, (0.08*s, 0.03*m*s, 0.034*m*s), tag=piel, k=0.03, M=Mu)     # tríceps
+        E.cono(h + ua*0.01, co, 0.045*m*af*am*s, 0.034*m*af*am*s, tag=piel, k=0.035)
+        E.elip(h + (co - h)*0.55 + V(0, -0.014, 0)*s, (0.08*s, 0.04*m*af*am*s, 0.038*m*af*am*s), tag=piel, k=0.035, M=Mu)   # bíceps
+        E.elip(h + (co - h)*0.42 + V(0, 0.016, 0)*s, (0.09*s, 0.036*m*af*am*s, 0.04*m*af*am*s), tag=piel, k=0.035, M=Mu)     # tríceps
         fa = mu - co; fa /= np.linalg.norm(fa); Mf = eje_a_matriz(fa, V(0, -1, 0))
         E.region = "antebrazo_" + lado
-        E.cono(co, mu, 0.036*m*s, 0.024*m*s, tag=piel, k=0.025)
-        E.elip(co + (mu - co)*0.28, (0.07*s, 0.036*m*s, 0.03*m*s), tag=piel, k=0.03, M=Mf)                       # antebrazo
-    # piernas
+        E.cono(co, mu, 0.04*m*af*am*s, 0.026*m*af*am*s, tag=piel, k=0.03)
+        E.elip(co + (mu - co)*0.28, (0.08*s, 0.044*m*af*am*s, 0.035*m*af*am*s), tag=piel, k=0.035, M=Mf)                     # antebrazo
+    # piernas: muslos que casi se tocan arriba, rodilla limpia, pantorrilla marcada
     for lado, sx in (("L", 1), ("R", -1)):
         cd, ro, tb = (np.array(J[k + "_" + lado]) for k in ("cad", "rod", "tob"))
         E.region = "muslo_" + lado
-        E.cono(cd + V(sx*0.004, 0, 0.02)*s, ro + V(0, 0, 0.03)*s, 0.074*m*cad_w*s, 0.052*m*s, tag=piel, k=0.05)
         th = ro - cd; th /= np.linalg.norm(th); Mt = eje_a_matriz(th, V(0, -1, 0))
-        E.elip(cd + (ro - cd)*0.42 + V(0, -0.02, 0)*s, (0.15*s, 0.055*m*s, 0.06*m*s), tag=piel, k=0.04, M=Mt)       # cuádriceps
-        E.elip(cd + (ro - cd)*0.38 + V(-sx*0.012, 0.015, 0)*s, (0.12*s, 0.042*m*s, 0.045*m*s), tag=piel, k=0.04, M=Mt)  # aductores
-        E.elip(cd + (ro - cd)*0.8 + V(-sx*0.012, -0.012, 0)*s, (0.075*s, 0.04*m*s, 0.042*m*s), tag=piel, k=0.035, M=Mt)  # vasto interno, sobre la rodilla
+        E.cono(cd + V(-sx*0.008, 0, 0.02)*s, ro + V(0, 0, 0.0)*s, (0.064 + 0.02*fem)*m*s, (0.046 + 0.0*ma)*m*lf*s, tag=piel, k=0.035)
+        E.elip(cd + V(sx*0.032, 0.008, -0.07)*s, ((0.056 + 0.014*fem)*m*s, (0.062 + 0.008*fem)*m*s, 0.12*s), tag=piel, k=0.05)   # muslo alto (une cadera y pierna)
+        E.elip(cd + (ro - cd)*0.36 + V(0, -0.02, 0)*s, (0.17*s, (0.052 + 0.002*ma)*m*lf*s, (0.056 + 0.002*ma)*m*lf*s), tag=piel, k=0.035, M=Mt)            # cuádriceps
+        E.elip(cd + (ro - cd)*0.35 + V(-sx*0.006, 0.012, 0)*s, (0.15*s, 0.044*m*lf*s, 0.05*m*lf*s), tag=piel, k=0.035, M=Mt)     # aductores
+        E.elip(cd + (ro - cd)*0.45 + V(0, 0.03, 0)*s, (0.16*s, 0.044*m*lf*s, 0.05*m*lf*s), tag=piel, k=0.035, M=Mt)               # isquiotibiales
+        E.elip(cd + (ro - cd)*0.8 + V(-sx*0.014, -0.012, 0)*s, (0.08*s, 0.038*m*s, 0.04*m*s), tag=piel, k=0.06, M=Mt)   # vasto interno
         E.region = "pierna_" + lado
-        E.elip(ro + V(0, -0.014, 0.008)*s, (0.036*m*s, 0.03*m*s, 0.04*s), tag=piel, k=0.03)                         # rodilla
-        E.cono(ro + V(0, 0, 0.02)*s, tb + V(0, 0, 0.01)*s, 0.046*m*s, 0.025*m*s, tag=piel, k=0.035)
-        E.elip(ro + (tb - ro)*0.27 + V(0, 0.02, 0)*s, (0.045*m*s, 0.044*m*s, 0.105*s), tag=piel, k=0.045)         # pantorrilla
-        E.elip(tb + V(0, 0, 0.005)*s, (0.03*s, 0.035*s, 0.03*s), tag=piel, k=0.02)                               # tobillo
+        E.elip(ro + V(0, -0.01, 0.005)*s, (0.04*m*lf*s, 0.036*m*lf*s, 0.05*s), tag=piel, k=0.06)                         # rodilla
+        E.cono(ro + V(0, 0, 0.0)*s, tb + V(0, 0, 0.01)*s, (0.042 + 0.002*fem)*m*lf*s, (0.024 + 0.0*fem)*m*lf*s, tag=piel, k=0.05)
+        E.elip(ro + (tb - ro)*0.28 + V(0, 0.018, 0)*s, ((0.047 + 0.003*fem + 0.003*ma)*m*lf*s, (0.054 + 0.004*ma)*m*lf*s, 0.125*s), tag=piel, k=0.06)           # pantorrilla
+        E.elip(tb + V(0, 0, 0.0)*s, (0.026*s, 0.03*s, 0.03*s), tag=piel, k=0.03)                                 # tobillo
 
 def pie_descalzo(E, J, lado, s=1, tag="piel"):
+    """Pie plano y ancho (talón, empeine, dedos), no un tubo."""
     E.region = "pie_" + lado
     tb, pu = np.array(J["tob_" + lado]), np.array(J["punta_" + lado])
-    E.elip(tb + V(0, 0.015, -0.045)*s, (0.033*s, 0.04*s, 0.03*s), tag=tag, k=0.02)
-    E.cono(tb + V(0, 0.0, -0.05)*s, pu + V(0, 0.02, 0.0)*s, 0.03*s, 0.025*s, tag=tag, k=0.03)
+    d = pu - tb; d[2] = 0; d /= np.linalg.norm(d)
+    lv = np.cross(d, V(0, 0, 1)); M = np.stack([lv, d, V(0, 0, 1)], 1)
+    E.elip(tb + V(0, 0.03, -0.056)*s, (0.03*s, 0.04*s, 0.03*s), tag=tag, k=0.02)                      # talón
+    medio = tb + (pu - tb)*0.45; medio[2] = 0.03*s
+    E.elip(medio, (0.042*s, np.linalg.norm((pu - tb)[:2])*0.62, 0.03*s), tag=tag, k=0.03, M=M)         # empeine y planta
+    p_ = pu + d*0.012*s; p_[2] = 0.019*s
+    E.elip(p_, (0.046*s, 0.036*s, 0.019*s), tag=tag, k=0.025, M=M)                                    # dedos
 
 def zapato(E, J, lado, s=1, tag="zapato", suela="suela", alto=False, tenis=True):
     E.region = "pie_" + lado

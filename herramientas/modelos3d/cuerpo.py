@@ -10,10 +10,10 @@ def limpiar():
 
 def articulaciones(P):
     """Posiciones de reposo (pose A). P: s escala, an ancho de hombros, ll largo piernas, lb largo brazos, lt torso."""
-    s, an, ll, lb, lt = P.get("s",1), P.get("an",1), P.get("ll",1), P.get("lb",1), P.get("lt",1)
+    s, an, ll, lb, lt = P.get("s",1), P.get("an",1), P.get("ll",1)*1.06, P.get("lb",1), P.get("lt",1)*0.95   # piernas largas como en la referencia
     tob = 0.085; rod = tob + 0.42*ll; cad = rod + 0.43*ll
-    pel = cad + 0.04; cin = cad + 0.13; pecho = cin + 0.2*lt; hom = cin + 0.33*lt
-    cue = hom + 0.055; cab = cue + 0.15
+    pel = cad + 0.04; cin = cad + 0.13; pecho = cin + 0.2*lt; hom = cin + 0.35*lt
+    cue = hom + 0.042; cab = cue + 0.15
     ang = math.radians(P.get("abrir_brazo", 38))     # pose A: brazo a 38° de la vertical
     d = Vector((math.sin(ang), 0, -math.cos(ang)))
     J = {}
@@ -21,15 +21,15 @@ def articulaciones(P):
     J["cadera"] = Vector((0, 0, pel)); J["cintura"] = Vector((0, 0, cin)); J["pecho"] = Vector((0, 0, pecho))
     J["cuello"] = Vector((0, 0, cue)); J["cabeza"] = Vector((0, 0, cab)); J["coronilla"] = Vector((0, 0, cab + 0.11))
     for lado, sx in (("L", 1), ("R", -1)):
-        h = Vector((sx*0.175*an, 0.01, hom))
+        h = Vector((sx*(0.165 + 0.006*(1 - P.get('fem', 0)))*an, 0.01, hom))
         dd = Vector((sx*d.x, 0, d.z))
         J["hombro_"+lado] = h
         J["codo_"+lado] = h + dd*0.285*lb
         J["muneca_"+lado] = J["codo_"+lado] + dd*0.255*lb
         J["dedos_"+lado] = J["muneca_"+lado] + dd*0.17*lb
         J["clav_"+lado] = Vector((sx*0.03, 0, hom - 0.01))
-        J["cad_"+lado] = Vector((sx*0.098*an, 0, cad))
-        J["rod_"+lado] = Vector((sx*0.1*an, -0.005, rod))
+        J["cad_"+lado] = Vector((sx*0.082*an, 0, cad))
+        J["rod_"+lado] = Vector((sx*0.094*an, -0.005, rod))
         J["tob_"+lado] = Vector((sx*0.104*an, 0.01, tob))
         J["punta_"+lado] = Vector((sx*0.115*an, -0.15, 0.025))
     return {k: v*s for k, v in J.items()}

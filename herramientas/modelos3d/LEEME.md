@@ -41,3 +41,7 @@ trapeador, gas del Caminante, ondas del grito de Eco y el escupitajo de ácido d
 Son mallas pegadas a huesos `FX_*` hijos de la raíz; la animación les da posición, giro y escala (escala casi
 cero = oculto). El visor deja fuera del encuadre las mallas que empiezan con `fx`. No van a la versión de Roblox:
 allá conviene rehacerlos con ParticleEmitter y Beam.
+
+## Comparar el cuerpo base con una referencia
+- `pruebas/comparar_grande.py salida.png`: renderiza el cuerpo base femenino y masculino de frente y de espalda. Variables: `CONTRA=1` pose con el peso en una pierna, `MALLA=2` cuadrícula de cuadros solo para presentar, `PIER`/`ABR` apertura de piernas y brazos.
+- `pruebas/superponer.py` y `pruebas/anchos2.py`: encima la silueta y miden anchos altura por altura contra la imagen de referencia.

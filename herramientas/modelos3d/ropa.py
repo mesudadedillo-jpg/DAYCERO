@@ -154,14 +154,14 @@ def falda_bata(E, J, tag, s=1.0, largo=0.38, rota=0.0, rnd=None):
         th = _n(ro - cd)
         for ang in (-60, 0, 70, 130):  # frente-lado, lado, atrás-lado, atrás
             a = np.radians(ang)
-            off = V(sx*np.cos(a)*0.11, np.sin(a)*0.11, 0)*s
-            if ang == -60: off = V(sx*0.07, -0.1, 0)*s
+            off = V(sx*np.cos(a)*0.088, np.sin(a)*0.088, 0)*s
+            if ang == -60: off = V(sx*0.058, -0.085, 0)*s
             L = largo*s*(1 - rota*rnd.uniform(0, 0.6))
             c = cd + off + th*(L/2 - 0.02*s)
             nrm = _n(V(off[0], off[1], 0))
             tan = np.cross(V(0, 0, 1), nrm)
             M = np.stack([tan, nrm, -th], 1)
-            E.caja(c, (0.12*s, 0.012*s, L), tag=tag, k=0.012, redondeo=0.005, M=M, prioridad=0.006)
+            E.caja(c, (0.105*s, 0.012*s, L), tag=tag, k=0.016, redondeo=0.006, M=M, prioridad=0.006)
 
 
 # ------------------------------------------------------------------ equipo de protección

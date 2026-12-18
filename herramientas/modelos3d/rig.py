@@ -15,6 +15,9 @@ for L, X in (("L", "Left"), ("R", "Right")):
     CAND["pierna_" + L] = [X + "LowerLeg", X + "UpperLeg", X + "Foot"]
     CAND["pie_" + L] = [X + "Foot", X + "LowerLeg"]
 
+# el costado del pecho casi no sigue al brazo (que no se hunda la axila); el deltoide se apoya en el torso
+FACTOR = {("torso", "UpperArm"): 0.3, ("brazo", "UpperTorso"): 2.0, ("pelvis", "UpperLeg"): 0.35, ("torso", "LowerTorso"): 1.5}
+
 def dist_segmento(P, a, b):
     ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
     return np.linalg.norm(P - (a + np.outer(t, ab)), axis=1)
@@ -24,7 +27,20 @@ def pesos(P, regiones, huesos, potencia=7.0, maximo=4):
     nombres = [h for h in huesos if h != "HumanoidRootPart"]
     D = np.stack([dist_segmento(P, np.array(huesos[h][0]), np.array(huesos[h][1])) for h in nombres], 1)
     W = 1.0 / np.maximum(D, 0.004) ** potencia
+    # piernas y brazos no jalan lo que queda 'antes' de su articulación (la cintura no se dobla con el muslo)
+    for j, h in enumerate(nombres):
+        if not (h.endswith("UpperLeg") or h.endswith("UpperArm")): continue
+        a_, b_ = np.array(huesos[h][0]), np.array(huesos[h][1]); ab = b_ - a_
+        antes = np.clip(-((P - a_) @ ab) / np.linalg.norm(ab), 0, None)
+        W[:, j] *= np.exp(-(antes / 0.045) ** 2)
     mask = np.zeros_like(W)
+    # lo de 'brazo' que queda hacia adentro del hombro (axila, espalda) se pesa como torso: sin pliegues al bajar los brazos
+    regiones = list(regiones)
+    for lado, X in (("L", "Left"), ("R", "Right")):
+        if X + "UpperArm" not in huesos: continue
+        hx = abs(huesos[X + "UpperArm"][0][0])
+        for i, r in enumerate(regiones):
+            if r == "brazo_" + lado and abs(P[i, 0]) < hx - 0.015: regiones[i] = "torso"
     for i, r in enumerate(regiones):
         if r.startswith("dedo_"):
             X = "Left" if r[5] == "L" else "Right"
@@ -33,8 +49,14 @@ def pesos(P, regiones, huesos, potencia=7.0, maximo=4):
         else:
             cand = CAND.get(r, nombres)
         for h in cand:
-            if h in nombres: mask[i, nombres.index(h)] = 1
+            if h in nombres: mask[i, nombres.index(h)] = FACTOR.get((r.split('_')[0], 'UpperArm' if h.endswith('UpperArm') else 'UpperLeg' if h.endswith('UpperLeg') else h), 1.0)
     W *= mask
+    # en el torso, el brazo solo jala cerca del hombro (axila limpia, sin bulto en las costillas)
+    reg_arr = np.array(regiones, dtype=object)
+    for j, h in enumerate(nombres):
+        if not h.endswith("UpperArm"): continue
+        dh = np.linalg.norm(P - np.array(huesos[h][0]), axis=1)
+        W[:, j] = np.where(reg_arr == "torso", W[:, j] * np.exp(-(dh / 0.08) ** 2), W[:, j])
     W[W.sum(1) == 0] = 1.0 / np.maximum(D[W.sum(1) == 0], 0.004) ** potencia
     # quedarse con los 'maximo' más grandes
     orden = np.argsort(-W, 1)
