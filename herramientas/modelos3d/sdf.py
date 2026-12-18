@@ -25,6 +25,7 @@ class Prim:
         self.cortes = kw.pop("cortes", None) or []
         self.region = kw.pop("region", None)
         self.prioridad = kw.pop("prioridad", 0.0)
+        self.hueco = kw.pop("hueco", 0.0)          # >0: solo una cáscara de ese grosor (tela suelta)
         self.aabb = self._aabb()
 
     def _aabb(self):
@@ -47,6 +48,7 @@ class Prim:
 
     def dist(self, p):
         d = self._dist(p)
+        if self.hueco: d = np.abs(d) - self.hueco
         for (q, n) in self.cortes:   # conserva el lado donde (p-q)·n < 0
             d = np.maximum(d, (p - np.asarray(q)) @ np.asarray(n))
         return d
@@ -140,14 +142,15 @@ class Escultura:
         return nuevas
 
     # --- primitivas ---
-    def cono(self, a, b, ra, rb=None, tag="piel", k=0.02, op="union", cortes=None, prioridad=0.0):
+    def cono(self, a, b, ra, rb=None, tag="piel", k=0.02, op="union", cortes=None, prioridad=0.0, hueco=0.0):
         rb = ra if rb is None else rb
         a = np.array(a, float); b = np.array(b, float)
         if np.linalg.norm(b - a) < 1e-5: b = a + np.array([0, 0, 1e-4])
-        return self._add("cono", tag, k, a=a, b=b, ra=ra, rb=rb, op=op, cortes=cortes, prioridad=prioridad)
+        return self._add("cono", tag, k, a=a, b=b, ra=ra, rb=rb, op=op, cortes=cortes, prioridad=prioridad, hueco=hueco)
 
-    def tubo(self, P, RX, RY, X, tag="piel", k=0.02, op="union", cortes=None, prioridad=0.0):
-        return self._add("tubo", tag, k, P=np.asarray(P, float), RX=np.asarray(RX, float), RY=np.asarray(RY, float), X=np.asarray(X, float), op=op, cortes=cortes, prioridad=prioridad)
+    def tubo(self, P, RX, RY, X, tag="piel", k=0.02, op="union", cortes=None, prioridad=0.0, hueco=0.0, region=None):
+        kw = dict(region=region) if region else {}
+        return self._add("tubo", tag, k, P=np.asarray(P, float), RX=np.asarray(RX, float), RY=np.asarray(RY, float), X=np.asarray(X, float), op=op, cortes=cortes, prioridad=prioridad, hueco=hueco, **kw)
 
     def elip(self, c, r, tag="piel", k=0.02, M=None, op="union", cortes=None, prioridad=0.0):
         r = (r, r, r) if np.isscalar(r) else r

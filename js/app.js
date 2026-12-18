@@ -451,13 +451,16 @@
     if (!cont) return;
     Promise.all([import("./taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
       if (!document.body.contains(cont)) return;
+      // al abrir un modelo empieza quieto (reposo o motor apagado); desde ahí se eligen sus animaciones
+      const inicial = m.nombres && m.nombres.reposo ? "reposo" : m.nombres && m.nombres.motor_apagado ? "motor_apagado" : m.inicial;
       const visor = mod.montar(cont, {
-        archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
+        archivo, inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
+        avance: m.avance || (m.grupo === "maquinas" ? "x" : "z"),
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
         listo: (anims) => {
           const caja = $("#visor-anims");
           if (!caja) return;
-          caja.innerHTML = anims.map((a) => `<button class="chip ${a === m.inicial ? "activo" : ""}" data-anim="${esc(a)}">${esc(m.nombres[a] || a)}</button>`).join("");
+          caja.innerHTML = anims.map((a) => `<button class="chip ${a === inicial ? "activo" : ""}" data-anim="${esc(a)}">${esc(m.nombres[a] || a)}</button>`).join("");
           caja.onclick = (ev) => {
             const b = ev.target.closest("[data-anim]");
             if (!b) return;

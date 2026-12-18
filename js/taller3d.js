@@ -48,6 +48,7 @@ export function montar(cont, op) {
   escena.add(piso, rejilla);
 
   let mezclador = null, accion = null, velocidad = 0, vivo = true;
+  const eje = op.avance === "x" ? "x" : "z";
   const reloj = new THREE.Clock();
 
   function ajustar() {
@@ -103,7 +104,8 @@ export function montar(cont, op) {
   r.setAnimationLoop(() => {
     const dt = Math.min(reloj.getDelta(), 0.1);
     if (mezclador) mezclador.update(dt);
-    rejilla.position.x = (rejilla.position.x - velocidad * dt) % 1; // el piso corre como cinta
+    // el piso corre como cinta hacia atrás del modelo: las personas miran hacia +Z; el Arañoide y el camión, hacia +X
+    rejilla.position[eje] = (rejilla.position[eje] - velocidad * dt) % 1;
     ctl.update();
     r.render(escena, cam);
   });

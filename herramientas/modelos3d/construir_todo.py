@@ -113,7 +113,7 @@ if __name__ == "__main__":
     R = construir_elenco()
     ids = args or sorted(R)
     resumen = {}
-    ruta_res = f"{OUT}/resumen.json"
+    ruta_res = os.environ.get("RESUMEN", f"{OUT}/resumen.json")
     if os.path.exists(ruta_res): resumen = json.load(open(ruta_res))
     for cid in ids:
         try:

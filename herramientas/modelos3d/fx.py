@@ -15,7 +15,7 @@ ADELANTE = Vector((0, -1, 0))
 def mfx(nombre):
     T = {
         "fx_polvo": ((0.95, 0.96, 0.97), 0.9, 0.0, (0.95, 0.96, 1.0, 0.6), 0.55),
-        "fx_estela": ((0.86, 0.93, 1.0), 0.3, 0.0, (0.8, 0.9, 1.0, 2.0), 0.42),
+        "fx_estela": ((0.86, 0.93, 1.0), 0.3, 0.0, (0.8, 0.9, 1.0, 1.4), 0.26),   # tenue: que no parezca otra arma
         "fx_chispa": ((1.0, 0.86, 0.45), 0.3, 0.0, (1.0, 0.8, 0.35, 7.0), None),
         "fx_chispa_cian": ((0.5, 0.95, 1.0), 0.3, 0.0, (0.4, 0.95, 1.0, 7.0), None),
         "fx_garra": ((0.45, 0.01, 0.03), 0.4, 0.0, (0.9, 0.04, 0.04, 3.0), 0.85),
@@ -36,6 +36,8 @@ def mfx(nombre):
         "fx_goma": ((0.95, 0.5, 0.55), 0.7, 0.0, None, None),
         "fx_lata": ((0.75, 0.76, 0.78), 0.3, 1.0, None, None),
         "fx_tierra": ((0.62, 0.58, 0.52), 0.95, 0.0, (0.3, 0.28, 0.25, 0.2), 0.55),
+        "fx_blanco": ((0.93, 0.92, 0.88), 0.85, 0.0, None, None),
+        "fx_rojo_mate": ((0.72, 0.06, 0.06), 0.75, 0.0, None, None),
     }
     c, r, me, em, al = T[nombre]
     return mat(nombre, c, r, me, emision=em, alfa=al)
@@ -157,7 +159,7 @@ class Estela(Efecto):
             tip = lugar(rig, s, self.donde)
             hb = {"puno_R": "RightHand", "puno_L": "LeftHand"}.get(self.donde, self.donde)
             base = s[0][hb]                                  # muñeca o tobillo
-            inner = tip + (base - tip) * self.get("ancho", 0.45)
+            inner = tip + (base - tip) * self.get("ancho", 0.28)
             pts.append((t, tip, inner, adelante(s)))
         self.pts = pts
         # 4 tramos, cada uno con su centro
@@ -172,7 +174,7 @@ class Estela(Efecto):
         out = {}
         for q, (seg, c) in enumerate(self.tramos):
             t_on = seg[min(3, len(seg) - 1)][0]
-            vida = self.get("vida", 0.13)
+            vida = self.get("vida", 0.09)
             u = (k - t_on) / vida
             if u < 0 or u > 1: S = OCULTO
             else: S = 1.0 if u < 0.4 else max(OCULTO, 1 - (u - 0.4)/0.6)
@@ -256,40 +258,72 @@ class Bocanada(Efecto):
         return [(self.huesos[0], p)]
 
 # ---------------------------------------------------------------- lápices de la ballesta
+DIANA_D = 2.6     # distancia de la diana de práctica de Vale
+DIANA_Z = 1.2     # altura del centro de la diana
+
 class Lapices(Efecto):
+    """Tres lápices que salen de la ballesta y se quedan clavados en la diana."""
     n_huesos = 3
     def preparar(self, rig, fn, snaps, n):
         s = snaps[min(n, round(self.t*n))]
         f = adelante(s)
         self.O = mano(rig, s, "RightHand") + f*0.45 + Vector((0, 0, 0.04))
-        self.dirs = [(Matrix.Rotation(math.radians(a), 3, "Z") @ f).normalized() for a in (0, 7, -7)]
+        C = mano(rig, s, "RightHand") + f*(0.45 + DIANA_D); C.z = DIANA_Z      # centro de la diana
+        lado = Vector((-f.y, f.x, 0)).normalized()
+        blancos = [C + Vector((0, 0, 0.03)), C + lado*0.09 - Vector((0, 0, 0.05)), C - lado*0.08 + Vector((0, 0, 0.1))]
+        self.dirs = [(b - self.O).normalized() for b in blancos]
+        self.dist = [(b - self.O).length + 0.01 for b in blancos]   # la punta se entierra un poco
         self.dur_s = n / 30.0
     def cuadro(self, i, n, snaps):
         k = i/n; out = {}
+        v = 9.0
         for j, d in enumerate(self.dirs):
-            t0 = self.t + 0.015*j
+            t0 = self.t + 0.06*j                  # uno tras otro
             dt = (k - t0) * self.dur_s
-            if dt < 0 or dt > 0.4:
+            if dt < 0 or k > 0.97:
                 out[self.huesos[j]] = (self.O, apuntar(d), OCULTO); continue
-            v = 9.0
-            P = self.O + d*v*dt + Vector((0, 0, -2.0*dt*dt))
-            out[self.huesos[j]] = (P, apuntar(d + Vector((0, 0, -0.4*dt))), 1.8 if dt < 0.33 else max(OCULTO, 1.8*(0.4 - dt)/0.07))
+            llega = self.dist[j]/v
+            tt = min(dt, llega)                   # al llegar a la diana se queda clavado
+            P = self.O + d*v*tt                   # la punta va a la cara de la diana (centro del lápiz 0.156 detrás)
+            P = P - d*0.156*min(1.0, tt/llega)
+            temblor = 0.0 if dt < llega else 4.0*math.exp(-(dt - llega)*18)*math.sin((dt - llega)*90)
+            out[self.huesos[j]] = (P, apuntar(d) @ Matrix.Rotation(math.radians(temblor), 3, "X"), 1.8)
         return out
     def mallas(self, H):
         H = Vector(H); res = []
         for j in range(3):
             p = Pieza("fx_lapiz", self.huesos[j])
-            L = 0.19
             a = H + Vector((0, 0.09, 0)); b = H + Vector((0, -0.07, 0))
             p.cil(a, b, 0.0042, mfx("fx_lapiz"), segs=6)                                   # cuerpo hexagonal
             p.cil(b, b + Vector((0, -0.022, 0)), 0.0042, mfx("fx_madera"), segs=6, r2=0.0012)  # punta de madera
             p.cil(b + Vector((0, -0.022, 0)), b + Vector((0, -0.028, 0)), 0.0012, mfx("fx_grafito"), segs=6, r2=0.0002)
             p.cil(a, a + Vector((0, 0.012, 0)), 0.0045, mfx("fx_lata"), segs=10)              # casquillo
             p.cil(a + Vector((0, 0.012, 0)), a + Vector((0, 0.024, 0)), 0.0042, mfx("fx_goma"), segs=10)
-            for q in range(4):                                                               # estela de aire
-                p.cil(a + Vector((0, 0.03 + 0.03*q, 0)), a + Vector((0, 0.06 + 0.03*q, 0)), 0.003*(1 - q*0.2), mfx("fx_estela"), segs=5)
             res.append((self.huesos[j], p))
         return res
+
+class Diana(Efecto):
+    """Diana de práctica que aparece frente a Vale para el tiro."""
+    n_huesos = 1
+    def preparar(self, rig, fn, snaps, n):
+        s = snaps[min(n, round(self.t*n))]
+        f = adelante(s)
+        P = mano(rig, s, "RightHand") + f*(0.45 + DIANA_D); P.z = DIANA_Z; self.P = P; self.f = f
+    def cuadro(self, i, n, snaps):
+        k = i/n
+        S = ventana(k, 0.04, 0.99, entrada=0.12, salida=0.04)
+        return {self.huesos[0]: (self.P, yaw_a(self.f), max(OCULTO, min(1.0, S*1.6)))}
+    def mallas(self, H):
+        H = Vector(H); p = Pieza("fx_diana", self.huesos[0])
+        anillos = [(0.32, "fx_blanco"), (0.26, "fx_rojo_mate"), (0.2, "fx_blanco"), (0.14, "fx_rojo_mate"), (0.08, "fx_blanco"), (0.035, "fx_rojo_mate")]
+        for q, (r, mt) in enumerate(anillos):    # la cara mira hacia Vale (+Y local)
+            p.cil(H + Vector((0, 0.002*q, 0)), H + Vector((0, -0.04, 0)), r, mfx(mt), segs=40)
+        p.cil(H + Vector((0, -0.04, 0)), H + Vector((0, -0.06, 0)), 0.33, mfx("fx_madera"), segs=40)   # respaldo de paja
+        base = H + Vector((0, -0.05, -0.3))
+        for a in (-35, 35, 180):                  # tripié
+            pie = Vector((base.x + math.sin(math.radians(a))*0.35, base.y - math.cos(math.radians(a))*0.25 - 0.05, H.z - DIANA_Z))   # llega al piso
+            p.cil(base, pie, 0.014, mfx("fx_madera"), segs=8)
+        return [(self.huesos[0], p)]
 
 # ---------------------------------------------------------------- polvo en el piso
 class PolvoSuelo(Efecto):
@@ -642,7 +676,7 @@ def efectos_de(kind, rec):
         "embestida_hombro": lambda: [I(donde="hombro", t=0.5, tam=1.2), PolvoSuelo(donde="pie", t=0.5)],
         "patada_frontal": lambda: [E(donde="RightFoot", a=0.25, b=0.44, ancho=0.3), I(donde="RightFoot", t=0.42)],
         "patada_lateral": lambda: [E(donde="RightFoot", a=0.25, b=0.47, ancho=0.3), I(donde="RightFoot", t=0.45)],
-        "disparar": lambda: [Lapices(t=0.53), I(donde="manos", t=0.53, tam=0.45, anillo=False, avance=0.4)],
+        "disparar": lambda: [Diana(t=0.53), Lapices(t=0.53), I(donde="manos", t=0.53, tam=0.45, anillo=False, avance=0.4)],
         "chorro": lambda: [Chorro(a=0.15, b=0.88)],
         "golpe_extintor": lambda: [E(donde="RightHand", a=0.3, b=0.5), I(donde="RightHand", t=0.5, tam=1.1), Bocanada(donde="RightHand", t=0.5)],
         "pinchar": lambda: [E(donde="RightHand", a=0.3, b=0.46, ancho=0.6, vida=0.1), I(donde="RightHand", t=0.45, tam=0.45, mat="fx_chispa_cian", anillo=False)],
@@ -682,9 +716,13 @@ def plan(rec):
         if efs: out[clip] = efs
     return out, huesos
 
-def canales(rig, hueso, P, Q, S, T):
-    """Convierte (P, Q, S) del mundo en loc/rot/escala locales del hueso FX (hijo directo de la raíz)."""
+def canales(rig, hueso, P, Q, S, T, Gr=None):
+    """Convierte (P, Q, S) del mundo en loc/rot/escala locales del hueso FX (hijo directo de la raíz).
+    Gr: rotación posada de la raíz (cuando el cuerpo entero gira), para no girar el efecto dos veces."""
     R0 = rig.rest[hueso]; H = rig.cab[hueso]
-    loc = R0.inverted() @ (Vector(P) - Vector(T) - H)
-    rot = (R0.inverted() @ Q @ R0).to_quaternion()
+    if Gr is None: Gr = Matrix.Identity(3)
+    C = rig.cab[rig.orden[0]]
+    Gi = Gr.inverted()
+    loc = R0.inverted() @ (Gi @ (Vector(P) - Vector(T) - C) - (H - C))
+    rot = (R0.inverted() @ Gi @ Q @ R0).to_quaternion()
     return loc, rot, S

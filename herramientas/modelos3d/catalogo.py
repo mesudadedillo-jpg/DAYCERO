@@ -67,7 +67,7 @@ for m in datos:
     hab = HABILIDAD.get(m["familia"])
     m["ficha"] = [f for f in m.get("ficha", []) if f[0] != "Habilidad en el juego"] + ([["Habilidad en el juego", hab]] if hab else [])
     m["velocidades"] = r["velocidades"]
-    m["inicial"] = "caminar"
+    m["inicial"] = "reposo"   # cada personaje aparece quieto al abrirlo
     n += 1
 open(RUTA, "w").write(cab + json.dumps(datos, ensure_ascii=False, indent=0) + ";\n")
 print("actualizados", n)

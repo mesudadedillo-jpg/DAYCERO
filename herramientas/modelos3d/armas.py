@@ -6,6 +6,8 @@ from props import Pieza, marco_agarre, marco_hueso
 import bpy
 
 def T(x, y, z): return Matrix.Translation(Vector((x, y, z)))
+# hoja en el plano del mango: largo sobre el mango (Z), filo hacia -Y (el lado que pega al picar), grosor en X
+HOJA = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 def Rx(a): return Matrix.Rotation(math.radians(a), 4, "X")
 def Ry(a): return Matrix.Rotation(math.radians(a), 4, "Y")
 def Rz(a): return Matrix.Rotation(math.radians(a), 4, "Z")
@@ -35,7 +37,7 @@ def guillotina(J, l="R", caida=0.3):
         z = -0.06 + i*0.0072
         p.toro((0, 0, z), 0.0125, 0.0034, "cinta", M=G, segs=14, anillo=6)
     p.caja((0, 0, 0.0), (0.012, 0.022, 0.12), "acero", M=G)
-    p.prisma([(-0.011, 0.0), (0.03, 0.0), (0.042, 0.32), (0.0, 0.36), (-0.011, 0.34)], -0.0015, 0.0015, "cromo", M=G @ Ry(90) @ Rz(90) @ T(0, 0.06, 0) if False else G @ T(0, 0, 0.06) @ Rx(-90) @ Rz(90))
+    p.prisma([(-0.011, 0.0), (0.03, 0.0), (0.042, 0.32), (0.0, 0.36), (-0.011, 0.34)], -0.0015, 0.0015, "cromo", M=G @ T(0, 0.016, 0.06) @ HOJA)
     p.caja((0, 0.004, 0.2), (0.004, 0.05, 0.28), "acero", M=G) if False else None
     return p
 
@@ -83,7 +85,7 @@ def machete(J, l="R", caida=0.2):
     G = marco_agarre(J, l, caida); p = Pieza("machete", hueso_mano(l))
     p.caja((0, 0, 0.0), (0.022, 0.03, 0.13), "madera", M=G, bisel=0.006)
     for z in (-0.04, 0.0, 0.04): p.cil((-0.012, 0, z), (0.012, 0, z), 0.004, "laton", M=G, segs=8)
-    p.prisma([(0.0, 0.0), (0.045, 0.0), (0.055, 0.38), (0.028, 0.5), (0.0, 0.42)], -0.0015, 0.0015, "acero", M=G @ T(0, -0.01, 0.065) @ Rx(-90) @ Rz(90))
+    p.prisma([(0.0, 0.0), (0.045, 0.0), (0.055, 0.38), (0.028, 0.5), (0.0, 0.42)], -0.0015, 0.0015, "acero", M=G @ T(0, 0.02, 0.065) @ HOJA)
     p.caja((0.0, 0.03, 0.09), (0.002, 0.03, 0.02), "blanco", M=G)                                # etiqueta del precio
     return p
 
@@ -99,15 +101,15 @@ def barreta(J, l="R", caida=0.3):
 def hacha(J, l="R", caida=0.35):
     G = marco_agarre(J, l, caida); p = Pieza("hacha", hueso_mano(l))
     p.cil((0, 0, -0.08), (0, 0, 0.3), 0.014, "madera", M=G, segs=12)
-    p.prisma([(-0.02, -0.03), (0.02, -0.03), (0.03, 0.08), (-0.03, 0.08)], 0.26, 0.31, "acero_viejo", M=G @ T(0, 0.02, 0))
+    p.prisma([(-0.03, -0.08), (0.03, -0.08), (0.02, 0.03), (-0.02, 0.03)], 0.26, 0.31, "acero_viejo", M=G @ T(0, -0.02, 0))   # el filo del hacha mira hacia donde pega
     p.prisma([(0.0, 0.0), (0.04, 0.0), (0.07, 0.04), (0.07, -0.05)], -0.003, 0.003, "acero", M=G @ T(0, 0.09, 0.285) @ Rx(-90) @ Rz(90)) if False else None
-    p.caja((0, 0.085, 0.285), (0.007, 0.05, 0.08), "acero", M=G, bisel=0.002)
+    p.caja((0, -0.085, 0.285), (0.007, 0.05, 0.08), "acero", M=G, bisel=0.002)
     return p
 
 def cuchillo(J, l="R", caida=0.3):
     G = marco_agarre(J, l, caida); p = Pieza("cuchillo", hueso_mano(l))
     p.caja((0, 0, 0.0), (0.018, 0.026, 0.12), "plastico_negro", M=G, bisel=0.005)
-    p.prisma([(0.0, 0.0), (0.035, 0.0), (0.03, 0.15), (0.0, 0.2)], -0.001, 0.001, "acero", M=G @ T(0, -0.012, 0.06) @ Rx(-90) @ Rz(90))
+    p.prisma([(0.0, 0.0), (0.035, 0.0), (0.03, 0.15), (0.0, 0.2)], -0.001, 0.001, "acero", M=G @ T(0, 0.014, 0.06) @ HOJA)
     return p
 
 def trapeador(J, l="R"):
@@ -403,25 +405,40 @@ def panza_crisol(J):
     return p
 
 def lengua_gancho(J):
-    """La lengua (en huesos extra Lengua1..4) termina en un anzuelo de hueso."""
+    """La lengua del Cazador enrollada al cuello como bufanda: sale de la boca, da una vuelta al cuello
+    y la punta con el anzuelo cuelga sobre el pecho. Huesos: Lengua1 (boca, sigue a la cabeza),
+    Lengua2 (la vuelta, sigue al torso), Lengua3 y Lengua4 (la punta que cuelga)."""
     out = []
-    ca = Vector(J["cabeza"])
-    pts = [ca + Vector((0, -0.07, -0.07)), ca + Vector((0, -0.11, -0.13)), ca + Vector((0, -0.12, -0.22)), ca + Vector((0, -0.11, -0.31)), ca + Vector((0, -0.1, -0.38))]
-    for i, q in enumerate(pts): J[f"lengua{i}"] = np.array(q)
-    for i in range(4):
-        p = Pieza(f"lengua{i+1}", f"Lengua{i+1}")
-        p.cil(pts[i], pts[i + 1], 0.03 - 0.0025*i, "lengua", segs=12, r2=0.0275 - 0.0025*i)
-        p.esfera(pts[i + 1], 0.0275 - 0.0025*i, "lengua", segs=12)
-        if i == 3:   # anzuelo de hueso
-            q = pts[4]
-            hk = [q, q + Vector((0, -0.005, -0.06)), q + Vector((0, -0.035, -0.1)), q + Vector((0, -0.075, -0.085)), q + Vector((0, -0.085, -0.045))]
-            rr = [0.022, 0.016, 0.014, 0.011, 0.007]
-            for a, b, r1, r2 in zip(hk, hk[1:], rr, rr[1:]):
-                p.cil(a, b, r1, "hueso", segs=10, r2=r2); p.esfera(b, r2, "hueso", segs=8)
-            p.cil(hk[-1], hk[-1] + Vector((0, 0.012, 0.035)), 0.007, "hueso", segs=8, r2=0.001)
-            p.cil(hk[2], hk[2] + Vector((0, 0.03, -0.015)), 0.006, "hueso", segs=8, r2=0.001)
-        out.append(p)
-    return out, pts
+    ca, cu = Vector(J["cabeza"]), Vector(J["cuello"])
+    s = (ca - cu).length / 0.15
+    m0 = ca + Vector((0, -0.075, -0.062))*s; c1 = ca + Vector((0, -0.08, -0.115))*s
+    N = cu + Vector((0, 0.004, 0.0))*s; R = 0.084*s
+    hel = []
+    for k in range(25):                       # una vuelta completa al cuello, bajando un poco
+        a = math.radians(-90 + 380*k/24); z = 0.035*s - 0.06*s*k/24
+        r = R + 0.012*s*k/24                  # la segunda pasada queda por fuera de la primera
+        hel.append(N + Vector((math.cos(a)*r*1.05, math.sin(a)*r, z)))
+    h0 = hel[-1]; h1 = h0 + Vector((0.025, -0.03, -0.12))*s; h2 = h1 + Vector((0.01, -0.015, -0.11))*s
+    J["lengua0"] = np.array(m0); J["lengua1"] = np.array(c1); J["lengua_n"] = np.array(hel[0]); J["lengua2"] = np.array(h0)
+    J["lengua3"] = np.array(h1); J["lengua4"] = np.array(h2)
+    def tramo(p, pts, r0, r1):
+        n = len(pts) - 1
+        for k in range(n):
+            ra = r0 + (r1 - r0)*k/n; rb = r0 + (r1 - r0)*(k + 1)/n
+            p.cil(pts[k], pts[k + 1], ra, "lengua", segs=12, r2=rb); p.esfera(pts[k + 1], rb, "lengua", segs=12)
+    p1 = Pieza("lengua1", "Lengua1"); tramo(p1, [m0, c1, hel[0]], 0.026, 0.026); out.append(p1)
+    p2 = Pieza("lengua2", "Lengua2"); tramo(p2, hel, 0.026, 0.024); out.append(p2)
+    p3 = Pieza("lengua3", "Lengua3"); tramo(p3, [h0, h0.lerp(h1, 0.5) + Vector((0, -0.01, 0)), h1], 0.024, 0.021); out.append(p3)
+    p4 = Pieza("lengua4", "Lengua4"); tramo(p4, [h1, h1.lerp(h2, 0.5), h2], 0.021, 0.018)
+    q = h2                                    # anzuelo de hueso en la punta
+    hk = [q, q + Vector((0, -0.005, -0.06)), q + Vector((0, -0.035, -0.1)), q + Vector((0, -0.075, -0.085)), q + Vector((0, -0.085, -0.045))]
+    rr = [0.02, 0.016, 0.014, 0.011, 0.007]
+    for a, b, r1, r2 in zip(hk, hk[1:], rr, rr[1:]):
+        p4.cil(a, b, r1, "hueso", segs=10, r2=r2); p4.esfera(b, r2, "hueso", segs=8)
+    p4.cil(hk[-1], hk[-1] + Vector((0, 0.012, 0.035)), 0.007, "hueso", segs=8, r2=0.001)
+    p4.cil(hk[2], hk[2] + Vector((0, 0.03, -0.015)), 0.006, "hueso", segs=8, r2=0.001)
+    out.append(p4)
+    return out, [m0, c1, h0, h1, h2]
 
 def gafete(J):
     p = Pieza("gafete", "UpperTorso")

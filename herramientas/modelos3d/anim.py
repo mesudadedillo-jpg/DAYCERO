@@ -141,11 +141,11 @@ class Rig:
         for i in range(n):
             tr = {}
             for e in efectos: tr.update(e.cuadro(i, cuadros, snaps))
-            T = snaps[i][2]
+            T = snaps[i][2]; Gr = snaps[i][1].get(self.orden[0])
             for b in fxs:
                 if b in tr:
                     P, Q, S = tr[b]
-                    loc, q, S = fx.canales(self, b, P, Q, S, T)
+                    loc, q, S = fx.canales(self, b, P, Q, S, T, Gr)
                 elif i not in (0, n - 1):
                     continue
                 else:
