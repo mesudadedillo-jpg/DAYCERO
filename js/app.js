@@ -29,7 +29,7 @@
     leidos: new Set(guardado.leer("leidos", [])),
     posiciones: guardado.leer("posiciones", {}),
     ultima: guardado.leer("ultima", null),
-    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false }, guardado.leer("ajustes", {}))
+    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false, ambienteLector: true, volLector: 0.3, silencio: false }, guardado.leer("ajustes", {}))
   };
   const guardarTodo = () => {
     guardado.escribir("leidos", Array.from(estado.leidos));
@@ -128,26 +128,73 @@
   let cancionActual = null;
   const buscarCancion = (id) => MUSICA.find((c) => c.id === id);
 
-  function tocar(id, { silencioso = false } = {}) {
+  /* Modo ambiente: en el lector suena la versión sin voz de la canción del capítulo,
+     bajito y en bucle. Fuera del lector la música suena normal. */
+  const VOL_NORMAL = 0.8;
+  let modoAmbiente = false;
+  const volumenObjetivo = () => (modoAmbiente ? (estado.ajustes.silencio ? 0 : estado.ajustes.volLector) : VOL_NORMAL);
+  let fundido = null;
+  // Baja el volumen poco a poco y luego hace «accion» (para cambiar de canción sin golpe)
+  function fundirYHacer(accion, ms = 450) {
+    clearInterval(fundido);
+    if (audio.paused || !audio.src) { accion(); return; }
+    const v0 = audio.volume, pasos = Math.max(1, Math.round(ms / 40));
+    let n = 0;
+    fundido = setInterval(() => {
+      n++; audio.volume = Math.max(0, v0 * (1 - n / pasos));
+      if (n >= pasos) { clearInterval(fundido); fundido = null; accion(); }
+    }, 40);
+  }
+  // Sube el volumen poco a poco hasta el objetivo
+  function subirVolumen(ms = 700) {
+    clearInterval(fundido);
+    const meta = volumenObjetivo(), pasos = Math.max(1, Math.round(ms / 40));
+    audio.volume = 0;
+    let n = 0;
+    fundido = setInterval(() => {
+      n++; audio.volume = Math.min(meta, meta * (n / pasos));
+      if (n >= pasos) { clearInterval(fundido); fundido = null; audio.volume = volumenObjetivo(); }
+    }, 40);
+  }
+  const aplicarVolumen = () => { if (!fundido) audio.volume = volumenObjetivo(); };
+
+  function tocar(id, { silencioso = false, ambiente = false } = {}) {
     const c = buscarCancion(id);
     if (!c) return;
     if (!c.archivo) { aviso(`«${esc(c.titulo)}» llegará pronto.`); return; }
-    if (cancionActual && cancionActual.id === id) {
+    if (cancionActual && cancionActual.id === id && modoAmbiente === ambiente) {
       if (audio.paused) audio.play().catch(() => {});
       return;
     }
-    cancionActual = c;
-    audio.src = fuente(c);
-    audio.volume = 0.8;
-    audio.play().catch(() => { if (!silencioso) aviso("Toca ▶ para empezar la música."); });
-    pintarReproductor();
+    const empezar = () => {
+      modoAmbiente = ambiente;
+      cancionActual = c;
+      audio.loop = ambiente;
+      audio.src = ambiente ? (c.sinVoz || c.archivo) : fuente(c);
+      if (ambiente) subirVolumen(); else audio.volume = VOL_NORMAL;
+      audio.play().catch(() => {
+        if (ambiente) aviso("Toca ♪ arriba para escuchar el ambiente del capítulo.", 4500);
+        else if (!silencioso) aviso("Toca ▶ para empezar la música.");
+      });
+      pintarReproductor();
+    };
+    if (ambiente && !audio.paused) fundirYHacer(empezar); else { clearInterval(fundido); fundido = null; empezar(); }
+  }
+  // Sale del modo ambiente (al cerrar el lector o apagarlo): se apaga suave y se esconde
+  function apagarAmbiente() {
+    if (!modoAmbiente) return;
+    fundirYHacer(() => {
+      audio.pause(); audio.loop = false; modoAmbiente = false;
+      cancionActual = null; audio.removeAttribute("src"); audio.load();
+      pintarReproductor();
+    });
   }
   /* Versión sin voz (solo ambiente): la voz se separó de cada canción con herramientas gratuitas */
   const fuente = (c) => (estado.ajustes.sinVoz && c.sinVoz ? c.sinVoz : c.archivo);
   function cambiarSinVoz(valor) {
     estado.ajustes.sinVoz = !!valor; guardarTodo();
     $$("[data-sin-voz]").forEach((x) => { x.checked = estado.ajustes.sinVoz; });
-    if (!cancionActual) return;
+    if (!cancionActual || modoAmbiente) { pintarReproductor(); return; }
     const seguia = !audio.paused, t = audio.currentTime;
     audio.src = fuente(cancionActual);
     audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = Math.min(t, audio.duration || t); } catch (e) {} }, { once: true });
@@ -165,35 +212,75 @@
     const disponibles = MUSICA.filter((c) => c.archivo);
     if (!disponibles.length) return;
     const i = cancionActual ? disponibles.findIndex((c) => c.id === cancionActual.id) : -1;
-    tocar(disponibles[(i + 1) % disponibles.length].id);
+    tocar(disponibles[(i + 1) % disponibles.length].id, { ambiente: modoAmbiente });
   }
+  const mmss = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function pintarReproductor() {
     if (!cancionActual) { rep.hidden = true; return; }
     rep.hidden = false;
     $("#rep-titulo").textContent = cancionActual.titulo;
-    $("#rep-sub").textContent = cancionActual.subtitulo + " · " + (estado.ajustes.sinVoz && cancionActual.sinVoz ? "sin voz" : (CFG.autor || ""));
+    $("#rep-sub").textContent = modoAmbiente
+      ? "Ambiente del capítulo · sin voz" + (estado.ajustes.silencio ? " · silenciado" : "")
+      : cancionActual.subtitulo + " · " + (estado.ajustes.sinVoz && cancionActual.sinVoz ? "sin voz" : (CFG.autor || ""));
     $("#rep-color").style.background = cancionActual.color;
     $("#rep-color").style.color = cancionActual.color;
     $("#rep-avance").style.background = cancionActual.color;
     $("#rep-play").textContent = audio.paused ? "▶" : "❚❚";
     $("#rep-play").setAttribute("aria-label", audio.paused ? "Reproducir" : "Pausar");
     $$(".cancion").forEach((el) => {
-      const suya = el.dataset.id === cancionActual.id;
+      const suya = el.dataset.id === cancionActual.id && !modoAmbiente;
       el.classList.toggle("sonando", suya && !audio.paused);
       const b = $(".play", el);
       if (b && b.dataset.archivo === "1") b.textContent = suya && !audio.paused ? "❚❚" : "▶";
     });
+    const bm = $("#btn-musica");
+    if (bm) bm.classList.toggle("encendido", modoAmbiente && !audio.paused && !estado.ajustes.silencio);
   }
   audio.addEventListener("play", pintarReproductor);
   audio.addEventListener("pause", pintarReproductor);
   audio.addEventListener("ended", siguienteCancion);
-  audio.addEventListener("timeupdate", () => {
-    if (audio.duration) $("#rep-avance").style.width = (audio.currentTime / audio.duration) * 100 + "%";
+
+  /* Barra de la canción: se arrastra o se toca para ir a otra parte */
+  const barraRep = $("#rep-barra");
+  let arrastrando = false;
+  function pintarTiempo(r) {
+    const d = audio.duration;
+    if (!d || !isFinite(d)) return;
+    const rr = r == null ? audio.currentTime / d : r;
+    $("#rep-avance").style.width = rr * 100 + "%";
+    $("#rep-actual").textContent = mmss(rr * d);
+    $("#rep-total").textContent = mmss(d);
+    barraRep.setAttribute("aria-valuenow", Math.round(rr * 100));
+    barraRep.setAttribute("aria-valuetext", `${mmss(rr * d)} de ${mmss(d)}`);
+  }
+  const fraccion = (ev) => { const r = barraRep.getBoundingClientRect(); return Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); };
+  barraRep.addEventListener("pointerdown", (ev) => {
+    if (!audio.duration) return;
+    arrastrando = true; barraRep.classList.add("arrastrando");
+    barraRep.setPointerCapture(ev.pointerId);
+    pintarTiempo(fraccion(ev));
   });
+  barraRep.addEventListener("pointermove", (ev) => { if (arrastrando) pintarTiempo(fraccion(ev)); });
+  const soltar = (ev) => {
+    if (!arrastrando) return;
+    arrastrando = false; barraRep.classList.remove("arrastrando");
+    if (audio.duration) audio.currentTime = fraccion(ev) * audio.duration;
+  };
+  barraRep.addEventListener("pointerup", soltar);
+  barraRep.addEventListener("pointercancel", () => { arrastrando = false; barraRep.classList.remove("arrastrando"); pintarTiempo(); });
+  barraRep.addEventListener("keydown", (ev) => {
+    if (!audio.duration) return;
+    const paso = { ArrowRight: 5, ArrowLeft: -5, PageUp: 15, PageDown: -15 }[ev.key];
+    if (paso) { ev.preventDefault(); audio.currentTime = Math.min(audio.duration, Math.max(0, audio.currentTime + paso)); pintarTiempo(); }
+    if (ev.key === "Home") { ev.preventDefault(); audio.currentTime = 0; }
+  });
+  audio.addEventListener("timeupdate", () => { if (!arrastrando) pintarTiempo(); });
+  audio.addEventListener("loadedmetadata", () => pintarTiempo());
+  audio.addEventListener("emptied", () => { $("#rep-avance").style.width = "0"; $("#rep-actual").textContent = "0:00"; $("#rep-total").textContent = "0:00"; });
   audio.addEventListener("error", () => { if (cancionActual) aviso(`No se pudo cargar «${esc(cancionActual.titulo)}».`); });
   $("#rep-play").addEventListener("click", alternar);
   $("#rep-sig").addEventListener("click", siguienteCancion);
-  $("#rep-cerrar").addEventListener("click", () => { audio.pause(); cancionActual = null; rep.hidden = true; pintarReproductor(); });
+  $("#rep-cerrar").addEventListener("click", () => { clearInterval(fundido); fundido = null; audio.pause(); audio.loop = false; modoAmbiente = false; cancionActual = null; rep.hidden = true; pintarReproductor(); });
 
   /* ---------- Piezas comunes ---------- */
   function botonEnlace(texto, url, clase = "boton") {
@@ -416,6 +503,13 @@
       <div class="portada-imagen"><img src="img/portada.jpg" alt="Portada de Día Cero: Carne y Acero: un robot de tentáculos de acero junto a un camión blindado frente a una universidad en llamas." width="768" height="1152"></div>
     </section>
 
+    <nav class="accesos entrada" aria-label="Qué hay en la página">
+      <a class="acceso" href="${ultima ? `#/leer/${esc(ultima.id)}` : "#/capitulos"}" style="--c:var(--carne)"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg><b>Leer</b><small>${ultima ? `Sigue en ${esc(nombreParte(ultima))}` : "Empieza por el prólogo"}</small></a>
+      <a class="acceso" href="#/musica" style="--c:var(--bark)"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><b>Música</b><small>Las canciones de cada personaje</small></a>
+      <a class="acceso" href="#/personajes" style="--c:#f5a623"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/></svg><b>Personajes</b><small>Se desbloquean al leer</small></a>
+      <a class="acceso" href="#/taller" style="--c:var(--ok)"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><b>Taller 3D</b><small>Modelos para girar y ver</small></a>
+    </nav>
+
     <section class="seccion">
       ${consolaBark()}
     </section>
@@ -509,7 +603,7 @@
     const abiertos = PERS.filter((p) => desbloqueado(p.aparece)).length;
     return `<section class="seccion entrada">
       <span class="etiqueta">Archivo BARK · Expedientes</span>
-      <h1 class="seccion-titulo">Expedientes</h1>
+      <h1 class="seccion-titulo">Personajes</h1>
       <p class="seccion-intro">Llevas ${abiertos} de ${PERS.length} tarjetas. Cada una se desbloquea al llegar a la parte donde aparece.</p>
       <div class="filtros">
         ${filtros.map(([id, t]) => `<button class="chip ${filtroPersonajes === id ? "activo" : ""}" data-filtro="${id}">${t}</button>`).join("")}
@@ -646,7 +740,7 @@
     <div class="lector-barra">
       <a class="icono-btn" href="#/capitulos" aria-label="Volver a los capítulos">←</a>
       <div class="titulo-parte"><b>${esc(nombreParte(p))}</b> · ${esc(p.titulo)}</div>
-      <button class="icono-btn" id="btn-musica" aria-label="Música">♪</button>
+      <button class="icono-btn" id="btn-musica" aria-label="Sonido del capítulo" aria-expanded="false" aria-controls="panel-sonido">♪</button>
       <button class="icono-btn" id="btn-ajustes" aria-label="Ajustes de lectura">Aa</button>
     </div>
     <div class="ajustes" id="panel-ajustes" hidden>
@@ -662,8 +756,18 @@
         <button data-tema="sepia" class="${estado.ajustes.tema === "sepia" ? "activo" : ""}">Sepia</button>
         <button data-tema="claro" class="${estado.ajustes.tema === "claro" ? "activo" : ""}">Claro</button>
       </div>
+    </div>
+    <div class="ajustes" id="panel-sonido" hidden>
+      <h4>Sonido del capítulo</h4>
+      <label class="interruptor"><span>Ambiente mientras lees<br><small style="color:var(--suave)">La canción del capítulo, sin voz y bajito</small></span><input type="checkbox" id="amb-lector" ${estado.ajustes.ambienteLector ? "checked" : ""}></label>
+      <div class="vol-fila">
+        <button type="button" class="btn-silencio" id="btn-silencio" aria-label="Silenciar"></button>
+        <input type="range" id="vol-lector" min="0" max="100" step="1" value="${Math.round(estado.ajustes.volLector * 100)}" aria-label="Volumen del ambiente">
+        <output id="vol-valor">${Math.round(estado.ajustes.volLector * 100)}%</output>
+      </div>
+      <p class="sonido-nota">${cancion ? `Canción de esta parte: <b style="color:${esc(cancion.color)}">${esc(cancion.titulo)}</b>. Puede cambiar en algunas escenas.` : "Esta parte no tiene canción."}</p>
+      <h4>Si apagas el ambiente</h4>
       <label class="interruptor"><span>Música automática según la escena</span><input type="checkbox" id="musica-auto" ${estado.ajustes.musicaAuto ? "checked" : ""}></label>
-      ${interruptorSinVoz()}
     </div>
 
     <article class="texto" id="texto">
@@ -714,7 +818,13 @@
       if (!m || m === escenaActiva) return;
       escenaActiva = m;
       ambiente(m.e.ambiente || "rutina", m.e.imagen || "");
-      if (m.e.cancion && estado.ajustes.musicaAuto) tocar(m.e.cancion, { silencioso: true });
+      if (estado.ajustes.ambienteLector) {
+        const c = m.e.cancion || conf.cancion;
+        // Si el lector pausó el ambiente a mano, no lo volvemos a prender al cambiar de escena
+        const pausadoAMano = modoAmbiente && audio.paused && audio.currentTime > 0;
+        if (c && !pausadoAMano) tocar(c, { silencioso: true, ambiente: true });
+      }
+      else if (m.e.cancion && estado.ajustes.musicaAuto) tocar(m.e.cancion, { silencioso: true });
     };
     activar(inicial || { e: { ambiente: "rutina" } });
 
@@ -744,18 +854,53 @@
     const alTeclado = (ev) => {
       if (ev.target.closest("input, textarea")) return;
       if (ev.key === "ArrowRight" && partes[i + 1] && innerHeight + scrollY >= document.body.scrollHeight - 40) location.hash = "#/leer/" + partes[i + 1].id;
-      if (ev.key === "Escape") $("#panel-ajustes").hidden = true;
+      if (ev.key === "Escape") { $("#panel-ajustes").hidden = true; $("#panel-sonido").hidden = true; }
     };
     addEventListener("keydown", alTeclado);
 
     // Ajustes
-    $("#btn-ajustes").addEventListener("click", () => { const pa = $("#panel-ajustes"); pa.hidden = !pa.hidden; });
-    $("#btn-musica").classList.toggle("encendido", !!(cancionActual && !audio.paused));
+    // Solo un panel abierto a la vez
+    const abrirPanel = (cual) => {
+      const pa = $("#panel-ajustes"), ps = $("#panel-sonido");
+      pa.hidden = cual === "ajustes" ? !pa.hidden : true;
+      ps.hidden = cual === "sonido" ? !ps.hidden : true;
+      $("#btn-musica").setAttribute("aria-expanded", String(!ps.hidden));
+    };
+    $("#btn-ajustes").addEventListener("click", () => abrirPanel("ajustes"));
+    const cancionEscena = () => (escenaActiva && escenaActiva.e.cancion) || conf.cancion;
     $("#btn-musica").addEventListener("click", () => {
-      if (cancionActual && !audio.paused) { audio.pause(); }
-      else if (cancionActual) { audio.play().catch(() => {}); }
-      else if (conf.cancion) tocar(escenaActiva && escenaActiva.e.cancion && estado.ajustes.musicaAuto ? escenaActiva.e.cancion : conf.cancion);
-      setTimeout(() => $("#btn-musica") && $("#btn-musica").classList.toggle("encendido", !audio.paused), 150);
+      abrirPanel("sonido");
+      // Si el ambiente está activado pero el navegador no lo dejó sonar, este toque lo arranca
+      if (estado.ajustes.ambienteLector && cancionEscena() && (!modoAmbiente || audio.paused)) {
+        if (modoAmbiente) audio.play().catch(() => {}); else tocar(cancionEscena(), { ambiente: true });
+      }
+    });
+    const pintarSilencio = () => {
+      const b = $("#btn-silencio"), sil = estado.ajustes.silencio || estado.ajustes.volLector === 0;
+      b.classList.toggle("silenciado", sil);
+      b.setAttribute("aria-label", sil ? "Quitar silencio" : "Silenciar");
+      b.innerHTML = sil
+        ? '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+        : '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+      pintarReproductor();
+    };
+    pintarSilencio();
+    $("#btn-silencio").addEventListener("click", () => {
+      if (estado.ajustes.volLector === 0) { estado.ajustes.volLector = 0.3; $("#vol-lector").value = 30; $("#vol-valor").textContent = "30%"; estado.ajustes.silencio = false; }
+      else estado.ajustes.silencio = !estado.ajustes.silencio;
+      aplicarVolumen(); pintarSilencio(); guardarTodo();
+    });
+    $("#vol-lector").addEventListener("input", (ev) => {
+      const v = Number(ev.target.value);
+      estado.ajustes.volLector = v / 100; estado.ajustes.silencio = false;
+      $("#vol-valor").textContent = v + "%";
+      aplicarVolumen(); pintarSilencio();
+    });
+    $("#vol-lector").addEventListener("change", guardarTodo);
+    $("#amb-lector").addEventListener("change", (ev) => {
+      estado.ajustes.ambienteLector = ev.target.checked; guardarTodo();
+      if (ev.target.checked) { if (cancionEscena()) tocar(cancionEscena(), { ambiente: true }); }
+      else apagarAmbiente();
     });
     $$("[data-tam]").forEach((b) => b.addEventListener("click", () => {
       const d = Number(b.dataset.tam);
@@ -769,7 +914,7 @@
     }));
     $("#musica-auto").addEventListener("change", (ev) => {
       estado.ajustes.musicaAuto = ev.target.checked; guardarTodo();
-      if (ev.target.checked && escenaActiva) tocar((escenaActiva.e.cancion) || conf.cancion);
+      if (ev.target.checked && escenaActiva && !estado.ajustes.ambienteLector) tocar((escenaActiva.e.cancion) || conf.cancion);
     });
 
     // Volver a donde se quedó
@@ -794,6 +939,8 @@
       clearInterval(guardarCada);
       quitarNombres();
       guardarTodo();
+      // Si la siguiente ruta es otra parte, el ambiente sigue (la nueva parte lo cambia); si no, se apaga
+      if (!/^#\/leer\//.test(location.hash)) apagarAmbiente();
       document.body.classList.remove("modo-lector", "tema-sepia", "tema-claro");
     };
   }
@@ -972,7 +1119,9 @@
     }
     if (!html) return;
     app.innerHTML = html;
-    $$(".menu a, .tabbar a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
+    $$(".menu a, .tabbar a, .hoja-mas a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
+    $("#tab-mas").classList.toggle("activa", ["taller", "apoyar", "creditos", "archivo"].includes(seccion));
+    cerrarHojaMas();
     if (seccion === "taller") montarTaller(arg);
     if (seccion === "archivo") { montarArchivo(); document.title = "Archivo 12:58 · Día Cero: Carne y Acero"; }
     if (seccion === "leer") {
@@ -985,6 +1134,18 @@
     }
     pintarReproductor();
   }
+
+  /* ---------- Hoja «Más» (celular) ---------- */
+  const hojaMas = $("#hoja-mas"), hojaFondo = $("#hoja-fondo"), tabMas = $("#tab-mas");
+  function cerrarHojaMas() { hojaMas.hidden = true; hojaFondo.hidden = true; tabMas.setAttribute("aria-expanded", "false"); }
+  tabMas.addEventListener("click", () => {
+    const abrir = hojaMas.hidden;
+    hojaMas.hidden = !abrir; hojaFondo.hidden = !abrir;
+    tabMas.setAttribute("aria-expanded", String(abrir));
+  });
+  hojaFondo.addEventListener("click", cerrarHojaMas);
+  hojaMas.addEventListener("click", (ev) => { if (ev.target.closest("a")) cerrarHojaMas(); });
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !hojaMas.hidden) cerrarHojaMas(); });
 
   /* ---------- Clics globales ---------- */
   document.addEventListener("click", (ev) => {

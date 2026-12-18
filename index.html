@@ -33,25 +33,35 @@
       <span class="marca-dia">DÍA CERO</span>
       <span class="marca-sub"><b>CARNE</b> Y ACERO</span>
     </a>
+    <!-- Menú de escritorio: Leer va resaltado porque es lo principal -->
     <nav class="menu" aria-label="Secciones">
-      <a href="#/capitulos" data-ruta="capitulos">Leer</a>
-      <a href="#/personajes" data-ruta="personajes">Expedientes</a>
-      <a href="#/taller" data-ruta="taller">Taller 3D</a>
-      <a href="#/musica" data-ruta="musica">Música</a>
-      <a href="#/apoyar" data-ruta="apoyar">Apoyar</a>
-      <a href="#/creditos" data-ruta="creditos">Créditos</a>
+      <a href="#/capitulos" data-ruta="capitulos" class="menu-leer"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Leer</a>
+      <a href="#/musica" data-ruta="musica"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Música</a>
+      <a href="#/personajes" data-ruta="personajes"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/></svg>Personajes</a>
+      <a href="#/taller" data-ruta="taller"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Taller 3D</a>
+      <a href="#/creditos" data-ruta="creditos"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Créditos</a>
+      <a href="#/apoyar" data-ruta="apoyar" class="menu-apoyar"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z"/></svg>Apoyar</a>
     </nav>
   </header>
 
   <main id="app" tabindex="-1"></main>
 
-  <!-- Barra inferior (celular) -->
+  <!-- Barra inferior (celular): lo principal a un toque, lo demás en «Más» -->
   <nav class="tabbar" aria-label="Secciones">
-    <a href="#/" data-ruta=""><span class="ti">⌂</span>Inicio</a>
-    <a href="#/capitulos" data-ruta="capitulos"><span class="ti">▤</span>Leer</a>
-    <a href="#/personajes" data-ruta="personajes"><span class="ti">◉</span>Expedientes</a>
-    <a href="#/taller" data-ruta="taller"><span class="ti">◈</span>3D</a>
-    <a href="#/apoyar" data-ruta="apoyar"><span class="ti">♥</span>Apoyar</a>
+    <a href="#/" data-ruta=""><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</a>
+    <a href="#/capitulos" data-ruta="capitulos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Leer</a>
+    <a href="#/musica" data-ruta="musica"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Música</a>
+    <a href="#/personajes" data-ruta="personajes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/></svg>Personajes</a>
+    <button type="button" class="tab-mas" id="tab-mas" aria-expanded="false" aria-controls="hoja-mas"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Más</button>
+  </nav>
+
+  <!-- Hoja «Más» (celular) -->
+  <div class="hoja-fondo" id="hoja-fondo" hidden></div>
+  <nav class="hoja-mas" id="hoja-mas" aria-label="Más secciones" hidden>
+    <a href="#/taller" data-ruta="taller"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span><b>Taller 3D</b><small>Personajes, máquinas y lugares en 3D</small></span></a>
+    <a href="#/apoyar" data-ruta="apoyar"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z"/></svg><span><b>Apoyar</b><small>Ayuda a que los capítulos salgan más rápido</small></span></a>
+    <a href="#/creditos" data-ruta="creditos"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span><b>Créditos y redes</b><small>Quién hace la historia y dónde seguirla</small></span></a>
+    <a href="#/archivo" data-ruta="archivo"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>Archivo 12:58</b><small>Un registro secreto de BARK</small></span></a>
   </nav>
 
   <!-- Reproductor: sigue sonando al cambiar de sección -->
@@ -64,7 +74,12 @@
     <button class="rep-btn" id="rep-play" aria-label="Pausar">❚❚</button>
     <button class="rep-btn" id="rep-sig" aria-label="Siguiente canción">⏭</button>
     <button class="rep-btn rep-cerrar" id="rep-cerrar" aria-label="Cerrar reproductor">✕</button>
-    <div class="rep-barra"><span id="rep-avance"></span></div>
+    <!-- Barra de la canción: se puede arrastrar o tocar para adelantar o regresar -->
+    <div class="rep-linea">
+      <span class="rep-tiempo" id="rep-actual">0:00</span>
+      <div class="rep-barra" id="rep-barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="rep-avance"></span></div>
+      <span class="rep-tiempo" id="rep-total">0:00</span>
+    </div>
   </div>
   <audio id="audio" preload="none"></audio>
 
