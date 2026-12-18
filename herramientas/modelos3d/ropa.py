@@ -14,7 +14,7 @@ def _n(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, holgura=0.0):
     """Prenda del torso. hasta: 'cintura' | 'cadera' | 'muslo'."""
     ci, ca, cu = np.array(J["cintura"]), np.array(J["cadera"]), np.array(J["cuello"])
-    zcorte = {"cintura": ci[2] - 0.02*s, "cadera": ca[2] - 0.035*s, "muslo": ca[2] - 0.11*s}[hasta]
+    zcorte = {"cintura": ci[2] - 0.02*s, "cadera_alta": ca[2] + 0.005*s, "cadera": ca[2] - 0.035*s, "muslo": ca[2] - 0.11*s}[hasta]
     zc = cu[2] + (0.05 if cuello == "alto" else 0.012 if cuello == "redondo" else -0.02)*s
     cortes = [((0, 0, zcorte), (0, 0, -1)), ((0, 0, zc), (0, 0, 1))]
     pant = getattr(E, "_pantalon", None)
@@ -53,6 +53,7 @@ def _engrosar(prims, dt):
         if p.tipo == "cono": kw["ra"] += dt; kw["rb"] += dt
         elif p.tipo == "elip": kw["r"] = tuple(np.array(kw["r"]) + dt)
         elif p.tipo == "caja": kw["d"] = tuple(np.array(kw["d"]) + 2*dt)
+        elif p.tipo == "tubo": kw["RX"] = np.asarray(kw["RX"]) + dt; kw["RY"] = np.asarray(kw["RY"]) + dt
         p.aabb = p._aabb()
 
 def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None, k=0.012, bastilla=True):
@@ -90,7 +91,7 @@ def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None
             corte = cd + (ro - cd)*0.92
             E.capa({"muslo_" + lado}, t + 0.008*s + holgura, tag, k=k, cortes=cortes_base + [(corte, _n(ro - cd))])
     if cinturon:
-        E.capa({"pelvis", "torso"}, t + holgura + 0.006*s, cinturon, k=0.004,
+        E.capa({"pelvis", "torso"}, t + holgura + 0.0025*s, cinturon, k=0.004,
                cortes=[((0, 0, ztop + 0.008*s), (0, 0, 1)), ((0, 0, ztop - 0.03*s), (0, 0, -1))], prioridad=0.004)
         E.caja((0, -0.115*s - t, ztop - 0.012*s), (0.055*s, 0.012*s, 0.038*s), tag="metal", k=0.003, redondeo=0.004, prioridad=0.01)
 
@@ -225,11 +226,11 @@ def _fib(n):
 def _rot(v, eje, ang):
     eje = _n(eje); return v*np.cos(ang) + np.cross(eje, v)*np.sin(ang) + eje*(eje @ v)*(1 - np.cos(ang))
 
-def _mechon(E, pts, r0, r1, tag, prioridad=0.006):
+def _mechon(E, pts, r0, r1, tag, prioridad=0.006, k=0.0022):
     n = len(pts) - 1
     for i in range(n):
         ra = r0 + (r1 - r0)*i/n; rb = r0 + (r1 - r0)*(i + 1)/n
-        E.cono(pts[i], pts[i + 1], ra, rb, tag=tag, k=0.0022, prioridad=prioridad)
+        E.cono(pts[i], pts[i + 1], ra, rb, tag=tag, k=k, prioridad=prioridad)
 
 def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
     ca = np.array(J["cabeza"]); cu = np.array(J["cuello"])
@@ -269,6 +270,53 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
             if estilo == "desgrenado":   # puntas paradas
                 pts.append(pts[-1] + _n(pts[-1] - C)*0.025*s)
             _mechon(E, pts, rnd.uniform(0.0095, 0.012)*s, 0.003*s, tag)
+        return
+    if estilo == "lacio":       # lacio corto, peinado hacia el frente y un lado, pegado al cráneo (Josh)
+        for u in _fib(190):
+            p0 = C + u*Rv
+            if not dentro(p0): continue
+            def flujo(u_, p_, u0=u):
+                d = _n(p_ - corona); d = d + V(0.25, -0.35, -0.35)
+                return _rot(d, u0, rnd.normal(0, 0.08))
+            pts = _camino(C, Rv, u, flujo, 5, rnd.uniform(0.15, 0.19), 0.004*s, 0.003*s)
+            _mechon(E, pts, rnd.uniform(0.0085, 0.01)*s, 0.003*s, tag, k=0.006)
+        return
+    if estilo == "emo":         # lacio negro, largo de arriba y con el fleco tapándole la cara (Iván)
+        for u in _fib(200):
+            p0 = C + u*Rv
+            frente_ = u[1] < -0.25 and u[2] > -0.05
+            if not dentro(p0) and not frente_: continue
+            def flujo(u_, p_, u0=u):
+                d = _n(p_ - corona) + V(0.15, -0.5 if u0[1] < 0 else 0.1, -0.6)
+                return _rot(d, u0, rnd.normal(0, 0.06))
+            pasos = 9 if frente_ else 6
+            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.15, 0.19), 0.005*s, 0.008*s)
+            if frente_:   # cae por delante de los ojos sin meterse en la cara
+                q = pts[-1].copy()
+                for _ in range(3):
+                    q = q + V(0, -0.004, -0.022)*s
+                    if q[1] > ca[1] - 0.105*s: q[1] = ca[1] - 0.105*s
+                    pts.append(q.copy())
+            _mechon(E, pts, rnd.uniform(0.009, 0.011)*s, 0.0035*s, tag, k=0.005)
+        return
+    if estilo == "coleta_larga":   # coleta lisa, larga y frondosa a media cabeza (Vale)
+        base = ca + V(0, 0.092, 0.02)*s
+        for u in _fib(170):
+            p0 = C + u*Rv
+            if not dentro(p0): continue
+            def flujo(u_, p_): return _n(base - p_)
+            pts = _camino(C, Rv, u, flujo, 9, 0.17, 0.004*s, 0.004*s, parar=lambda p_: np.linalg.norm(p_ - base) < 0.03*s)
+            _mechon(E, pts, 0.009*s, 0.006*s, tag, k=0.006)
+        E.toro(base, 0.019*s, 0.008*s, tag="liga", k=0.004, M=Mz(V(0, 1, 0.1)), prioridad=0.01)
+        eje = [base, base + V(0, 0.035, -0.04)*s, base + V(0, 0.05, -0.12)*s, base + V(0, 0.05, -0.22)*s,
+               base + V(0, 0.042, -0.32)*s, base + V(0, 0.03, -0.4)*s]
+        for j in range(12):
+            a0 = 2*np.pi*j/12
+            pts = []
+            for i, q in enumerate(eje):
+                a = a0 + 0.08*i; rr = (0.02 + 0.006*np.sin(np.pi*i/5) - 0.002*i)*s
+                pts.append(q + V(np.cos(a)*rr, np.sin(a)*rr*0.55, 0) + rnd.normal(0, 0.0012, 3)*s)
+            _mechon(E, pts, 0.012*s, 0.0035*s, tag, k=0.005)
         return
     if estilo in ("coleta", "trenza", "chongo"):
         base = ca + (V(0, 0.075, 0.07) if estilo == "coleta" else V(0, 0.09, -0.04))*s

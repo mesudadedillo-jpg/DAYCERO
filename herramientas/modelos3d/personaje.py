@@ -123,6 +123,27 @@ def alisar_piel(E, v, f, idx, lista, iters=60, lam=0.5, mu=-0.53):
     print("  piel alisada:", int(mover.sum()), "vértices", flush=True)
     return v
 
+def alisar_pesos(ob, W, reg, iters=None, maximo=4):
+    """Difunde los pesos por la malla en las uniones grandes (cadera, hombro, rodilla, codo) para que
+    no salgan pliegues duros donde cambia la región. Manos, dedos y cara quedan como están."""
+    import os
+    iters = int(os.environ.get("ALISA_PESOS", "10")) if iters is None else iters
+    if iters <= 0: return W
+    nombres = list(W); M = np.stack([W[h] for h in nombres], 1)
+    fijo = np.array([str(r).startswith(("dedo_", "mano_", "cara", "craneo", "lengua", "pie_")) for r in reg])
+    ed = np.array([e.vertices[:] for e in ob.data.edges])
+    for _ in range(iters):
+        acc = np.zeros_like(M); cnt = np.zeros(len(M))
+        np.add.at(acc, ed[:, 0], M[ed[:, 1]]); np.add.at(acc, ed[:, 1], M[ed[:, 0]])
+        np.add.at(cnt, ed[:, 0], 1); np.add.at(cnt, ed[:, 1], 1)
+        N = 0.5 * M + 0.5 * acc / np.maximum(cnt, 1)[:, None]
+        M = np.where(fijo[:, None], M, N)
+    orden = np.argsort(-M, 1); keep = np.zeros_like(M, bool)
+    np.put_along_axis(keep, orden[:, :maximo], True, 1)
+    M = np.where(keep, M, 0); M /= M.sum(1, keepdims=True)
+    M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
+    return {h: M[:, i] for i, h in enumerate(nombres)}
+
 def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000, paso=0.0038, foto=None, roblox=None):
     """receta(E, J, P) -> lista de (Pieza) accesorios; P en receta.P ; materiales en receta.MATS"""
     t0 = time.time()
@@ -160,7 +181,11 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     def pesar(ob):
         P_ = np.array([vv.co[:] for vv in ob.data.vertices])
         reg = E.regiones(P_)
-        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith(("Lengua", "FX_"))})
+        sueltas = tuple(getattr(receta, "TELAS_SUELTAS", ("bata",)))
+        try: suelto = np.isin(np.asarray(E.etiquetas(P_)[0], dtype=object), sueltas)
+        except Exception: suelto = None
+        W = pesos(P_, reg, {h: huesos[h] for h in huesos if not h.startswith(("Lengua", "FX_"))}, suelto=suelto)
+        W = alisar_pesos(ob, W, reg)
         for h, w in W.items():
             vg = ob.vertex_groups.new(name=h)
             nz = np.nonzero(w)[0]

@@ -22,7 +22,7 @@ def dist_segmento(P, a, b):
     ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
     return np.linalg.norm(P - (a + np.outer(t, ab)), axis=1)
 
-def pesos(P, regiones, huesos, potencia=7.0, maximo=4):
+def pesos(P, regiones, huesos, potencia=7.0, maximo=4, suelto=None):
     """P: (n,3) vértices. huesos: {nombre: (cabeza, cola)}. Devuelve {hueso: array de pesos}."""
     nombres = [h for h in huesos if h != "HumanoidRootPart"]
     D = np.stack([dist_segmento(P, np.array(huesos[h][0]), np.array(huesos[h][1])) for h in nombres], 1)
@@ -58,6 +58,16 @@ def pesos(P, regiones, huesos, potencia=7.0, maximo=4):
         dh = np.linalg.norm(P - np.array(huesos[h][0]), axis=1)
         W[:, j] = np.where(reg_arr == "torso", W[:, j] * np.exp(-(dh / 0.08) ** 2), W[:, j])
     W[W.sum(1) == 0] = 1.0 / np.maximum(D[W.sum(1) == 0], 0.004) ** potencia
+    # tela suelta (faldón de bata): sigue a la cadera y a las dos piernas a la vez, no a un solo muslo
+    # (si no, la bata se parte en dos piezas al caminar)
+    if suelto is not None and "LeftUpperLeg" in nombres and "RightUpperLeg" in nombres and "LowerTorso" in nombres:
+        jL, jR, jT = nombres.index("LeftUpperLeg"), nombres.index("RightUpperLeg"), nombres.index("LowerTorso")
+        m = np.asarray(suelto, bool) & np.array([str(r).startswith(("muslo_", "pierna_", "pelvis")) for r in regiones])
+        if m.any():
+            Wn = W / np.maximum(W.sum(1, keepdims=True), 1e-12)
+            mezcla_ = np.zeros((m.sum(), W.shape[1])); mezcla_[:, jT] = 0.5; mezcla_[:, jL] = 0.25; mezcla_[:, jR] = 0.25
+            Wn[m] = 0.15 * Wn[m] + 0.85 * mezcla_
+            W = Wn
     # quedarse con los 'maximo' más grandes
     orden = np.argsort(-W, 1)
     keep = np.zeros_like(W, bool)

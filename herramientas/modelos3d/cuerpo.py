@@ -13,7 +13,7 @@ def articulaciones(P):
     s, an, ll, lb, lt = P.get("s",1), P.get("an",1), P.get("ll",1)*1.06, P.get("lb",1), P.get("lt",1)*0.95   # piernas largas como en la referencia
     tob = 0.085; rod = tob + 0.42*ll; cad = rod + 0.43*ll
     pel = cad + 0.04; cin = cad + 0.13; pecho = cin + 0.2*lt; hom = cin + 0.35*lt
-    cue = hom + 0.042; cab = cue + 0.15
+    cue = hom + 0.045; cab = cue + 0.15
     ang = math.radians(P.get("abrir_brazo", 38))     # pose A: brazo a 38° de la vertical
     d = Vector((math.sin(ang), 0, -math.cos(ang)))
     J = {}
@@ -32,6 +32,13 @@ def articulaciones(P):
         J["rod_"+lado] = Vector((sx*0.094*an, -0.005, rod))
         J["tob_"+lado] = Vector((sx*0.104*an, 0.01, tob))
         J["punta_"+lado] = Vector((sx*0.115*an, -0.15, 0.025))
+        ap = math.radians(P.get("abrir_pierna", 0))      # piernas esculpidas ya abiertas (para la base posada)
+        if ap:
+            c0 = J["cad_"+lado]
+            for k_ in ("rod_", "tob_", "punta_"):
+                v = J[k_+lado] - c0
+                J[k_+lado] = c0 + Vector((v.x*math.cos(ap) + sx*(-v.z)*math.sin(ap), v.y, v.z*math.cos(ap) + sx*v.x*math.sin(ap)))
+            J["punta_"+lado].z = 0.025
     return {k: v*s for k, v in J.items()}
 
 # R15: HumanoidRootPart > LowerTorso > UpperTorso > Head ; brazos y piernas

@@ -43,7 +43,19 @@ HABILIDAD = {
 REPOSO = {"josh_1": "Reposo (BARK le habla)", "mateo_1": "Brazos cruzados", "mateo_2": "Brazos cruzados", "mateo_3": "Reposo con la barreta",
           "sofia_1": "Reposo (mira el reloj)", "sofia_2": "Reposo (mira el reloj)", "camila_1": "Al teléfono", "bata": "Golpear la puerta",
           "alfa": "Contar con los dedos", "ivan_1": "Muñecas amarradas"}
+# edad y estatura del brief del diseñador 3D (decisiones del autor, 17 y 18 de diciembre de 2026)
+BRIEF = {"josh": ("20 años", "1.78 m"), "vale": ("19 años", "1.72 m"), "elena": ("20 años", "1.68 m"), "mateo": ("21 años", "1.96 m"),
+         "sofia": ("19 años", "1.66 m"), "ivan": ("19 años", "1.76 m"), "fernanda": ("18 años", "1.65 m"), "saul": ("20 años", "1.77 m"),
+         "camila": ("19 años", "1.67 m"), "ortega": ("56 años", None), "alfa": ("Veintitantos", "Más bajo que su horda")}
 n = 0
+for m in datos:
+    if m.get("familia") in BRIEF:
+        edad, alto = BRIEF[m["familia"]]
+        f = [x for x in m.get("ficha", []) if x[0] not in ("Edad", "Estatura")]
+        extra = [["Edad", edad]] + ([["Estatura", alto]] if alto else [])
+        m["ficha"] = f[:1] + extra + f[1:]
+    if m["id"] == "vale_1" and "trenza" in m.get("texto", ""):
+        m["texto"] = m["texto"].replace("la trenza larga", "la coleta larga")
 for m in datos:
     if m["id"] not in res: continue
     r = res[m["id"]]

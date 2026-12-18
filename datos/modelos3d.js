@@ -162,6 +162,14 @@ window.DC_MODELOS3D = [
 "1.1 · El tubo"
 ],
 [
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.78 m"
+],
+[
 "Arma",
 "Tubo de acero"
 ],
@@ -198,6 +206,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.2 · Guillotina y tubo"
+],
+[
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.78 m"
 ],
 [
 "Arma",
@@ -238,6 +254,14 @@ window.DC_MODELOS3D = [
 "1.3 · Brazos de libros"
 ],
 [
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.78 m"
+],
+[
 "Arma",
 "Hoja de guillotina con mango de cinta y Tubo de acero"
 ],
@@ -275,6 +299,14 @@ window.DC_MODELOS3D = [
 "1.4 · Uniforme de entrenamiento"
 ],
 [
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.72 m"
+],
+[
 "Arma",
 "Sus manos"
 ],
@@ -283,7 +315,7 @@ window.DC_MODELOS3D = [
 "La más rápida del grupo; con la ballesta tira lápices a distancia"
 ]
 ],
-"texto": "Uniforme de entrenamiento y la trenza larga. Cuarenta y tres zancadas en los cien metros; si son cuarenta y cuatro, algo salió mal."
+"texto": "Uniforme de entrenamiento y la coleta larga. Cuarenta y tres zancadas en los cien metros; si son cuarenta y cuatro, algo salió mal."
 },
 {
 "id": "vale_2",
@@ -310,6 +342,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.6 · Ballesta y lápices"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.72 m"
 ],
 [
 "Arma",
@@ -349,6 +389,14 @@ window.DC_MODELOS3D = [
 "1.2 · Extintor y llaves"
 ],
 [
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.68 m"
+],
+[
 "Arma",
 "Extintor de 4.5 kg"
 ],
@@ -384,6 +432,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.3 · Brazos de libros"
+],
+[
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.68 m"
 ],
 [
 "Arma",
@@ -423,6 +479,14 @@ window.DC_MODELOS3D = [
 "1.3 · Brazos de libros"
 ],
 [
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.68 m"
+],
+[
 "Arma",
 "Extintor de 4.5 kg"
 ],
@@ -458,6 +522,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.2 · El boxeador"
+],
+[
+"Edad",
+"21 años"
+],
+[
+"Estatura",
+"1.96 m"
 ],
 [
 "Arma",
@@ -497,6 +569,14 @@ window.DC_MODELOS3D = [
 "1.3 · Libros y vendas"
 ],
 [
+"Edad",
+"21 años"
+],
+[
+"Estatura",
+"1.96 m"
+],
+[
 "Arma",
 "Sus manos"
 ],
@@ -534,6 +614,14 @@ window.DC_MODELOS3D = [
 "1.7 · El arañazo"
 ],
 [
+"Edad",
+"21 años"
+],
+[
+"Estatura",
+"1.96 m"
+],
+[
 "Arma",
 "Sus manos"
 ],
@@ -555,7 +643,16 @@ window.DC_MODELOS3D = [
 "archivo": null,
 "inicial": "reposo",
 "nombres": {},
-"ficha": [],
+"ficha": [
+[
+"Edad",
+"21 años"
+],
+[
+"Estatura",
+"1.96 m"
+]
+],
 "texto": ""
 },
 {
@@ -584,6 +681,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.2 · La prodigio"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.66 m"
 ],
 [
 "Arma",
@@ -624,6 +729,14 @@ window.DC_MODELOS3D = [
 "1.5 · Bata de laboratorio"
 ],
 [
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.66 m"
+],
+[
 "Arma",
 "Jeringa"
 ],
@@ -645,7 +758,16 @@ window.DC_MODELOS3D = [
 "archivo": null,
 "inicial": "reposo",
 "nombres": {},
-"ficha": [],
+"ficha": [
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.66 m"
+]
+],
 "texto": ""
 },
 {
@@ -673,6 +795,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.1 · La mordida"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.76 m"
 ],
 [
 "Arma",
@@ -712,6 +842,14 @@ window.DC_MODELOS3D = [
 "1.9 · Gris como un vampiro"
 ],
 [
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.76 m"
+],
+[
 "Arma",
 "Hacha"
 ],
@@ -749,6 +887,14 @@ window.DC_MODELOS3D = [
 "1.2 · La sudadera grande"
 ],
 [
+"Edad",
+"18 años"
+],
+[
+"Estatura",
+"1.65 m"
+],
+[
 "Arma",
 "Sus manos"
 ],
@@ -784,6 +930,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.9 · Arremangada"
+],
+[
+"Edad",
+"18 años"
+],
+[
+"Estatura",
+"1.65 m"
 ],
 [
 "Arma",
@@ -860,6 +1014,14 @@ window.DC_MODELOS3D = [
 "1.2 · Con la capucha puesta"
 ],
 [
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.77 m"
+],
+[
 "Arma",
 "Sus manos"
 ]
@@ -891,6 +1053,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.5 · Transformado"
+],
+[
+"Edad",
+"20 años"
+],
+[
+"Estatura",
+"1.77 m"
 ],
 [
 "Arma",
@@ -926,6 +1096,14 @@ window.DC_MODELOS3D = [
 "1.1 · La del 503"
 ],
 [
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.67 m"
+],
+[
 "Arma",
 "Sus manos"
 ]
@@ -957,6 +1135,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.4 · Infectada"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.67 m"
 ],
 [
 "Arma",
@@ -992,6 +1178,10 @@ window.DC_MODELOS3D = [
 "1.1 · Ecuaciones Diferenciales"
 ],
 [
+"Edad",
+"56 años"
+],
+[
 "Arma",
 "Sus manos"
 ]
@@ -1023,6 +1213,10 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "1.1 · Se levantó"
+],
+[
+"Edad",
+"56 años"
 ],
 [
 "Arma",
@@ -1389,6 +1583,14 @@ window.DC_MODELOS3D = [
 [
 "Momento",
 "El que no persigue el ruido"
+],
+[
+"Edad",
+"Veintitantos"
+],
+[
+"Estatura",
+"Más bajo que su horda"
 ],
 [
 "Arma",
