@@ -119,10 +119,12 @@ def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, 
         E.toro(cu + V(0, 0.005*s, zc - cu[2] - 0.006*s), 0.052*s + t*0.6, 0.0075*s, tag=tag, k=0.006, M=Mz(V(0, 0.25, 1)))
     return zcorte
 
-def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0.012):
+def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0.012, lados=("L", "R"), fin=1.0):
+    """fin < 1: manga arremangada (termina en esa fracción del antebrazo)."""
     manga_abajo = getattr(E, "_capa_manga", 0.0)
-    for lado in ("L", "R"):
+    for lado in lados:
         h, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
+        if fin < 1.0: mu = co + (mu - co)*fin
         if largo == "larga":
             fa = _n(mu - co)
             tt = t*0.8 if SUELTA else t
@@ -302,7 +304,9 @@ def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.03, rota=0.0, gros
     arriba = getattr(E, "_grosor_torso", 0.0) + 0.006*s           # arriba sale justo de la tela del pecho, sin escalón
     rampa = np.clip(np.linspace(0, 1.6, 8), 0, 1)
     RXk = np.maximum.accumulate(np.array(RXm)) + arriba + rampa*(debajo + 0.007*s - arriba) + np.linspace(0, 0.01, 8)*s      # cae recta, apenas abre abajo
-    RYk = np.maximum.accumulate(np.array(RYm)) + arriba + rampa*(debajo + 0.009*s - arriba) + np.linspace(0, 0.008, 8)*s
+    # al frente y atrás deja más aire que a los lados: el muslo se adelanta al caminar y la tela del frente abierto
+    # no debe tocar la playera ni el pantalón (si los toca, se mezclan los colores en manchas)
+    RYk = np.maximum.accumulate(np.array(RYm)) + arriba + rampa*(debajo + 0.009*s - arriba) + np.linspace(0, 0.008, 8)*s + (0.008 + 0.014*rampa)*s
     CYk = np.array(CYm)
     if rota: RXk[-1] *= 1 + 0.05*rota
     E._grosor_bata = debajo + 0.009*s

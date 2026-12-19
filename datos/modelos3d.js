@@ -161,7 +161,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo (BARK le habla)",
+"reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Golpe con el tubo",
@@ -682,7 +682,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo (mira el reloj)",
+"reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Golpe con el botiquín",
@@ -728,7 +728,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo (mira el reloj)",
+"reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Jeringa",
@@ -1584,7 +1584,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Contar con los dedos",
+"reposo": "Acechar",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Ordenar",

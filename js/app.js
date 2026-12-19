@@ -444,16 +444,18 @@
     </section>${pie()}`;
   }
 
+  let visorTaller = null;           // el visor 3D se crea una vez y se reutiliza al cambiar de modelo
   function montarTaller(id) {
     id = resolverModelo(id);
     const m = MODELOS[id];
     const cont = $("#visor3d");
     if (!cont) return;
+    const pedido = (montarTaller.n = (montarTaller.n || 0) + 1);
     Promise.all([import("./taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
-      if (!document.body.contains(cont)) return;
+      if (!document.body.contains(cont) || pedido !== montarTaller.n) return;
       // al abrir un modelo empieza quieto (reposo o motor apagado); desde ahí se eligen sus animaciones
       const inicial = m.nombres && m.nombres.reposo ? "reposo" : m.nombres && m.nombres.motor_apagado ? "motor_apagado" : m.inicial;
-      const visor = mod.montar(cont, {
+      const op = {
         archivo, inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
         avance: m.avance || (m.grupo === "maquinas" ? "x" : "z"),
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
@@ -464,17 +466,43 @@
           caja.onclick = (ev) => {
             const b = ev.target.closest("[data-anim]");
             if (!b) return;
-            visor.animar(b.dataset.anim);
+            visorTaller && visorTaller.animar(b.dataset.anim);
             $$("[data-anim]", caja).forEach((x) => x.classList.toggle("activo", x === b));
           };
         }
-      });
+      };
+      if (visorTaller && visorTaller.cont === cont) visorTaller.cargar(op);
+      else { visorTaller = mod.montar(cont, op); visorTaller.cont = cont; }
       $("#visor-completo").onclick = () => {
         if (document.fullscreenElement) document.exitFullscreen();
         else if (cont.requestFullscreen) cont.requestFullscreen().catch(() => {});
       };
-      limpiarTaller = () => visor.limpiar();
+      limpiarTaller = () => { if (visorTaller) visorTaller.limpiar(); visorTaller = null; };
     }).catch(() => cont.classList.add("error"));
+  }
+
+  /* Cambiar de modelo dentro del Taller sin recargar la página: se cambia el contenido alrededor del visor,
+     el visor (y su lienzo 3D) se queda donde está y la página no regresa hasta arriba. */
+  function cambiarModeloTaller(arg) {
+    const viejo = $("#visor3d");
+    const tmp = document.createElement("div");
+    tmp.innerHTML = vistaTaller(arg);
+    const nuevo = tmp.querySelector("#visor3d");
+    const y = scrollY;
+    if (viejo && nuevo && visorTaller && visorTaller.cont === viejo) {
+      viejo.className = nuevo.className;
+      viejo.querySelector("canvas").setAttribute("aria-label", nuevo.querySelector("canvas").getAttribute("aria-label"));
+      nuevo.replaceWith(viejo);
+      app.replaceChildren(...tmp.childNodes);
+      scrollTo({ top: y, behavior: "instant" });
+      montarTaller(arg);
+      return true;
+    }
+    if (limpiarTaller) { limpiarTaller(); limpiarTaller = null; }
+    app.replaceChildren(...tmp.childNodes);
+    scrollTo({ top: y, behavior: "instant" });
+    montarTaller(arg);
+    return true;
   }
 
   /* ---------- Vistas ---------- */
@@ -1101,11 +1129,19 @@
   }
 
   /* ---------- Enrutador ---------- */
+  let seccionAnterior = null;
   function ruta() {
     if (limpiarLector) { limpiarLector(); limpiarLector = null; }
-    if (limpiarTaller) { limpiarTaller(); limpiarTaller = null; }
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [seccion, arg] = h.split("/");
+    // dentro del Taller, elegir otro modelo no recarga la página ni la sube hasta arriba
+    if (seccion === "taller" && seccionAnterior === "taller" && app.querySelector(".taller")) {
+      cambiarModeloTaller(arg);
+      pintarReproductor();
+      return;
+    }
+    seccionAnterior = seccion;
+    if (limpiarTaller) { limpiarTaller(); limpiarTaller = null; }
     let html;
     document.body.classList.remove("modo-lector");
     switch (seccion) {
@@ -1177,7 +1213,7 @@
       return;
     }
     const cl = ev.target.closest("[data-clasificado]");
-    if (cl) { verClasificado[cl.dataset.clasificado] = true; ruta(); return; }
+    if (cl) { verClasificado[cl.dataset.clasificado] = true; if (app.querySelector(".taller")) cambiarModeloTaller(cl.dataset.clasificado); else ruta(); return; }
     const pa = $("#panel-ajustes");
     if (pa && !pa.hidden && !ev.target.closest("#panel-ajustes, #btn-ajustes")) pa.hidden = true;
   });

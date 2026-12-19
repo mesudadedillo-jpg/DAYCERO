@@ -44,11 +44,18 @@ class Cuerpo:
         self.escala = {}
         if getattr(E, "props_reposo", False):     # objetos que solo salen en reposo (la lista y la pluma de Elena)
             self.escala.update({"PropPluma": 0.0, "PropLista": 0.0, "PropPiso": 0.0})
+        if getattr(E, "guardar", None):           # el arma guardada (en la funda) solo se ve mientras la guarda para un gesto
+            self.escala[E.guardar[1]] = 0.0
         # brazos colgando (la pose de reposo es en A)
         self.gira("LeftUpperArm", ay=31); self.gira("RightUpperArm", ay=-31)
         self.brazo("L", codo=8); self.brazo("R", codo=8)
         for sd in "LR":
             self.pie(sd, Vector((0, 0, 0)), 0, 0)
+
+    def guardar_arma(self, si=True):
+        """Para un gesto que usa la mano del arma: el arma pasa de la mano a la funda (y luego regresa)."""
+        g = getattr(self.E, "guardar", None)
+        if g: self.escala[g[0]] = 0.0 if si else 1.0; self.escala[g[1]] = 1.0 if si else 0.0
 
     def gira(self, hueso, ax=0, ay=0, az=0):
         self.rot[hueso] = R(ax, ay, az) @ self.rot.get(hueso, Matrix.Identity(3))
@@ -180,16 +187,25 @@ def caminar(E, rig, gesto=None):
                 C.brazo(lado, adelante=mezcla(amp*w, 75 + 6*s(t + f), E.brazos_zombi),
                         abrir=8*E.brazos_zombi, codo=mezcla(E.codo + 10*w, 20, E.brazos_zombi))
             else:
-                C.brazo(lado, adelante=amp*w + 2, abrir=5, codo=E.codo + (12 if lleva else 0) + 22*max(0, w) + 4*max(0, -w),
+                C.brazo(lado, adelante=amp*w + 2, abrir=5 + (8 if lleva else 0), codo=E.codo + (12 if lleva else 0) + 22*max(0, w) + 4*max(0, -w),
                         muneca=4*max(0, w))
         # la cabeza mira al frente: compensa el giro de los hombros
         C.cabeza(adelante=-E.joroba*0.4 + 4 + 1.5*c(2*t), lado=E.ladeo - 1.5*s(t), giro=-5*c(t))
         if E.temblor:
             C.cabeza(lado=E.temblor*8*ruido(t, 3, 0.2), giro=E.temblor*10*ruido(t, 2, 0.7))
             C.gira("UpperTorso", az=E.temblor*5*ruido(t, 2, 0.4))
+        if getattr(E, "carga", None): cargar_dos_manos(C, t, 1.0)
         if gesto: gesto(C, 0.5)
         return C.pose()
     return fn, round(T*30)
+
+def cargar_dos_manos(C, t, rebote=1.0):
+    """Lleva el objeto pesado al frente con las dos manos (el extintor de Elena): no cuelga junto a la pierna
+    y nada atraviesa el cuerpo."""
+    C.soltar("L"); C.soltar("R")
+    b = 3*s(2*t)*rebote
+    C.brazo("R", adelante=22 + b, abrir=-2, codo=72 + b, torcer=0, muneca=10)     # la mano en la manija: el tanque apunta al frente
+    C.brazo("L", adelante=36 + b, abrir=-16, codo=70 + b, torcer=20, muneca=-8)   # la otra mano lo sostiene por abajo
 
 def correr(E, rig, gesto=None):
     T = 0.7 * (3.3/max(E.v_correr, 0.8))**0.3
@@ -214,6 +230,7 @@ def correr(E, rig, gesto=None):
         C.cabeza(adelante=-5 - E.joroba*0.4 + 2*c(2*t), giro=-9*c(t), lado=E.ladeo)
         if E.temblor:
             C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))
+        if getattr(E, "carga", None): cargar_dos_manos(C, t, 1.6)
         if gesto: gesto(C, 0.5)
         return C.pose()
     return fn, round(T*30)

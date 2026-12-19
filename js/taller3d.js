@@ -1,6 +1,7 @@
 /* ==========================================================
    Taller 3D — visor de modelos (three.js)
-   montar(contenedor, { archivo, animaciones, alAnimar }) -> función para limpiar
+   montar(contenedor, op) -> { cargar(op), animar(nombre), girar(si), limpiar() }
+   El visor se crea una sola vez y se reutiliza: al elegir otro modelo solo cambia el modelo (no la página).
    Arrastra para girar · pellizca o rueda para acercar · dos dedos para mover
    ========================================================== */
 import * as THREE from "three";
@@ -8,11 +9,19 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+// la descompresión de las mallas va en hilos aparte: la página no se traba mientras carga un modelo
+try { if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))); } catch (e) { /* sin hilos */ }
+
+const cache = new Map();            // modelos ya descargados: volver a uno es instantáneo
+const MAX_CACHE = 6;
 
 export function montar(cont, op) {
   const lienzo = cont.querySelector("canvas");
-  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const movil = Math.min(screen.width, screen.height) < 700;
+  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil, alpha: true, powerPreference: "high-performance" });
+  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.5 : 2));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.shadowMap.enabled = true;
@@ -34,7 +43,7 @@ export function montar(cont, op) {
   sol.castShadow = true;
   sol.shadow.bias = -0.0004;
   sol.shadow.normalBias = 0.03;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
   Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 40 });
   const contra = new THREE.DirectionalLight(0x9fb8ff, 1.1);
   contra.position.set(-6, 4, -5);
@@ -47,12 +56,13 @@ export function montar(cont, op) {
   rejilla.material.opacity = 0.7;
   escena.add(piso, rejilla);
 
-  let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1;
-  const eje = op.avance === "x" ? "x" : "z";
+  let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1, eje = "z";
+  let modelo = null, clips = {}, turno = 0, opActual = op;
   const reloj = new THREE.Clock();
 
   function ajustar() {
     const w = cont.clientWidth, h = cont.clientHeight;
+    if (!w || !h) return;
     r.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
@@ -63,46 +73,74 @@ export function montar(cont, op) {
 
   const cargador = new GLTFLoader();
   cargador.setMeshoptDecoder(MeshoptDecoder);
-  cargador.load(op.archivo, (gltf) => {
-    if (!vivo) return;
-    const m = gltf.scene;
-    m.traverse((o) => {
-      if (!o.isMesh) return;
-      if (o.name.startsWith("fx")) { o.frustumCulled = false; o.castShadow = false; return; }   // efectos de los ataques
-      o.castShadow = true; o.receiveShadow = true;
-    });
-    if (op.ocultar && op.ocultar.length) m.traverse((o) => { if (op.ocultar.some((p) => o.name.startsWith(p))) o.visible = false; });
-    escena.add(m);
+
+  function descargar(url, progreso) {
+    if (cache.has(url)) return cache.get(url);
+    const p = new Promise((ok, mal) => cargador.load(url, ok, (ev) => { if (ev.total) progreso(ev.loaded / ev.total); }, mal));
+    cache.set(url, p);
+    p.catch(() => cache.delete(url));
+    if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
+    return p;
+  }
+
+  function quitarModelo() {
+    if (!modelo) return;
+    if (mezclador) { mezclador.stopAllAction(); mezclador.uncacheRoot(modelo); }
+    escena.remove(modelo);
+    modelo = null; mezclador = null; accion = null; clips = {}; velocidad = 0;
+  }
+
+  function cargar(o) {
+    opActual = o;
+    const mio = ++turno;
+    eje = o.avance === "x" ? "x" : "z";
+    cont.classList.remove("cargado", "error");
+    o.progreso && o.progreso(0);
+    descargar(o.archivo, (f) => { if (mio === turno && o.progreso) o.progreso(f); }).then(async (gltf) => {
+      if (!vivo || mio !== turno) return;
+      // cada visita usa su propia copia (el modelo descargado se queda guardado para volver rápido)
+      const m = SkeletonUtils.clone(gltf.scene);
+      m.traverse((x) => {
+        if (!x.isMesh) return;
+        if (x.name.startsWith("fx")) { x.frustumCulled = false; x.castShadow = false; return; }   // efectos de los ataques
+        x.castShadow = true; x.receiveShadow = true;
+      });
+      if (o.ocultar && o.ocultar.length) m.traverse((x) => { if (o.ocultar.some((p) => x.name.startsWith(p))) x.visible = false; });
+      // sombreadores y texturas se preparan antes de mostrarlo: así no se congela el primer cuadro
+      try { if (r.compileAsync) await r.compileAsync(m, cam, escena); } catch (e) { /* sigue normal */ }
+      if (!vivo || mio !== turno) return;
+      quitarModelo();
+      modelo = m;
+      escena.add(m);
+      encuadrar(m, o);
+      mezclador = new THREE.AnimationMixer(m);
+      clips = Object.fromEntries(gltf.animations.map((a) => [a.name, a]));
+      o.listo && o.listo(gltf.animations.map((a) => a.name));
+      if (o.inicial) api.animar(o.inicial);
+      cont.classList.add("cargado");
+    }).catch(() => { if (mio === turno) cont.classList.add("error"); });
+  }
+
+  function encuadrar(m, o) {
     // encuadre: sin los efectos (en la pose de reposo están en la cadera a tamaño completo)
     m.updateMatrixWorld(true);
     const caja = new THREE.Box3();
-    m.traverse((o) => { if (o.isMesh && !o.name.startsWith("fx") && o.visible) caja.expandByObject(o); });
+    m.traverse((x) => { if (x.isMesh && !x.name.startsWith("fx") && x.visible) caja.expandByObject(x); });
     if (caja.isEmpty()) caja.setFromObject(m);
     const tam = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
-    const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
+    const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (o.zoom || 1);
     // en modelos grandes (camión, Arañoide) los bloques del piso son más grandes para que se vea cómo avanzan
     celda = Math.max(1, Math.round(Math.max(tam.x, tam.z) / 5));
-    if (celda > 1) { rejilla.scale.set(celda, 1, celda); rejilla.material.opacity = 0.95; }
-    cam.position.set(c.x + d * 0.75, c.y + d * (op.alto || 0.42), c.z + d * 0.8);
+    rejilla.scale.set(celda, 1, celda);
+    rejilla.material.opacity = celda > 1 ? 0.95 : 0.7;
+    rejilla.position.set(0, 0, 0);
+    cam.position.set(c.x + d * 0.75, c.y + d * (o.alto || 0.42), c.z + d * 0.8);
     ctl.target.copy(c);
     ctl.minDistance = d * 0.25;
     ctl.maxDistance = d * 3;
+    ctl.autoRotate = true;
     ctl.update();
-    mezclador = new THREE.AnimationMixer(m);
-    const clips = Object.fromEntries(gltf.animations.map((a) => [a.name, a]));
-    op.listo && op.listo(gltf.animations.map((a) => a.name));
-    api.animar = (nombre) => {
-      const clip = clips[nombre];
-      if (!clip) return;
-      if (accion) accion.fadeOut(0.25);
-      accion = mezclador.clipAction(clip).reset().fadeIn(0.25).play();
-      velocidad = (op.velocidades && op.velocidades[nombre]) || 0;
-    };
-    if (op.inicial) api.animar(op.inicial);
-    cont.classList.add("cargado");
-  }, (ev) => {
-    if (ev.total) op.progreso && op.progreso(ev.loaded / ev.total);
-  }, () => { cont.classList.add("error"); });
+  }
 
   r.setAnimationLoop(() => {
     const dt = Math.min(reloj.getDelta(), 0.1);
@@ -114,20 +152,26 @@ export function montar(cont, op) {
   });
 
   const api = {
-    animar() {},
+    cargar,
+    animar(nombre) {
+      const clip = clips[nombre];
+      if (!clip || !mezclador) return;
+      if (accion) accion.fadeOut(0.25);
+      accion = mezclador.clipAction(clip).reset().fadeIn(0.25).play();
+      velocidad = (opActual.velocidades && opActual.velocidades[nombre]) || 0;
+    },
     girar(si) { ctl.autoRotate = si; },
     limpiar() {
       vivo = false;
+      turno++;
       r.setAnimationLoop(null);
       obs.disconnect();
       ctl.dispose();
-      escena.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) [].concat(o.material).forEach((mt) => mt.dispose());
-      });
+      quitarModelo();
       pm.dispose();
       r.dispose();
     }
   };
+  cargar(op);
   return api;
 }

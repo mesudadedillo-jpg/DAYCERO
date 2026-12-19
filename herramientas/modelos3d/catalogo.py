@@ -40,9 +40,9 @@ HABILIDAD = {
  "gancho": "Lanza la lengua desde el techo y arrastra a su presa", "crisol": "Escupe ácido desde la sombra",
  "alfa": "Manda a los demás y rompe las cámaras que lo miran",
 }
-REPOSO = {"josh_1": "Reposo (BARK le habla)", "mateo_1": "Brazos cruzados", "mateo_2": "Brazos cruzados", "mateo_3": "Reposo con la barreta",
-          "sofia_1": "Reposo (mira el reloj)", "sofia_2": "Reposo (mira el reloj)", "camila_1": "Al teléfono", "bata": "Golpear la puerta",
-          "alfa": "Contar con los dedos", "ivan_1": "Muñecas amarradas",
+REPOSO = {"mateo_1": "Brazos cruzados", "mateo_2": "Brazos cruzados", "mateo_3": "Reposo con la barreta",
+          "camila_1": "Al teléfono", "bata": "Golpear la puerta",
+          "alfa": "Acechar", "ivan_1": "Muñecas amarradas",
           "elena_1": "Tachar nombres de la lista", "elena_2": "Tachar nombres de la lista", "elena_3": "Tachar nombres de la lista"}
 # edad y estatura del brief del diseñador 3D (decisiones del autor, 17 y 18 de diciembre de 2026)
 BRIEF = {"josh": ("20 años", "1.78 m"), "vale": ("19 años", "1.72 m"), "elena": ("20 años", "1.68 m"), "mateo": ("21 años", "1.96 m"),
