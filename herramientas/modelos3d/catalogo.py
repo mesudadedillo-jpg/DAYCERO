@@ -21,7 +21,7 @@ NOMBRES = {
  "camila_1": ("Empujón", "Manotazo", None), "camila_2": ("Zarpazo", "Mordida", None),
  "ortega_1": ("Empujón", "Manotazo", None), "ortega_2": ("Zarpazo", "Mordida", None),
  "comun": ("Zarpazo", "Mordida", None), "corredor": ("Embestida", "Zarpazo", None), "bata": ("Desgarrar", "Embestida", None),
- "guardia": ("Zarpazo", "Mordida", None), "eco": ("Grito", "Mordida", "Llamar «¡ayuda!»"), "caminante": ("Soltar humo amarillo", "Mordida", "Nube amarilla"),
+ "guardia": ("Embestida con el hombro", "Mordida", None), "eco": ("Grito", "Mordida", "Llamar «¡ayuda!»"), "caminante": ("Soltar humo amarillo", "Mordida", "Nube amarilla"),
  "gancho": ("Lanzar la lengua", "Zarpazo", "Sacar la lengua"), "crisol": ("Escupir ácido", "Embestida", None), "alfa": ("Ordenar", "Contar hasta cinco", "Señalar"),
 }
 # habilidad que tendría cada uno en el videojuego, sacada de lo que hace en el libro
@@ -42,7 +42,8 @@ HABILIDAD = {
 }
 REPOSO = {"josh_1": "Reposo (BARK le habla)", "mateo_1": "Brazos cruzados", "mateo_2": "Brazos cruzados", "mateo_3": "Reposo con la barreta",
           "sofia_1": "Reposo (mira el reloj)", "sofia_2": "Reposo (mira el reloj)", "camila_1": "Al teléfono", "bata": "Golpear la puerta",
-          "alfa": "Contar con los dedos", "ivan_1": "Muñecas amarradas"}
+          "alfa": "Contar con los dedos", "ivan_1": "Muñecas amarradas",
+          "elena_1": "Tachar nombres de la lista", "elena_2": "Tachar nombres de la lista", "elena_3": "Tachar nombres de la lista"}
 # edad y estatura del brief del diseñador 3D (decisiones del autor, 17 y 18 de diciembre de 2026)
 BRIEF = {"josh": ("20 años", "1.78 m"), "vale": ("19 años", "1.72 m"), "elena": ("20 años", "1.68 m"), "mateo": ("21 años", "1.96 m"),
          "sofia": ("19 años", "1.66 m"), "ivan": ("19 años", "1.76 m"), "fernanda": ("18 años", "1.65 m"), "saul": ("20 años", "1.77 m"),
@@ -60,8 +61,8 @@ for m in datos:
     if m["id"] not in res: continue
     r = res[m["id"]]
     a1, a2, esp = NOMBRES[m["id"]]
-    nombres = {"reposo": REPOSO.get(m["id"], "Reposo"), "caminar": "Caminar" if m["id"] != "guardia" else "Caminar arrastrando la pierna",
-               "correr": "Correr", "ataque": a1, "ataque_2": a2}
+    nombres = {"reposo": REPOSO.get(m["id"], "Reposo"), "caminar": "Caminar" if m["id"] != "guardia" else "Caminar arrastrando la pierna, con el brazo roto",
+               "correr": "Correr" if m["id"] != "guardia" else "Correr cojeando", "ataque": a1, "ataque_2": a2}
     if esp and "especial" in r["anims"]: nombres["especial"] = esp
     m["nombres"] = nombres
     hab = HABILIDAD.get(m["familia"])

@@ -42,7 +42,7 @@ def guillotina(J, l="R", caida=0.3):
     return p
 
 def ballesta(J, l="R"):
-    G = marco_agarre(J, l, 0.1); p = Pieza("ballesta", hueso_mano(l))
+    G = marco_agarre(J, l, 1.0) @ Rz(180); p = Pieza("ballesta", hueso_mano(l))   # la culata sigue al antebrazo: apunta adonde apunta el brazo
     p.caja((0, 0.02, 0.18), (0.035, 0.04, 0.42), "plastico_negro", M=G, bisel=0.006)       # culata y riel
     p.caja((0, -0.03, 0.02), (0.03, 0.08, 0.035), "plastico_negro", M=G, bisel=0.006)       # empuñadura
     arco = G @ T(0, 0.03, 0.36)
@@ -54,8 +54,8 @@ def ballesta(J, l="R"):
     p.cil((0, 0.06, 0.1), (0, 0.06, 0.2), 0.012, "negro", M=G, segs=12)                       # mira
     return p
 
-def extintor(J, l="R", caida=0.9):
-    G = marco_agarre(J, l, caida); p = Pieza("extintor", hueso_mano(l))
+def extintor(J, l="R", caida=0.9, M0=None, hueso=None):
+    G = M0 if M0 is not None else marco_agarre(J, l, caida); p = Pieza("extintor", hueso or hueso_mano(l))
     c = G @ T(0, 0.01, 0.0) @ Rx(180)
     p.cil((0, 0, 0.02), (0, 0, 0.36), 0.055, "rojo", M=c, segs=24)
     p.esfera((0, 0, 0.02), 0.055, "rojo", esc=(1, 1, 0.5), M=c, segs=24)
@@ -81,8 +81,8 @@ def extintor_hombro(J):
     p.cil(h + Vector((0, 0.11, 0.02)), c + Vector((0.0, 0.05, 0.16)), 0.007, "negro", segs=6)
     return p
 
-def machete(J, l="R", caida=0.2):
-    G = marco_agarre(J, l, caida); p = Pieza("machete", hueso_mano(l))
+def machete(J, l="R", caida=0.2, M0=None, hueso=None):
+    G = M0 if M0 is not None else marco_agarre(J, l, caida); p = Pieza("machete", hueso or hueso_mano(l))
     p.caja((0, 0, 0.0), (0.022, 0.03, 0.13), "madera", M=G, bisel=0.006)
     for z in (-0.04, 0.0, 0.04): p.cil((-0.012, 0, z), (0.012, 0, z), 0.004, "laton", M=G, segs=8)
     p.prisma([(0.0, 0.0), (0.045, 0.0), (0.055, 0.38), (0.028, 0.5), (0.0, 0.42)], -0.0015, 0.0015, "acero", M=G @ T(0, 0.02, 0.065) @ HOJA)
@@ -452,4 +452,28 @@ def cordones(J, color="blanco"):
     for sx in (1, -1):
         a = cu + Vector((sx*0.03, -0.085, -0.005)); b = cu + Vector((sx*0.036, -0.135, -0.16))
         p.cil(a, b, 0.0035, color, segs=6); p.cil(b, b + Vector((0, 0, -0.022)), 0.0045, "acero", segs=6)
+    return p
+
+
+def pluma(J, l="R", hueso=None):
+    """Pluma de tinta azul en la mano, lista para escribir."""
+    G = marco_agarre(J, l, 0.55); p = Pieza("pluma", hueso or hueso_mano(l))
+    p.cil((0, 0, -0.03), (0, 0, 0.09), 0.0045, "azul_correa", M=G, segs=8)
+    p.cil((0, 0, 0.09), (0, 0, 0.105), 0.0045, "blanco", M=G, segs=8, r2=0.001)
+    p.caja((0.006, 0, 0.0), (0.002, 0.004, 0.035), "azul_correa", M=G)               # clip
+    return p
+
+def lista_asistencia(J, l="L", hueso=None):
+    """Lista de asistencia (estaba doblada en cuatro): renglones con nombres y varios ya tachados en rojo."""
+    G = marco_agarre(J, l, 0.0); p = Pieza("lista", hueso or hueso_mano(l))
+    H = G @ T(0.0, 0.07, 0.03)
+    p.caja((0, 0, 0), (0.0015, 0.15, 0.2), "papel", M=H)
+    p.caja((0.0009, 0, 0.0), (0.0006, 0.15, 0.0015), "gris", M=H)          # doblez a la mitad
+    p.caja((0.0009, 0.0, 0.0), (0.0006, 0.0015, 0.2), "gris", M=H)
+    for i in range(9):
+        z = -0.08 + i*0.02
+        larg = 0.07 + 0.03*((i*37) % 5)/4
+        p.caja((0.0012, -0.055 + larg/2, z), (0.0006, larg, 0.0025), "negro", M=H)          # nombre
+        if i in (0, 1, 3, 4, 6):
+            p.caja((0.0016, -0.055 + larg/2, z), (0.0006, larg + 0.01, 0.0016), "rojo", M=H)  # tachado
     return p

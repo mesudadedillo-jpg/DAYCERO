@@ -188,19 +188,34 @@ class Escultura:
         return v, f
 
     def etiquetas(self, puntos):
-        """Etiqueta de cada punto: la primitiva (de unión) más cercana."""
+        """Etiqueta de cada punto: la primitiva (de unión) más cercana. Si dos prendas quedan casi a la misma
+        distancia (pasa donde se juntan las capas), gana la que se puso después: la de encima."""
         tags = sorted(set(p.tag for p in self.prims if p.op == "union"))
+        orden = {}
+        for p in self.prims:
+            if p.op == "union" and p.tag not in orden: orden[p.tag] = len(orden)
+        rango = {t: (-1 if t in ("piel", "pelo", "rapado") else orden[t]) for t in orden}
         mejor = np.full(len(puntos), 1e9); idx = np.zeros(len(puntos), int)
+        cache = []
         for p in self.prims:
             if p.op != "union": continue
             lo, hi = p.aabb[0] - 0.02, p.aabb[1] + 0.02
-            m = np.all((puntos >= lo) & (puntos <= hi), 1)
-            if not m.any(): continue
+            m = np.where(np.all((puntos >= lo) & (puntos <= hi), 1))[0]
+            if not len(m): continue
             d = p.dist(puntos[m]) - p.prioridad
-            cur = mejor[m]
-            upd = d < cur
-            sel = np.where(m)[0][upd]
-            mejor[sel] = d[upd]; idx[sel] = tags.index(p.tag)
+            if p.tag == "pelo": d = d + 0.004      # el pelo no tiñe la ropa donde la toca: gana solo si está claramente más cerca
+            elif p.tag == "piel": d = d + 0.0025   # la piel que apenas roza la tela por dentro no sale como parche sobre la ropa
+            cache.append((m, d, p.tag))
+            upd = d < mejor[m]
+            mejor[m[upd]] = d[upd]; idx[m[upd]] = tags.index(p.tag)
+        # desempate entre capas: dentro de 3 mm de la mejor, gana la prenda de encima
+        rk = np.array([rango[tags[i]] for i in idx])
+        for m, d, tag in cache:
+            r = rango[tag]
+            if r < 0: continue
+            sel = (d <= mejor[m] + 0.003) & (r > rk[m])
+            if sel.any():
+                ii = m[sel]; idx[ii] = tags.index(tag); rk[ii] = r
         return [tags[i] for i in idx], tags, idx
 
     def regiones(self, puntos):

@@ -92,11 +92,16 @@ def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, 
     """Prenda del torso. hasta: 'cintura' | 'cadera' | 'muslo'."""
     ci, ca, cu = np.array(J["cintura"]), np.array(J["cadera"]), np.array(J["cuello"])
     zcorte = {"cintura": ci[2] - 0.02*s, "cadera_alta": ca[2] + 0.005*s, "cadera": ca[2] - 0.035*s, "muslo": ca[2] - 0.11*s}[hasta]
-    zc = cu[2] + (0.05 if cuello == "alto" else 0.012 if cuello == "redondo" else -0.02)*s
+    zc = cu[2] + (0.05 if cuello == "alto" else 0.012)*s
     cortes = [((0, 0, zcorte), (0, 0, -1)), ((0, 0, zc), (0, 0, 1))]
+    if cuello == "v":     # escote en V solo al frente: los hombros y la espalda quedan cubiertos como en cuello redondo
+        cortes.append((cu + V(0, -0.03*s, -0.01*s), tuple(_n(V(0, -1, 1.1)))))      # escote poco profundo
     pant = getattr(E, "_pantalon", None)
     if pant: holgura = max(holgura, pant["t"] + 0.005*s - t)    # la prenda de arriba siempre queda por encima del pantalón
-    if SUELTA: t = t*0.6        # tela más delgada: el volumen lo da la caída, no el grosor
+    if SUELTA: t = t*0.8        # tela más delgada: el volumen lo da la caída (sin adelgazar tanto que el cuerpo se asome)
+    previa = getattr(E, "_capa_torso", 0.0)          # la prenda de encima siempre queda por fuera de la de abajo
+    if previa and t + holgura < previa + 0.004*s: holgura = previa + 0.004*s - t
+    E._capa_torso = t + holgura
     prims = E.capa({"torso", "pelvis", "cuello", "muslo_L", "muslo_R"}, t + holgura, tag, k=k, cortes=cortes)
     if SUELTA:
         pe = np.array(J["pecho"])
@@ -115,11 +120,15 @@ def torso(E, J, tag, t=0.012, hasta="cadera", cuello="redondo", s=1.0, k=0.012, 
     return zcorte
 
 def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0.012):
+    manga_abajo = getattr(E, "_capa_manga", 0.0)
     for lado in ("L", "R"):
         h, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
         if largo == "larga":
             fa = _n(mu - co)
-            tt = t*0.6 if SUELTA else t
+            tt = t*0.8 if SUELTA else t
+            previa = manga_abajo                         # por fuera de la manga de abajo (playera, camisa)
+            if previa and tt + holgura < previa + 0.004*s: holgura = previa + 0.004*s - tt
+            E._capa_manga = tt + holgura
             E.capa({"brazo_" + lado, "antebrazo_" + lado}, tt + holgura, tag, k=k,
                    cortes=[(mu - fa*0.012*s, fa)])
             if SUELTA:
@@ -142,7 +151,9 @@ def mangas(E, J, tag, largo="larga", t=0.012, s=1.0, puno=True, holgura=0.0, k=0
         elif largo == "corta":
             ua = _n(co - h)
             corte = h + (co - h)*0.62
-            E.capa({"brazo_" + lado}, t + 0.006*s + holgura, tag, k=k, cortes=[(corte, ua)])
+            gm = max(t + 0.006*s + holgura, manga_abajo + 0.004*s if manga_abajo else 0.0)
+            E.capa({"brazo_" + lado}, gm, tag, k=k, cortes=[(corte, ua)])
+            if lado == "R": E._capa_manga = gm
         elif largo == "tirante":
             pass
 
@@ -172,13 +183,14 @@ def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None
     elif arriba:
         # la prenda de arriba tapa la pretina: se engruesa si el pantalón quedaría por encima
         _engrosar(arriba["prims"], t + holgura + 0.009*s - arriba["t"])
+        E._capa_torso = max(getattr(E, "_capa_torso", 0.0), t + holgura + 0.009*s)    # lo que se ponga encima va por fuera de esto
     if not arriba or cinturon:
         E.capa({"pelvis", "torso"}, t + holgura + 0.004*s, tag, k=0.003,
                cortes=[((0, 0, ztop), (0, 0, 1)), ((0, 0, ztop - 0.035*s), (0, 0, -1))], prioridad=-0.003)   # pretina
     for lado in ("L", "R"):
         cd, ro, tb = (np.array(J[x + "_" + lado]) for x in ("cad", "rod", "tob"))
         if largo == "largo":
-            tt = t*0.6 if SUELTA else t
+            tt = t*0.8 if SUELTA else t
             E.capa({"muslo_" + lado}, tt + holgura, tag, k=k, cortes=cortes_base)
             E.capa({"pierna_" + lado}, tt + holgura + 0.004*s, tag, k=k, cortes=[(tb + V(0, 0, 0.045*s), (0, 0, -1))])
             if SUELTA:
@@ -212,7 +224,7 @@ def pantalon(E, J, tag, t=0.01, largo="largo", s=1.0, holgura=0.0, cinturon=None
     if SUELTA and largo in ("largo", "rodilla", "short"):
         # entrepierna: una ranura entre las dos piernas para que el pantalón no se vea como vestido
         cdL, cdR = np.array(J["cad_L"]), np.array(J["cad_R"]); tbL = np.array(J["tob_L"])
-        zt = (cdL[2] + cdR[2])/2 - 0.12*s; zb = tbL[2] + 0.04*s
+        zt = (cdL[2] + cdR[2])/2 - 0.19*s; zb = tbL[2] + 0.04*s      # empieza a medio muslo: atrás no se ve la ranura
         cy = (cdL[1] + cdR[1])/2
         E.caja(V(0, cy, (zt + zb)/2), (0.009*s, 0.2*s, zt - zb), tag=tag, k=0.004, redondeo=0.004, op="resta")
         E.elip(V(0, cy, zt), (0.0045*s, 0.1*s, 0.02*s), tag=tag, k=0.006, op="resta")     # remate redondo arriba
@@ -230,7 +242,8 @@ def capucha_puesta(E, J, tag, s=1.0, sombra="sombra"):
     ca = np.array(J["cabeza"])
     E.capa({"craneo", "cara"}, 0.03*s, tag, k=0.02, cortes=[(ca + V(0, -0.05*s, 0), (0, -1, 0.35))])
     E.elip(ca + V(0, 0.03*s, -0.1*s), (0.1*s, 0.1*s, 0.06*s), tag=tag, k=0.03)
-    E.elip(ca + V(0, -0.025*s, -0.005*s), (0.062*s, 0.06*s, 0.085*s), tag=sombra, k=0.004, prioridad=0.02)
+    if sombra:      # cara en sombra dentro de la capucha (solo quien no debe mostrar el rostro)
+        E.elip(ca + V(0, -0.025*s, -0.005*s), (0.062*s, 0.06*s, 0.085*s), tag=sombra, k=0.004, prioridad=0.02)
 
 def bolsa_canguro(E, J, tag, s=1.0, t=0.012, zcorte=None):
     """Bolsa canguro pegada a la tela: sigue la forma del cuerpo y termina arriba del dobladillo."""
@@ -272,7 +285,7 @@ def chaleco(E, J, tag, s=1.0, t=0.03, bolsas=True):
             for zz in (0.0, 0.09):
                 E.caja(ci + V(sx*0.07*s, -0.135*s, zz*s), (0.07*s, 0.03*s, 0.065*s), tag=tag, k=0.004, redondeo=0.006, prioridad=0.01)
 
-def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.055, rota=0.0, grosor=0.0055):
+def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.03, rota=0.0, grosor=0.0055):
     """Bata que cae suelta desde el pecho, sin pegarse a la cintura ni a las piernas, como bata de dormir o capa.
     Es una cáscara de tela (no un bloque) abierta al frente, para que se vea la ropa de abajo al caminar.
     Se mide sobre lo que ya lleva puesto (pantalón incluido): ponerla después del pantalón."""
@@ -288,11 +301,11 @@ def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.055, rota=0.0, gro
     debajo = getattr(E, "_grosor_torso", 0.0) + getattr(E, "_pantalon", {}).get("t", 0.0) + 0.012*s
     arriba = getattr(E, "_grosor_torso", 0.0) + 0.006*s           # arriba sale justo de la tela del pecho, sin escalón
     rampa = np.clip(np.linspace(0, 1.6, 8), 0, 1)
-    RXk = np.maximum.accumulate(np.array(RXm)) + arriba + rampa*(debajo + 0.012*s - arriba) + np.linspace(0, 0.03, 8)*s      # cae y se abre abajo
-    RYk = np.maximum.accumulate(np.array(RYm)) + arriba + rampa*(debajo + 0.014*s - arriba) + np.linspace(0, 0.024, 8)*s
+    RXk = np.maximum.accumulate(np.array(RXm)) + arriba + rampa*(debajo + 0.007*s - arriba) + np.linspace(0, 0.01, 8)*s      # cae recta, apenas abre abajo
+    RYk = np.maximum.accumulate(np.array(RYm)) + arriba + rampa*(debajo + 0.009*s - arriba) + np.linspace(0, 0.008, 8)*s
     CYk = np.array(CYm)
     if rota: RXk[-1] *= 1 + 0.05*rota
-    E._grosor_bata = debajo + 0.014*s
+    E._grosor_bata = debajo + 0.009*s
     zz = np.linspace(z0, zb, 30)
     f = lambda K: _pc(zs[::-1], np.asarray(K)[::-1])(zz)
     P = np.stack([np.zeros_like(zz), f(CYk), zz], 1)
@@ -501,7 +514,10 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
             pasos = 4 if estilo == "corto" else 5
             if estilo == "fleco" and u[1] < -0.3: pasos = 8
             h1 = (0.015 if estilo == "desgrenado" else 0.009)*s
-            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.14, 0.2), 0.011*s, h1)
+            tope = ca[2] + (0.035 if estilo == "fleco" else 0.05)*s
+            def libre(p_):   # la cara queda libre: el pelo no baja de las cejas ni tapa los cachetes
+                return (p_[1] < ca[1] - 0.035*s and p_[2] < tope) or (p_[1] < ca[1] - 0.005*s and p_[2] < ca[2] - 0.015*s)
+            pts = _camino(C, Rv, u, flujo, pasos, rnd.uniform(0.14, 0.2), 0.011*s, h1, parar=libre)
             if estilo == "desgrenado":   # puntas un poco levantadas, sin picos
                 pts.append(pts[-1] + _n(pts[-1] - C)*0.008*s)
             _mechon(E, pts, rnd.uniform(0.011, 0.014)*s, 0.004*s, tag, k=0.006)

@@ -47,3 +47,18 @@ def herida(E, region, centro, hacia, tam=0.03, seed=3):
         o = p + (a*rng.uniform(-1, 1) + b*rng.uniform(-1, 1))*tam*0.5
         E.elip(o - d*0.004, (tam*rng.uniform(0.4, 0.7), tam*rng.uniform(0.4, 0.7), tam*rng.uniform(0.4, 0.7)), tag="herida", k=0.006, prioridad=0.02)
     E.region = None
+
+def mordida(E, region, centro, hacia, tam=0.05, seed=4):
+    """Mordida: dos arcos de marcas de dientes sobre un moretón, encima de la piel o de la ropa rota."""
+    rng = np.random.default_rng(seed); d, a, b = _base(hacia)
+    giro = rng.uniform(0, np.pi); a, b = a*np.cos(giro) + b*np.sin(giro), -a*np.sin(giro) + b*np.cos(giro)
+    p = _superficie(E, _todas(E), centro, d); E.region = region
+    E.elip(p - d*0.003, (tam*0.62, tam*0.5, 0.006), tag="moreton", k=0.004, prioridad=0.015, M=np.stack([a, b, d], 1))
+    for lado in (1, -1):                      # arco de arriba y de abajo
+        for i in range(6):
+            u = (i - 2.5)/2.5
+            o = p + a*u*tam*0.42 + b*lado*tam*0.26*(1 - 0.45*u*u)
+            o = _superficie(E, _todas(E), o + d*-0.03, d)
+            r = 0.0042 + 0.0012*rng.uniform()
+            E.elip(o - d*0.0015, (r, r*0.8, r), tag="herida", k=0.002, prioridad=0.03)
+    E.region = None

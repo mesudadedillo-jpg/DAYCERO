@@ -389,7 +389,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Tachar nombres de la lista",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
@@ -434,7 +434,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Tachar nombres de la lista",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
@@ -479,7 +479,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
-"reposo": "Reposo",
+"reposo": "Tachar nombres de la lista",
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Tajo de machete",
@@ -1392,14 +1392,14 @@ window.DC_MODELOS3D = [
 "inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
-"caminar": 0.8,
-"correr": 1.6
+"caminar": 0.55,
+"correr": 1.2
 },
 "nombres": {
 "reposo": "Reposo",
-"caminar": "Caminar arrastrando la pierna",
-"correr": "Correr",
-"ataque": "Zarpazo",
+"caminar": "Caminar arrastrando la pierna, con el brazo roto",
+"correr": "Correr cojeando",
+"ataque": "Embestida con el hombro",
 "ataque_2": "Mordida"
 },
 "ficha": [

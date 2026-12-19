@@ -42,6 +42,8 @@ class Cuerpo:
         self.dedos = None
         self.lengua = 0.0
         self.escala = {}
+        if getattr(E, "props_reposo", False):     # objetos que solo salen en reposo (la lista y la pluma de Elena)
+            self.escala.update({"PropPluma": 0.0, "PropLista": 0.0, "PropPiso": 0.0})
         # brazos colgando (la pose de reposo es en A)
         self.gira("LeftUpperArm", ay=31); self.gira("RightUpperArm", ay=-31)
         self.brazo("L", codo=8); self.brazo("R", codo=8)
@@ -75,6 +77,10 @@ class Cuerpo:
             # la punta de la bufanda se levanta y se mece (la vuelta al cuello no se mueve)
             self.rot["Lengua3"] = R(-70*self.lengua, 0, 0) @ self.rot.get("Lengua3", Matrix.Identity(3))
             self.rot["Lengua4"] = R(-35*self.lengua*math.sin(3*self.lengua), 0, 0) @ self.rot.get("Lengua4", Matrix.Identity(3))
+        br = getattr(self.E, "brazo_roto", None)
+        if br:      # brazo roto: cuelga inmóvil, sin bracear, la muñeca caída
+            self.soltar(br)
+            self.brazo(br, adelante=4, abrir=-5, codo=10, muneca=-30)
         return {"raiz": self.raiz, "D": dict(self.rot), "pies": dict(self.pies), "rodilla": dict(self.rodilla), "escala": dict(self.escala)}
 
     # --- atajos ---
@@ -156,9 +162,11 @@ def caminar(E, rig, gesto=None):
         C.raiz = Vector((0.022*(1 + E.pesado)*s(t), 0, -0.045 - bob*0.5*(1 + c(2*t - 0.03))))
         if E.cojera:  # cae sobre la pierna buena
             lado = 1 if E.cojera == "R" else -1
-            C.raiz.z -= 0.035*max(0, s(t + (0.25 if E.cojera == "R" else 0.75)))
-            C.raiz.x += lado*0.02
-            C.columna(lado=lado*6*s(t + 0.25), adelante=4)
+            caida = max(0, s(t + (0.25 if E.cojera == "R" else 0.75)))
+            C.raiz.z -= 0.06*caida                        # se hunde al cargar la pierna rota
+            C.raiz.x += lado*0.035
+            C.columna(lado=lado*11*s(t + 0.25), adelante=8 + 6*caida)   # se va de lado y se encorva del esfuerzo
+            C.cabeza(adelante=-6*caida)
         # cadera: avanza con la pierna que va adelante y baja del lado que se balancea
         C.gira("LowerTorso", ax=2, ay=-3.5*s(t)*(1 + E.pesado), az=-6*c(t))
         # hombros al revés que la cadera
@@ -258,7 +266,7 @@ def accion(E, rig, claves, dur, base=None):
 
 # ---------------------------------------------------------------- ataques (claves de pose)
 N = {}   # pose neutral de combate
-GUARDIA = dict(pieL=-0.12, pieR=0.14, rz=-0.06, adelante=6, Ladel=25, Lcodo=55, Labrir=8, Radel=30, Rcodo=60, Rabrir=10)
+GUARDIA = dict(pieL=-0.12, pieR=0.14, rz=-0.06, adelante=6, Ladel=25, Lcodo=55, Labrir=8, Radel=30, Rcodo=60, Rabrir=10, pitchL=0, pitchR=0, altoL=0, altoR=0)
 
 def _k(*pares):
     return [(t, {**GUARDIA, **d}) for t, d in pares]
@@ -301,13 +309,14 @@ ATAQUES = {
     # taekwondo: ap chagi (patada frontal) — guardia, rodilla arriba, latigazo con el empeine, recoge y baja
     "patada_frontal": (_k((0, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
                           (0.18, dict(pieL=-0.06, pieR=-0.14, altoR=0.48, pitchR=-15, adelante=-4, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
-                          (0.32, dict(pieL=-0.04, pieR=-0.66, altoR=0.92, pitchR=-55, adelante=-18, ry=0.05, rz=-0.02, Ladel=45, Lcodo=110, Labrir=14, Radel=20, Rcodo=80, Rabrir=25)),
-                          (0.44, dict(pieL=-0.06, pieR=-0.16, altoR=0.5, pitchR=-15, adelante=-6, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
+                          (0.3, dict(pieL=-0.04, pieR=-1.0, altoR=0.98, pitchR=-62, adelante=-20, ry=0.07, rz=-0.03, Ladel=45, Lcodo=110, Labrir=14, Radel=20, Rcodo=80, Rabrir=25)),
+                          (0.36, dict(pieL=-0.04, pieR=-0.98, altoR=0.97, pitchR=-60, adelante=-19, ry=0.07, rz=-0.03, Ladel=45, Lcodo=110, Labrir=14, Radel=20, Rcodo=80, Rabrir=25)),
+                          (0.46, dict(pieL=-0.06, pieR=-0.16, altoR=0.5, pitchR=-15, adelante=-6, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
                           (0.62, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)), (1.0, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12))), 1.0),
     # taekwondo: dollyo chagi (patada circular) — gira la cadera, rodilla de lado y el empeine pega a la altura de la cabeza
     "patada_lateral": (_k((0, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
-                          (0.2, dict(pieL=-0.06, pieR=-0.05, altoR=0.5, giro=35, lado=8, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
-                          (0.36, dict(pieL=-0.04, pieR=-0.1, altoR=1.05, giro=85, lado=38, rx=0.12, rz=-0.08, Labrir=30, Ladel=45, Lcodo=105, Radel=15, Rcodo=40, Rabrir=55)),
+                          (0.2, dict(pieL=-0.06, pieR=-0.05, altoR=0.5, pitchR=-30, giro=35, lado=8, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
+                          (0.36, dict(pieL=-0.04, pieR=-0.85, altoR=1.12, pitchR=-60, giro=85, lado=34, rx=0.12, rz=-0.08, Labrir=30, Ladel=45, Lcodo=105, Radel=15, Rcodo=40, Rabrir=55)),
                           (0.48, dict(pieL=-0.04, pieR=-0.05, altoR=0.55, giro=50, lado=15, rx=0.05, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)),
                           (0.66, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12)), (1.0, dict(pieL=-0.1, pieR=0.16, Ladel=40, Lcodo=118, Labrir=12, Radel=38, Rcodo=118, Rabrir=12))), 1.1),
     "disparar": (_k((0, dict(yaw=0, Radel=55, Rcodo=40, Ladel=50, Lcodo=60, Labrir=-15)),
