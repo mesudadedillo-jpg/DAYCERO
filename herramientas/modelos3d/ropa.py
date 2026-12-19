@@ -659,3 +659,147 @@ def _camino(C, Rv, u0, flujo, pasos, paso, h0, h1, parar=None):
         if np.linalg.norm(tg) < 1e-6: break
         u = _n(u + _n(tg)*paso)
     return pts
+
+# ------------------------------------------------------------------ armadura por placas (los protas)
+def _perp(d, v):
+    v = np.asarray(v, float) - d*(np.asarray(v, float) @ d); return _n(v)
+
+def armadura(E, J, s=1.0, tag="armadura", t=0.016):
+    """Armadura negra de placas rígidas, solo en torso, hombros, brazos, antebrazos y manos (piernas y cabeza no).
+    Todo se mide sobre lo que ya trae puesto, sección por sección, para que quede a la medida (pecho de mujer
+    incluido) y nada la atraviese. Bajo las placas va un chaleco acolchado; entre placa y placa se ve la ranura."""
+    from scipy.interpolate import PchipInterpolator as _pc
+    import humano as _h
+    ci, cu, pe = (np.array(J[k]) for k in ("cintura", "cuello", "pecho"))
+    hx = abs(J["hombro_L"][0]); hz = float(J["hombro_L"][2])
+    ztop = hz - 0.015*s; zbot = ci[2] - 0.075*s
+    cuerpo = {"torso", "pelvis"}
+    ropa_ = {p.region for p in E.prims if p.region and p.region.startswith("capa_") and not p.region.startswith(("capa_pelo", "capa_rapado", "capa_" + tag))}   # la bata también: la armadura va encima
+    debajo = max(getattr(E, "_grosor_torso", 0.0), getattr(E, "_grosor_bata", 0.0)) + 0.005*s
+    zs = np.linspace(zbot, ztop, 10)
+    RX, F, B = [], [], []
+    for z in zs:
+        xp, xm = _medir_seccion(E, cuerpo, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0)], 0.26*s)
+        rx0 = max(xp, xm); rx = rx0 + debajo
+        if z < pe[2]:                                     # abajo del pecho los brazos no estorban: se mide la ropa
+            xr = max(_medir_seccion(E, ropa_ | cuerpo, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0)], 0.24*s))
+            rx = min(max(rx, xr + 0.004*s), rx0 + 0.05*s)
+        f_, b_ = 0.0, 0.0
+        for fx in (0.0, 0.3, -0.3, 0.55, -0.55):          # el frente se mide en varias columnas: cubre el pecho entero
+            yb0, yf0 = _medir_seccion(E, cuerpo, V(fx*rx0, 0, z), [V(0, 1, 0), V(0, -1, 0)], 0.25*s)
+            yb1, yf1 = _medir_seccion(E, ropa_ | cuerpo, V(fx*rx0, 0, z), [V(0, 1, 0), V(0, -1, 0)], 0.25*s)
+            yf = min(max(yf0 + debajo, yf1 + 0.004*s), yf0 + 0.05*s)
+            yb = min(max(yb0 + debajo, yb1 + 0.004*s), yb0 + 0.05*s) if z < pe[2] else yb0 + debajo   # arriba atrás va la capucha: no se mide
+            k = np.sqrt(max(1 - (fx/1.08)**2, 0.3))
+            f_ = max(f_, yf/k); b_ = max(b_, yb/k)
+        RX.append(rx); F.append(f_); B.append(b_)
+    RX = np.array(RX); F = np.array(F); B = np.array(B)
+    RX[-3:] = np.minimum(RX[-3:], RX[-4]*1.01)            # arriba no se mete al brazo
+    RY = (F + B)/2; CY = (B - F)/2
+    zz = np.linspace(zbot, ztop, 24); f = lambda K: _pc(zs, K)(zz)
+    P = np.stack([np.zeros_like(zz), f(CY), zz], 1); X = np.tile([1.0, 0, 0], (len(zz), 1))
+    rxz, ryz = f(RX), f(RY)
+    def tubo(extra, tag_, cortes, k=0.0016, prio=0.013):
+        E.tubo(P, rxz + extra, ryz + extra, X, tag=tag_, k=k, prioridad=prio, region="capa_" + tag, cortes=cortes)
+    pad = 0.007*s
+    zcue = hz - 0.035*s
+    tubo(pad, "acolchado", [((0, 0, zbot + 0.005*s), (0, 0, -1)), ((0, 0, ztop), (0, 0, 1)),
+                            ((0, 0, zcue), _n(V(-1.0, 0, 1))), ((0, 0, zcue), _n(V(1.0, 0, 1)))], k=0.006, prio=0.011)   # chaleco acolchado
+    anch = hx*0.86; zp0 = pe[2] - 0.075*s; ranura = 0.006*s
+    FR = ((0, 0, 0), (0, 1, 0)); AT = ((0, 0, 0), (0, -1, 0))
+    for sx in (1, -1):        # peto en dos mitades (ranura al centro), escotado en V hacia el cuello
+        cuello = ((0, 0, zcue - 0.03*s), _n(V(-sx*1.3, 0, 1)))
+        tubo(pad + t, tag, [FR, ((sx*ranura, 0, 0), (-sx, 0, 0)), ((sx*anch, 0, 0), (sx, 0, 0)),
+                            ((0, 0, zp0), (0, 0, -1)), ((0, 0, ztop - 0.004*s), (0, 0, 1)), cuello])
+        tubo(pad + t + 0.005*s, tag, [FR, ((sx*(ranura + 0.028*s), 0, 0), (-sx, 0, 0)), ((sx*(anch - 0.03*s), 0, 0), (sx, 0, 0)),   # placa realzada
+                                      ((0, 0, zp0 + 0.028*s), (0, 0, -1)), ((0, 0, ztop - 0.03*s), (0, 0, 1)),
+                                      ((0, 0, zcue - 0.06*s), _n(V(-sx*1.3, 0, 1)))], prio=0.014)
+    n_l = 3; z1 = zp0 - ranura; z0 = zbot + 0.012*s; h = (z1 - z0)/n_l
+    for i in range(n_l):      # abdomen: tres placas horizontales escalonadas
+        a = z0 + i*h; b = a + h - ranura
+        ancho = hx*(0.6 + 0.06*i)
+        tubo(pad + t*(0.72 + 0.12*i), tag, [FR, ((ancho, 0, 0), (1, 0, 0)), ((-ancho, 0, 0), (-1, 0, 0)), ((0, 0, a), (0, 0, -1)), ((0, 0, b), (0, 0, 1))])
+    tubo(pad + t, tag, [AT, ((hx*0.8, 0, 0), (1, 0, 0)), ((-hx*0.8, 0, 0), (-1, 0, 0)),                  # espaldar
+                        ((0, 0, pe[2] - 0.11*s), (0, 0, -1)), ((0, 0, ztop - 0.004*s), (0, 0, 1)),
+                        ((0, 0, zcue + 0.005*s), _n(V(-0.8, 0, 1))), ((0, 0, zcue + 0.005*s), _n(V(0.8, 0, 1)))])
+    tubo(pad + t*0.8, tag, [AT, ((hx*0.62, 0, 0), (1, 0, 0)), ((-hx*0.62, 0, 0), (-1, 0, 0)),               # placa lumbar
+                            ((0, 0, zbot + 0.015*s), (0, 0, -1)), ((0, 0, pe[2] - 0.11*s - ranura), (0, 0, 1))])
+    for zc in (zbot + 0.05*s, pe[2] - 0.02*s):           # correas a los costados (unen peto y espaldar)
+        tubo(pad + 0.005*s, "correa", [((0, 0, zc), (0, 0, -1)), ((0, 0, zc + 0.022*s), (0, 0, 1))], k=0.002, prio=0.015)
+    # cinturón táctico con hebilla y dos bolsas
+    zc = zbot - 0.004*s; rxc = float(_pc(zs, RX)(zbot)); ryc = float(_pc(zs, RY)(zbot)); cyc = float(_pc(zs, CY)(zbot))
+    Pc = np.array([[0, cyc, zc - 0.018*s], [0, cyc, zc + 0.018*s]])
+    E.tubo(Pc, np.array([rxc + pad + 0.006*s]*2), np.array([ryc + pad + 0.006*s]*2), np.tile([1.0, 0, 0], (2, 1)), tag="correa", k=0.002, prioridad=0.016, region="capa_" + tag)
+    E.caja(np.array([0, cyc - ryc - pad - 0.012*s, zc]), (0.05*s, 0.012*s, 0.04*s), tag="metal", k=0.002, redondeo=0.004, prioridad=0.018)
+    E.prims[-1].region = "capa_" + tag
+    for sx in (1, -1):
+        ang = np.radians(62); c = np.array([sx*np.sin(ang)*(rxc + pad + 0.02*s), cyc - np.cos(ang)*(ryc + pad + 0.02*s), zc - 0.02*s])
+        E.caja(c, (0.055*s, 0.04*s, 0.07*s), tag="acolchado", k=0.004, redondeo=0.008, prioridad=0.017, M=eje_a_matriz(V(np.cos(ang), sx*np.sin(ang), 0)))
+        E.prims[-1].region = "capa_" + tag
+    E._grosor_armadura = debajo + pad + t
+    # brazos: hombrera con una lámina abajo, placa del brazo, codera, brazal del antebrazo y guantes con placa en los nudillos
+    ropa_b = ropa_
+    for lado in ("L", "R"):
+        sx = 1 if lado == "L" else -1
+        h_, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
+        ua = _n(co - h_); Lu = np.linalg.norm(co - h_); fa = _n(mu - co); Lf = np.linalg.norm(mu - co)
+        afuera = _perp(ua, V(sx, 0, 0.35)); adentro = -afuera
+        def manga(c, eje):
+            """Las piezas de ropa que siguen al brazo (la manga), no las que cuelgan del torso junto a él."""
+            out = []
+            for p in E.prims:
+                if p.op != "union" or p.region not in ropa_b: continue
+                if p.tipo == "cono": pts = [np.asarray(p.kw["a"]), np.asarray(p.kw["b"])]
+                elif p.tipo == "elip": pts = [np.asarray(p.kw["c"])]
+                else: continue
+                if all(np.linalg.norm((q - c) - eje*((q - c) @ eje)) < 0.05*s for q in pts): out.append(p)
+            return out
+        def radio(c, eje, reg_cuerpo, tope=0.04):
+            """Radio de la manga alrededor del eje (sin mirar hacia el torso), con tope sobre el cuerpo."""
+            e1 = _perp(eje, V(sx, 0, 0)); e2 = np.cross(eje, e1)
+            dirs = [e1, e2, -e2, _n(e1 + e2), _n(e1 - e2)]
+            r0 = max(_medir_seccion(E, reg_cuerpo, c, dirs, 0.12*s))
+            pr = [p for p in E.prims if p.region in reg_cuerpo and p.op == "union"] + manga(c, eje)
+            r1 = 0.0
+            for d in dirs:
+                xs = np.arange(0.12*s, 0, -0.002); Pq = np.asarray(c, float)[None, :] + xs[:, None]*_n(d)[None, :]
+                D = np.min([p.dist(Pq) for p in pr], 0); i = np.argmax(D <= 0); r1 = max(r1, xs[i] if D[i] <= 0 else 0.0)
+            return min(max(r0 + 0.01*s, r1 + 0.004*s), r0 + tope*s)
+        # hombrera: cáscara curva sobre el hombro
+        rb = radio(h_ + ua*0.05*s, ua, {"brazo_" + lado})
+        R0 = rb + pad + 0.012*s
+        c0 = h_ + V(sx*0.01*s, 0, -0.012*s)
+        cort = [(h_ + ua*0.075*s, ua), (h_ + V(-sx*0.035*s, 0, 0), V(-sx, 0, 0))]
+        E.elip(c0, (R0*1.08, R0*1.18, R0*0.95), tag=tag, k=0.004, prioridad=0.009, cortes=cort); E.prims[-1].hueco = 0.005*s; E.prims[-1].region = "capa_" + tag
+        a1 = h_ + ua*0.07*s; R1 = radio(a1 + ua*0.025*s, ua, {"brazo_" + lado}) + 0.01*s
+        E.cono(a1, a1 + ua*0.045*s, R1 + 0.005*s, R1 + 0.002*s, tag=tag, k=0.003, prioridad=0.009,
+               cortes=[(a1, _n(adentro + V(0, 0, -0.2)))]); E.prims[-1].hueco = 0.0045*s; E.prims[-1].region = "capa_" + tag
+        # placa del brazo (por fuera) y codera
+        b0, b1 = h_ + ua*Lu*0.42, h_ + ua*Lu*0.8
+        Rb = radio((b0 + b1)/2, ua, {"brazo_" + lado}) + 0.004*s
+        import os as _os
+        if _os.environ.get("DEBUG_ARM"): print("ARM", lado, "rb", round(rb, 3), "R0", round(R0, 3), "R1", round(R1, 3), "Rb", round(Rb, 3), "Lu", round(Lu, 3))
+        w_ = np.cross(ua, afuera); m_ = (b0 + b1)/2; c30, s30 = np.cos(np.radians(28)), np.sin(np.radians(28))
+        E.cono(b0, b1, Rb + 0.002*s, Rb, tag=tag, k=0.003, prioridad=0.009,                          # cubre solo lo de afuera (unos 125°)
+               cortes=[(m_, -(afuera*c30 + w_*s30)), (m_, -(afuera*c30 - w_*s30))]); E.prims[-1].hueco = 0.0045*s; E.prims[-1].region = "capa_" + tag
+        atras = _perp(ua, V(0, 1, 0))
+        Rc = max(_medir_seccion(E, ropa_b | {"brazo_" + lado, "antebrazo_" + lado}, co, [atras], 0.1*s)[0], 0.04*s)
+        E.elip(co + atras*(Rc - 0.01*s) + ua*0.004*s, (0.042*s, 0.03*s, 0.042*s), tag=tag, k=0.005, prioridad=0.009, M=eje_a_matriz(atras)[:, [1, 0, 2]])
+        E.prims[-1].region = "capa_" + tag
+        # brazal del antebrazo: cáscara con la placa de arriba realzada y dos correas
+        f0, f1 = co + fa*Lf*0.22, co + fa*Lf*0.86
+        Rf = max(radio(co + fa*Lf*u, fa, {"antebrazo_" + lado}, 0.04) for u in (0.3, 0.55, 0.8)) + 0.003*s
+        E.cono(f0, f1, Rf + 0.004*s, Rf, tag=tag, k=0.003, prioridad=0.009); E.prims[-1].hueco = 0.004*s; E.prims[-1].region = "capa_" + tag
+        E.cono(f0 + fa*0.02*s, f1 - fa*0.025*s, Rf + 0.009*s, Rf + 0.005*s, tag=tag, k=0.003, prioridad=0.009,
+               cortes=[((f0 + f1)/2, _n(-_perp(fa, afuera)))]); E.prims[-1].hueco = 0.004*s; E.prims[-1].region = "capa_" + tag
+        for u in (0.1, 0.62):
+            c = co + fa*Lf*(0.22 + 0.64*u)
+            E.cono(c, c + fa*0.02*s, Rf + 0.0065*s, Rf + 0.0065*s, tag="correa", k=0.002, prioridad=0.009); E.prims[-1].region = "capa_correa"
+        # guantes: la mano entera con una capa delgada y una placa sobre el dorso, en los nudillos
+        regs_m = {p.region for p in E.prims if p.region and (p.region == "mano_" + lado or p.region.startswith("dedo_" + lado))}
+        E.capa(regs_m, 0.0028*s, "guante", k=0.003, prioridad=0.02)
+        w0, u_, n_, w_ = _h.marco_mano(J, lado)
+        dorso = -np.asarray(n_)
+        E.caja(np.asarray(w0) + np.asarray(u_)*0.058*s + dorso*0.02*s, (0.072*s, 0.05*s, 0.009*s), tag=tag, k=0.003, redondeo=0.004, prioridad=0.012,
+               M=np.stack([_n(w_), _n(u_), _n(dorso)], 1))
+        E.prims[-1].region = "capa_" + tag

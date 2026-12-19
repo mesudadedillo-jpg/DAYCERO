@@ -69,6 +69,77 @@ def extintor(J, l="R", caida=0.9, M0=None, hueso=None):
     p.caja((0.056, 0, 0.2), (0.002, 0.06, 0.08), "blanco", M=c)                                # etiqueta
     return p
 
+def tanque_extintor(F, hueso, nombre="extintor"):
+    """Extintor de polvo bien agarrado: F = marco con origen en la manija (el puño), X a lo largo de la manija y
+    Z hacia abajo, a lo largo del tanque, que cuelga debajo de la mano."""
+    p = Pieza(nombre, hueso)
+    for sx in (1, -1):                                                       # manija de carga (pasa por el puño)
+        p.cil((sx*0.045, 0, 0.0), (sx*0.03, 0, 0.045), 0.006, "plastico_negro", M=F, segs=8)
+    p.cil((-0.045, 0, 0.0), (0.045, 0, 0.0), 0.0065, "plastico_negro", M=F, segs=10)
+    p.cil((-0.03, 0.0, -0.021), (0.065, 0.0, -0.012), 0.0055, "plastico_negro", M=F, segs=8)   # palanca (arriba de la manija)
+    p.cil((-0.03, 0.0, -0.021), (-0.03, 0.0, 0.04), 0.005, "plastico_negro", M=F, segs=8)
+    p.cil((0, 0, 0.035), (0, 0, 0.085), 0.017, "acero", M=F, segs=16)        # válvula
+    p.esfera((0.0, 0.03, 0.06), 0.013, "blanco", esc=(1, 0.5, 1), M=F, segs=12)   # manómetro
+    p.toro((0.0, 0.037, 0.06), 0.012, 0.0018, "acero", eje=(0, 1, 0), M=F, segs=14, anillo=6)
+    p.cil((0, 0.0, 0.06), (0, 0.032, 0.065), 0.006, "acero", M=F, segs=8)    # salida de la manguera
+    p.cil((0, 0, 0.085), (0, 0, 0.1), 0.024, "acero", M=F, segs=18)          # cuello
+    p.esfera((0, 0, 0.13), 0.056, "rojo", esc=(1, 1, 0.62), M=F, segs=24)
+    p.cil((0, 0, 0.13), (0, 0, 0.4), 0.056, "rojo", M=F, segs=28, tapa=False)
+    p.esfera((0, 0, 0.4), 0.056, "rojo", esc=(1, 1, 0.38), M=F, segs=24)
+    p.cil((0, 0, 0.405), (0, 0, 0.43), 0.05, "plastico_negro", M=F, segs=24)   # base
+    p.caja((0.0, -0.05, 0.26), (0.06, 0.012, 0.1), "blanco", M=F)              # etiqueta
+    p.caja((0.0, -0.056, 0.24), (0.04, 0.002, 0.012), "rojo", M=F)
+    p.caja((0.0, -0.056, 0.275), (0.045, 0.002, 0.008), "negro", M=F)
+    return p
+
+def manguera_guardada(F, hueso):
+    """La manguera con su boquilla prendida al costado del tanque (cuando no lo está usando)."""
+    p = Pieza("manguera", hueso)
+    pts = [(0, 0.032, 0.065), (0, 0.06, 0.08), (0.0, 0.068, 0.13), (0.0, 0.066, 0.24)]
+    for a, b in zip(pts, pts[1:]):
+        p.cil(a, b, 0.0075, "goma", M=F, segs=10)
+    p.cil((0.0, 0.066, 0.24), (0.0, 0.066, 0.34), 0.009, "plastico_negro", M=F, segs=12, r2=0.016)   # boquilla
+    p.toro((0.0, 0.0, 0.26), 0.064, 0.004, "plastico_negro", M=F, segs=28, anillo=6)               # abrazadera
+    return p
+
+def boquilla(J, l, eje, hueso):
+    """Boquilla en el puño (la mano que apunta el chorro): eje en el marco del puño."""
+    G = marco_agarre(J, l, 0.0); d = Vector(eje).normalized()
+    p = Pieza("boquilla", hueso)
+    p.cil(-d*0.04, d*0.03, 0.0085, "goma", M=G, segs=12)
+    p.cil(d*0.03, d*0.115, 0.009, "plastico_negro", M=G, segs=14, r2=0.017)
+    p.toro(d*0.03, 0.0095, 0.0022, "plastico_negro", eje=d, M=G, segs=14, anillo=6)
+    return p
+
+def manguera_chorro(pts, MR, ML, hueso_a, hueso_b, r=0.0075, segs=10):
+    """Manguera de la válvula (mano derecha) a la boquilla (mano izquierda), pesada entre las dos: se arma en
+    la pose de chorro (pts) y se lleva a la de reposo invirtiendo la mezcla de las dos manos en esa pose."""
+    import bmesh
+    P = [Vector(q) for q in pts]
+    L = [0.0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+    p = Pieza("manguera_chorro", hueso_a)
+    bm = bmesh.new(); anillos = []; ws = []
+    for i, c in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        e1 = t.orthogonal().normalized(); e2 = t.cross(e1)
+        u = L[i]/L[-1]; w = u*u*(3 - 2*u)
+        anillos.append([bm.verts.new(c + (e1*math.cos(2*math.pi*k/segs) + e2*math.sin(2*math.pi*k/segs))*r) for k in range(segs)])
+        ws += [w]*segs
+    for a, b in zip(anillos, anillos[1:]):
+        for k in range(segs):
+            bm.faces.new((a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]))
+    bm.faces.new(list(reversed(anillos[0]))); bm.faces.new(anillos[-1]); ws_ = ws
+    MR, ML = Matrix(MR), Matrix(ML)
+    for v, w in zip(bm.verts, ws_):
+        M = MR*(1 - w) + ML*w
+        v.co = M.inverted() @ v.co
+    for f in bm.faces: f.smooth = True
+    me = bpy.data.meshes.new("m"); bm.to_mesh(me); bm.free()
+    p._add(me, "goma", Matrix())
+    p.mezcla = (hueso_b, list(ws_))
+    return p
+
 def extintor_hombro(J):
     p = Pieza("extintor_hombro", "UpperTorso")
     c = Vector(J["pecho"]) + Vector((-0.12, 0.13, -0.08))
@@ -455,18 +526,29 @@ def cordones(J, color="blanco"):
     return p
 
 
-def pluma(J, l="R", hueso=None):
-    """Pluma de tinta azul en la mano, lista para escribir."""
+def pluma(J, l="R", hueso=None, punta=None, eje=None):
+    """Pluma de tinta azul en la mano, lista para escribir. punta/eje (en el marco del puño) la colocan para
+    que la punta toque la hoja en la pose de escribir (los calcula ik.py)."""
+    if punta is not None:
+        G0 = marco_agarre(J, l, 0.0); p = Pieza("pluma", hueso or hueso_mano(l))
+        d = Vector(eje).normalized(); q = Vector(punta)
+        M = G0 @ Matrix.Translation(q) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()    # Z de la pluma = hacia la punta
+        p.cil((0, 0, -0.14), (0, 0, -0.018), 0.0045, "azul_correa", M=M, segs=10)
+        p.cil((0, 0, -0.018), (0, 0, 0.0), 0.0042, "blanco", M=M, segs=10, r2=0.0008)
+        p.caja((0.0055, 0, -0.115), (0.0018, 0.004, 0.035), "azul_correa", M=M)       # clip
+        p.cil((0, 0, -0.145), (0, 0, -0.14), 0.0047, "negro", M=M, segs=10)
+        return p
     G = marco_agarre(J, l, 0.55); p = Pieza("pluma", hueso or hueso_mano(l))
     p.cil((0, 0, -0.03), (0, 0, 0.09), 0.0045, "azul_correa", M=G, segs=8)
     p.cil((0, 0, 0.09), (0, 0, 0.105), 0.0045, "blanco", M=G, segs=8, r2=0.001)
     p.caja((0.006, 0, 0.0), (0.002, 0.004, 0.035), "azul_correa", M=G)               # clip
     return p
 
-def lista_asistencia(J, l="L", hueso=None):
-    """Lista de asistencia (estaba doblada en cuatro): renglones con nombres y varios ya tachados en rojo."""
+def lista_asistencia(J, l="L", hueso=None, local=None):
+    """Lista de asistencia (estaba doblada en cuatro): renglones con nombres y varios ya tachados en rojo.
+    local: matriz de la hoja en el marco del puño (de ik.py) para que en la pose de leer quede de cara a ella."""
     G = marco_agarre(J, l, 0.0); p = Pieza("lista", hueso or hueso_mano(l))
-    H = G @ T(0.0, 0.07, 0.03)
+    H = G @ (Matrix(local) if local is not None else T(0.0, 0.07, 0.03))
     p.caja((0, 0, 0), (0.0015, 0.15, 0.2), "papel", M=H)
     p.caja((0.0009, 0, 0.0), (0.0006, 0.15, 0.0015), "gris", M=H)          # doblez a la mitad
     p.caja((0.0009, 0.0, 0.0), (0.0006, 0.0015, 0.2), "gris", M=H)

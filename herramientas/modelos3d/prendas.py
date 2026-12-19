@@ -99,6 +99,14 @@ class Antibalas(Prenda):        # chaleco antibalas negro + protectores de codos
         else: ropa.antibalas(E, J, s=s); ropa.protectores(E, J, s=s)
 
 
+class Armadura(Prenda):         # placas negras en torso, hombros, brazos, antebrazos y manos (los protas)
+    def __init__(self, s=None):
+        super().__init__("armadura", s=s)
+
+    def poner(self, E, J, P):
+        ropa.armadura(E, J, s=self.kw["s"] or 1.0)
+
+
 class Gorra(Prenda):
     def poner(self, E, J, P): ropa.gorra(E, J, self.tag)
 

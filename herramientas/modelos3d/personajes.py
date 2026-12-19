@@ -14,6 +14,7 @@ Personaje
 Todo lo que un personaje define (proporciones, colores, estilo de movimiento y animaciones) se hereda y se
 mezcla: una clase hija solo escribe lo que cambia. Las prendas son objetos (prendas.py) en una lista ordenada.
 """
+import math
 import numpy as np
 from mathutils import Matrix, Vector
 import humano, ropa, armas, props, mutaciones as mut
@@ -174,7 +175,7 @@ class Josh2(Josh1):
 
 class Josh3(Josh2):
     cid = "josh_3"
-    def equipo_(self): return [pr.Antibalas()]
+    def equipo_(self): return [pr.Armadura()]
 
 
 # =========================================================================== VALE
@@ -197,11 +198,23 @@ class Vale2(Vale1):
     mano_R = "agarre"
     estilo = dict(agarre_R=True)
     anims = {"ataque": ("disparar",)}
-    def equipo_(self): return [pr.Antibalas(s=0.95)]
+    def equipo_(self): return [pr.Armadura(s=0.95)]
     def armas(self, J): return [armas.ballesta(J, "R"), armas.estuche_lapices(J), armas.varillas(J)]
 
 
 # =========================================================================== ELENA
+# la hoja y la pluma en el marco de cada puño (de ik.py): en la pose de anotar la hoja queda de cara a ella y la
+# punta de la pluma sobre la hoja
+LISTA_LOCAL = ((-0.1338, 0.9167, -0.3765, 0.0708), (-0.3931, 0.2997, 0.8693, 0.0361), (0.9097, 0.2643, 0.3203, 0.0404), (0, 0, 0, 1))
+# extintor (de ik.py, con el esqueleto de Elena): el tanque cuelga de la manija en la mano derecha; en el chorro
+# la izquierda apunta la boquilla y la manguera va pesada entre las dos manos
+EXT_TK = ((0.1110, -0.9333, 0.3416, 0.0000), (-0.2884, -0.3591, -0.8876, 0.0000), (0.9511, 0.0000, -0.3090, -0.0000), (0.0000, 0.0000, 0.0000, 1.0000))
+EXT_BOQ = (0.0000, 0.9707, -0.2401)
+EXT_BOQ_PUNTA, EXT_BOQ_DIR = (0.5454, 0.0372, 0.8335), (0.5977, 0.2401, -0.7650)
+EXT_MANG = ((-0.20909, -0.26009, 0.86845), (-0.21967, -0.26818, 0.85780), (-0.22141, -0.27383, 0.85400), (-0.21549, -0.27743, 0.85623), (-0.20308, -0.27943, 0.86370), (-0.18537, -0.28022, 0.87562), (-0.16355, -0.28024, 0.89119), (-0.13879, -0.27990, 0.90959), (-0.11229, -0.27962, 0.93005), (-0.08523, -0.27982, 0.95175), (-0.05878, -0.28091, 0.97391), (-0.03414, -0.28332, 0.99571), (-0.01249, -0.28747, 1.01636), (0.00500, -0.29378, 1.03506), (0.01713, -0.30265, 1.05102), (0.02272, -0.31452, 1.06343), (0.02059, -0.32980, 1.07150))
+EXT_MR = ((0.7785, -0.4314, -0.4559, 0.6083), (0.5802, 0.7716, 0.2607, -0.2064), (0.2393, -0.4674, 0.8510, 0.2663), (0.0000, 0.0000, 0.0000, 1.0000))
+EXT_ML = ((0.3910, 0.4328, 0.8123, -0.9284), (-0.9203, 0.1972, 0.3379, -0.2310), (-0.0140, -0.8796, 0.4754, 0.6281), (0.0000, 0.0000, 0.0000, 1.0000))
+PLUMA_PUNTA, PLUMA_EJE = (0.0054, -0.0223, -0.059), (0.0856, -0.3525, -0.9319)
 class Elena1(Mujer):
     cid = "elena_1"; version = 1
     P = {"s": 0.96, "g": 0.9, "an": 0.92}
@@ -210,10 +223,12 @@ class Elena1(Mujer):
                    zapato=("cuero", (0.04, 0.04, 0.045)), pelo=("pelo", (0.03, 0.025, 0.022)), lunar=("liso", (0.14, 0.09, 0.06)))
     mano_L = mano_R = "agarre"
     calzado = dict(alto=True)                                  # botas negras
-    estilo = dict(agarre_R=True, agarre_L=True, props_reposo=True, carga="dos_manos")     # el extintor al frente, con las dos manos
+    estilo = dict(agarre_R=True, agarre_L=False, props_reposo=True, carga="lado", extintor=True)   # el extintor colgando de la manija, a un lado
     anims = {"reposo": ("reposo", g_lista), "ataque": ("chorro",), "ataque_2": ("golpe_extintor",)}
     huesos_extra = [("PropArma", "RightHand", "prop_R0", "prop_R1"), ("PropPluma", "RightHand", "prop_R0", "prop_R1"),
-                    ("PropLista", "LeftHand", "prop_L0", "prop_L1"), ("PropPiso", "HumanoidRootPart", "prop_p0", "prop_p1")]
+                    ("PropLista", "LeftHand", "prop_L0", "prop_L1"), ("PropPiso", "HumanoidRootPart", "prop_p0", "prop_p1"),
+                    ("PropManguera", "RightHand", "prop_R0", "prop_R1"), ("PropValvula", "RightHand", "prop_R0", "prop_R1"),
+                    ("PropBoquilla", "LeftHand", "prop_b0", "prop_b1")]
     pasos = ("calzar", "detalles", "vestir_ropa", "peinar", "equipo", "marcar_props")
     def detalles(self, E, J, P): lunar(E, J, P, "R", alto=0.03)          # lunar arriba del ojo derecho
     def prendas(self):
@@ -227,23 +242,28 @@ class Elena1(Mujer):
         for l in ("R", "L"):
             o = np.array(props.marco_agarre(J, l, 0.0).translation)
             J["prop_" + l + "0"] = o; J["prop_" + l + "1"] = o + np.array([0, 0, 0.05])
+        J["prop_b0"] = np.array(EXT_BOQ_PUNTA); J["prop_b1"] = J["prop_b0"] + np.array(EXT_BOQ_DIR)*0.05   # punta de la boquilla
         pie = np.array(J["tob_R"]); J["prop_p0"] = np.array([pie[0] - 0.2, pie[1] - 0.1, 0.0]); J["prop_p1"] = J["prop_p0"] + np.array([0, 0, 0.1])
     def accesorios(self, J): return [armas.lentes(J, "plastico_negro", s=0.96), armas.llavero(J, 11), armas.credencial(J)]
     def piso(self, J): return Matrix.Translation(Vector(J["prop_p0"]))
     def armas(self, J):
-        return [armas.extintor(J, "R", hueso="PropArma"),
-                armas.extintor(J, "R", M0=self.piso(J) @ Matrix.Translation((0, -0.01, 0.39)), hueso="PropPiso")]     # parado en el piso
+        F = props.marco_agarre(J, "R", 0.0) @ Matrix(EXT_TK)                          # manija en el puño, tanque abajo
+        Fp = self.piso(J) @ Matrix.Translation((0, 0, 0.435)) @ Matrix.Rotation(math.pi, 4, "X")   # parado en el piso
+        return [armas.tanque_extintor(F, "PropArma"), armas.manguera_guardada(F, "PropManguera"),
+                armas.boquilla(J, "L", EXT_BOQ, "PropBoquilla"), armas.manguera_chorro(EXT_MANG, EXT_MR, EXT_ML, "PropValvula", "PropBoquilla"),
+                armas.tanque_extintor(Fp, "PropPiso", "extintor_piso"), armas.manguera_guardada(Fp, "PropPiso")]
     def piezas(self, J):
-        return super().piezas(J) + [armas.pluma(J, "R", hueso="PropPluma"), armas.lista_asistencia(J, "L", hueso="PropLista")]
+        return super().piezas(J) + [armas.pluma(J, "R", hueso="PropPluma", punta=PLUMA_PUNTA, eje=PLUMA_EJE),
+                                    armas.lista_asistencia(J, "L", hueso="PropLista", local=LISTA_LOCAL)]
 
 class Elena2(Elena1):
     cid = "elena_2"
-    def equipo_(self): return [pr.Antibalas(s=0.95)]
+    def equipo_(self): return [pr.Armadura(s=0.95)]
 
 class Elena3(Elena2):
     cid = "elena_3"
     mano_L = "abierta"
-    estilo = dict(agarre_L=False, carga=None)          # con el machete ya no carga el extintor
+    estilo = dict(agarre_L=False, carga=None, extintor=False)          # con el machete ya no carga el extintor
     anims = {"ataque": ("tajo_diagonal",), "ataque_2": ("tajo_reves",)}
     def armas(self, J):
         acostado = Matrix(((0, 0, 1, 0), (0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1)))
@@ -271,7 +291,7 @@ class Mateo1(Hombre):
 
 class Mateo2(Mateo1):
     cid = "mateo_2"
-    def equipo_(self): return [pr.Antibalas(s=1.08)]
+    def equipo_(self): return [pr.Armadura(s=1.08)]
 
 class Mateo3(Mateo2):
     cid = "mateo_3"
@@ -315,7 +335,7 @@ class Sofia2(Sofia1):
     estilo = dict(agarre_L=True)
     anims = {"ataque": ("pinchar",), "ataque_2": ("botiquin",)}
     lado_botiquin = "L"
-    def equipo_(self): return [pr.Antibalas(s=0.93)]
+    def equipo_(self): return [pr.Armadura(s=0.93)]
     def armas(self, J): return super().armas(J) + [armas.jeringa(J, "R")]
 
 class SofiaEntre(Entre, Sofia1):
