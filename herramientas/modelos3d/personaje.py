@@ -172,7 +172,7 @@ def alisar_pesos(ob, W, reg, iters=None, maximo=4):
     M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
     return {h: M[:, i] for i, h in enumerate(nombres)}
 
-SIN_COSTURA = {"bata", "franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
+SIN_COSTURA = {"armadura", "acolchado", "guante", "bata", "franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
 
 def limpiar_motas(f, idx, lista, MATS, iters=3):
     """Quita las motas de una prenda que se cuelan en otra donde las dos telas casi se tocan (por ejemplo la
@@ -277,7 +277,14 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     accesorios = []
     for pz in piezas:
         ob = pz.objeto()
-        vg = ob.vertex_groups.new(name=pz.hueso); vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
+        mz = getattr(pz, "mezcla", None)
+        if mz:      # pieza flexible pesada entre dos huesos (la manguera de Elena)
+            wb = mz[1]; va = ob.vertex_groups.new(name=pz.hueso); vb = ob.vertex_groups.new(name=mz[0])
+            for i, w in enumerate(wb):
+                if w < 1: va.add([i], 1.0 - float(w), "REPLACE")
+                if w > 0: vb.add([i], float(w), "REPLACE")
+        else:
+            vg = ob.vertex_groups.new(name=pz.hueso); vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
         ob.parent = arm; md = ob.modifiers.new("Esqueleto", "ARMATURE"); md.object = arm
         accesorios.append(ob)
     bpy.data.objects.remove(alta)

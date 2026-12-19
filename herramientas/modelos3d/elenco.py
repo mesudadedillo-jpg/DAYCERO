@@ -21,6 +21,9 @@ def mats(piel, infectado=False, **ropa_):
          # equipo de protección negro
          "antibalas": ("tela", (0.035, 0.035, 0.04), 0.85, {"escala": 1.6}), "correa": ("tela", (0.015, 0.015, 0.018), 0.75),
          "velcro": ("tela", (0.09, 0.09, 0.1), 0.95), "protector": ("cuero", (0.03, 0.03, 0.034), 0.4),
+         # armadura de placas negras de los protas
+         "armadura": ("plastico", (0.026, 0.027, 0.03), 0.55), "acolchado": ("tela", (0.055, 0.058, 0.064), 0.92, {"escala": 2.2}),
+         "guante": ("cuero", (0.028, 0.028, 0.03), 0.55),
          # mutaciones
          "tumor": ("biomasa", (0.36, 0.12, 0.15), 0.3), "herida": ("biomasa", (0.32, 0.03, 0.05), 0.25),
          "hueso_exp": ("plastico", (0.86, 0.8, 0.66), 0.5), "pustula_gas": ("biomasa", (0.78, 0.66, 0.2), 0.25),
@@ -222,15 +225,58 @@ def g_levantar_mano(C, t):    # Extra «Entre»: levanta la mano despacio, la so
     C.cabeza(adelante=-14*u, giro=6*u)
     C.columna(adelante=-4*u)
 
-def g_lista(C, t):            # Elena repasa la lista de asistencia y tacha nombres
-    C.escala.update({"PropArma": 0.0, "PropPluma": 1.0, "PropLista": 1.0, "PropPiso": 1.0})   # dejó el arma en el piso
+# Elena anota en la lista: la sostiene frente a la panza (inclinada hacia su cara) y la punta de la pluma va sobre
+# la hoja. Los ángulos salen de ik.py (ver herramientas): rejilla de la punta sobre la hoja en a (a lo largo del
+# renglón), b (de un renglón a otro) y alto (pluma levantada); en medio se interpola.
+LISTA_L = dict(adelante=7.2, abrir=0.0, giro=10.2, codo=83.8, muneca=3.9, mano_giro=5.5, torcer=26.9)
+_PL_A, _PL_B = (-0.05, 0.0, 0.05), (-0.05, 0.0, 0.05)
+_PL = {  # (a, b): ((adelante, giro, codo, muneca, torcer) apoyada, (...) levantada 1.5 cm)
+    (-0.05, 0.05): ((22.1, -6.5, 89.6, -6.8, 27.6), (21.6, -6.3, 92.6, -6.8, 27.8)),
+    (0.0, 0.05): ((17.8, -0.4, 94.7, -7.9, 24.8), (17.2, -0.2, 97.8, -7.9, 24.9)),
+    (0.05, 0.05): ((14.5, 5.1, 98.4, -8.8, 21.3), (13.8, 5.3, 101.6, -8.7, 21.3)),
+    (-0.05, 0.0): ((14.0, -5.1, 94.8, -8.1, 29.5), (13.2, -4.9, 97.9, -8.1, 29.7)),
+    (0.0, 0.0): ((8.9, 1.0, 100.0, -9.5, 25.9), (8.1, 1.1, 103.2, -9.5, 26.0)),
+    (0.05, 0.0): ((5.1, 6.4, 103.8, -10.5, 21.5), (4.2, 6.5, 107.1, -10.5, 21.5)),
+    (-0.05, -0.05): ((5.8, -4.1, 98.5, -9.7, 31.0), (4.8, -4.0, 101.7, -9.7, 31.2)),
+    (0.0, -0.05): ((0.0, 1.8, 103.9, -11.4, 26.3), (-1.1, 1.8, 107.1, -11.5, 26.3)),
+    (0.05, -0.05): ((-4.2, 7.0, 107.8, -12.6, 20.9), (-5.5, 7.0, 111.1, -12.7, 20.8)),
+}
+def _pluma_en(a, b, alto):
+    """Ángulos del brazo derecho con la punta de la pluma en (a, b) de la hoja, alto metros arriba de ella."""
+    def idx(v, xs):
+        v = min(max(v, xs[0]), xs[-1]); i = 0 if v <= xs[1] else 1
+        return i, (v - xs[i])/(xs[i + 1] - xs[i])
+    ia, fa = idx(a, _PL_A); ib, fb = idx(b, _PL_B)
+    w = alto/0.015
+    def g(aa, bb): return np.array(_PL[(aa, bb)][0])*(1 - w) + np.array(_PL[(aa, bb)][1])*w
+    A0, A1, B0, B1 = _PL_A[ia], _PL_A[ia + 1], _PL_B[ib], _PL_B[ib + 1]
+    v = (g(A0, B0)*(1 - fa)*(1 - fb) + g(A1, B0)*fa*(1 - fb) + g(A0, B1)*(1 - fa)*fb + g(A1, B1)*fa*fb)
+    return dict(zip(("adelante", "giro", "codo", "muneca", "torcer"), v))
+
+# guion de un ciclo: (t, a, b, alto). Escribe un nombre, salta al renglón de abajo y escribe otro, tacha uno con
+# un trazo largo, pone una palomita y vuelve al principio (el ciclo cierra donde empieza).
+_GUION = [(0.00, -0.045, 0.045, 0.012), (0.04, -0.045, 0.045, 0.0), (0.24, 0.045, 0.045, 0.0), (0.27, 0.045, 0.045, 0.014),
+          (0.31, -0.045, 0.0, 0.014), (0.34, -0.045, 0.0, 0.0), (0.54, 0.04, 0.0, 0.0), (0.57, 0.04, 0.0, 0.016),
+          (0.61, -0.04, -0.04, 0.016), (0.63, -0.04, -0.04, 0.0), (0.71, 0.045, -0.04, 0.0), (0.74, 0.045, -0.04, 0.018),
+          (0.80, 0.02, 0.02, 0.012), (0.82, 0.02, 0.02, 0.0), (0.84, 0.03, 0.01, 0.0), (0.87, 0.05, 0.035, 0.0),
+          (0.89, 0.05, 0.035, 0.015), (1.00, -0.045, 0.045, 0.012)]
+_ESCRIBE = ((0.04, 0.24), (0.34, 0.54))         # tramos con letra (zigzag fino); lo demás son trazos limpios
+
+def g_lista(C, t):            # Elena repasa la lista de asistencia: anota nombres y tacha
+    C.escala.update({"PropArma": 0.0, "PropBoquilla": 0.0, "PropValvula": 0.0, "PropManguera": 0.0, "PropPluma": 1.0, "PropLista": 1.0, "PropPiso": 1.0})   # dejó el extintor en el piso
     C.soltar("L"); C.soltar("R")
-    C.brazo("L", adelante=16, abrir=-8, codo=88, torcer=70)                       # la lista frente a la panza, cruzando el cuerpo
-    tacha = max(0.0, math.sin(math.pi*min(1, max(0, (t % 0.5 - 0.3)/0.15))))    # dos tachones por ciclo
-    garab = 5*math.sin(2*math.pi*14*t)*(1 - tacha)                                 # escribe/repasa con la pluma
-    C.brazo("R", adelante=20 + garab*0.4, abrir=-10 + 10*tacha, codo=96 + garab, torcer=55)
-    C.cabeza(adelante=30, giro=4)
-    C.columna(adelante=5)
+    C.columna(adelante=6)
+    u = t % 1.0
+    for k in range(len(_GUION) - 1):
+        if _GUION[k][0] <= u <= _GUION[k + 1][0]: break
+    t0, a0, b0, h0 = _GUION[k]; t1, a1, b1, h1 = _GUION[k + 1]
+    f = (u - t0)/max(t1 - t0, 1e-6); f = f*f*(3 - 2*f)
+    a, b, h = a0 + (a1 - a0)*f, b0 + (b1 - b0)*f, h0 + (h1 - h0)*f
+    if any(x0 < u < x1 for x0, x1 in _ESCRIBE):        # letra: la punta sube y baja en el renglón
+        b += 0.004*math.sin(2*math.pi*34*u); h = max(h, 0.0015*(1 + math.sin(2*math.pi*17*u + 1.0)))
+    C.brazo("L", **LISTA_L)
+    C.brazo("R", abrir=0.0, mano_giro=0.0, **_pluma_en(a, b, h))
+    C.cabeza(adelante=28 + 3*math.sin(2*math.pi*u), giro=3 - 5*a/0.05)        # la vista sigue a la pluma
 
 def g_barreta(C, t):          # Mateo 3: el brazo izquierdo pegado al estómago (herida oculta)
     C.soltar("L")

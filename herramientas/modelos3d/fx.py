@@ -209,6 +209,11 @@ class Chorro(Efecto):
     def preparar(self, rig, fn, snaps, n):
         self.P, self.F = [], []
         for s in snaps:
+            pos, G, T = s
+            if "PropBoquilla" in pos:      # sale de la punta de la boquilla, hacia donde apunta
+                b = "PropBoquilla"
+                self.P.append(pos[b].copy()); self.F.append((G[b] @ (rig.cola[b] - rig.cab[b])).normalized())
+                continue
             m = (mano(rig, s, "RightHand") + mano(rig, s, "LeftHand"))/2
             f = adelante(s)
             self.P.append(m + f*0.06 + Vector((0, 0, 0.02)))
@@ -680,7 +685,7 @@ def efectos_de(kind, rec):
         "chorro": lambda: [Chorro(a=0.15, b=0.88)],
         "golpe_extintor": lambda: [E(donde="RightHand", a=0.3, b=0.5), I(donde="RightHand", t=0.5, tam=1.1), Bocanada(donde="RightHand", t=0.5)],
         "pinchar": lambda: [E(donde="RightHand", a=0.3, b=0.46, ancho=0.6, vida=0.1), I(donde="RightHand", t=0.45, tam=0.45, mat="fx_chispa_cian", anillo=False)],
-        "empujon": lambda: [I(donde="manos", t=0.45, tam=0.9), PolvoSuelo(donde="pie", t=0.45)],
+        "empujon": lambda: [I(donde="manos", t=0.37, tam=0.9), PolvoSuelo(donde="pie", t=0.37)],
         "botiquin": lambda: [E(donde="RightHand", a=0.35, b=0.52), I(donde="RightHand", t=0.5, tam=0.8), Cruces(donde="RightHand", t=0.5)],
         "trapeador": lambda: [E(donde="RightHand", a=0.3, b=0.52), Gotas(donde="RightHand", t=0.5)],
         "zarpazo": lambda: [G(donde="RightHand", a=0.25, b=0.42), G(donde="LeftHand", a=0.55, b=0.72)],

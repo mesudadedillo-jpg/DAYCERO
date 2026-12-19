@@ -44,6 +44,8 @@ class Cuerpo:
         self.escala = {}
         if getattr(E, "props_reposo", False):     # objetos que solo salen en reposo (la lista y la pluma de Elena)
             self.escala.update({"PropPluma": 0.0, "PropLista": 0.0, "PropPiso": 0.0})
+        if getattr(E, "extintor", False):         # la manguera va prendida al tanque; la de chorro solo sale al rociar
+            self.escala.update({"PropValvula": 0.0, "PropBoquilla": 0.0, "PropManguera": 1.0})
         if getattr(E, "guardar", None):           # el arma guardada (en la funda) solo se ve mientras la guarda para un gesto
             self.escala[E.guardar[1]] = 0.0
         # brazos colgando (la pose de reposo es en A)
@@ -51,6 +53,10 @@ class Cuerpo:
         self.brazo("L", codo=8); self.brazo("R", codo=8)
         for sd in "LR":
             self.pie(sd, Vector((0, 0, 0)), 0, 0)
+
+    def rociar(self, si=True):
+        """Extintor: la izquierda toma la boquilla (sale la manguera de chorro) o la deja prendida al tanque."""
+        self.escala.update({"PropValvula": 1.0 if si else 0.0, "PropBoquilla": 1.0 if si else 0.0, "PropManguera": 0.0 if si else 1.0})
 
     def guardar_arma(self, si=True):
         """Para un gesto que usa la mano del arma: el arma pasa de la mano a la funda (y luego regresa)."""
@@ -194,10 +200,19 @@ def caminar(E, rig, gesto=None):
         if E.temblor:
             C.cabeza(lado=E.temblor*8*ruido(t, 3, 0.2), giro=E.temblor*10*ruido(t, 2, 0.7))
             C.gira("UpperTorso", az=E.temblor*5*ruido(t, 2, 0.4))
-        if getattr(E, "carga", None): cargar_dos_manos(C, t, 1.0)
+        if getattr(E, "carga", None): cargar(C, E, t, 1.0)
         if gesto: gesto(C, 0.5)
         return C.pose()
     return fn, round(T*30)
+
+CARGA_LADO = dict(adelante=3, abrir=13, codo=8, muneca=0)    # el extintor colgando de la manija (de ik.py)
+
+def cargar(C, E, t, rebote=1.0):
+    if E.carga == "dos_manos": return cargar_dos_manos(C, t, rebote)
+    if E.carga == "lado":       # brazo derecho casi quieto con el peso; el tanque vertical, separado de la pierna
+        C.soltar("R")
+        C.brazo("R", **{**CARGA_LADO, "adelante": CARGA_LADO["adelante"] + 3*rebote*c(t), "abrir": CARGA_LADO["abrir"] + 1.5*rebote*s(2*t)})
+        C.gira("UpperTorso", ay=-2.5*rebote)              # se ladea un poco hacia el lado contrario por el peso
 
 def cargar_dos_manos(C, t, rebote=1.0):
     """Lleva el objeto pesado al frente con las dos manos (el extintor de Elena): no cuelga junto a la pierna
@@ -230,7 +245,7 @@ def correr(E, rig, gesto=None):
         C.cabeza(adelante=-5 - E.joroba*0.4 + 2*c(2*t), giro=-9*c(t), lado=E.ladeo)
         if E.temblor:
             C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))
-        if getattr(E, "carga", None): cargar_dos_manos(C, t, 1.6)
+        if getattr(E, "carga", None): cargar(C, E, t, 1.6)
         if gesto: gesto(C, 0.5)
         return C.pose()
     return fn, round(T*30)
@@ -266,8 +281,10 @@ def accion(E, rig, claves, dur, base=None):
         C.raiz = Vector((p.get("rx", 0), p.get("ry", 0), p.get("rz", -0.04)))
         C.gira("LowerTorso", ax=p.get("pel_ax", 0), az=p.get("pel_az", 0))
         C.columna(adelante=p.get("adelante", 0) + E.joroba, lado=p.get("lado", 0), giro=p.get("giro", 0))
-        C.brazo("L", adelante=p.get("Ladel", 10), abrir=p.get("Labrir", 5), giro=p.get("Lgiro", 0), codo=p.get("Lcodo", 20), muneca=p.get("Lmun", 0))
-        C.brazo("R", adelante=p.get("Radel", 10), abrir=p.get("Rabrir", 5), giro=p.get("Rgiro", 0), codo=p.get("Rcodo", 20), muneca=p.get("Rmun", 0))
+        C.brazo("L", adelante=p.get("Ladel", 10), abrir=p.get("Labrir", 5), giro=p.get("Lgiro", 0), codo=p.get("Lcodo", 20), muneca=p.get("Lmun", 0),
+                torcer=p.get("Ltor", 0), mano_giro=p.get("Lmg", 0))
+        C.brazo("R", adelante=p.get("Radel", 10), abrir=p.get("Rabrir", 5), giro=p.get("Rgiro", 0), codo=p.get("Rcodo", 20), muneca=p.get("Rmun", 0),
+                torcer=p.get("Rtor", 0), mano_giro=p.get("Rmg", 0))
         C.cabeza(adelante=p.get("cab", 0), giro=p.get("cab_giro", 0), lado=p.get("cab_lado", E.ladeo))
         if base: base(C, p, t)
         pose = C.pose()
@@ -287,6 +304,11 @@ GUARDIA = dict(pieL=-0.12, pieR=0.14, rz=-0.06, adelante=6, Ladel=25, Lcodo=55, 
 
 def _k(*pares):
     return [(t, {**GUARDIA, **d}) for t, d in pares]
+
+# extintor de Elena (ángulos de ik.py): cargándolo y rociando
+_EXT0 = dict(Radel=3, Rabrir=13, Rcodo=8, Rmun=0, Rtor=0, Rmg=0, Rgiro=0, Ladel=20, Labrir=8, Lgiro=0, Lcodo=45, Lmun=0, Ltor=0, Lmg=0, adelante=4, cab=0, cab_giro=0)
+_EXT_CH = dict(Radel=1.8, Rabrir=1.5, Rgiro=2.9, Rcodo=55.1, Rmun=-22.3, Rmg=20.6, Rtor=2.3,
+               Ladel=24.0, Labrir=-3.2, Lgiro=3.2, Lcodo=60.0, Lmun=-11.9, Lmg=4.0, Ltor=35.8, adelante=8, cab=12, pieL=-0.16, rz=-0.07)
 
 ATAQUES = {
     # golpe de arriba abajo con la derecha (tubo, hacha, barreta, guillotina, machete)
@@ -344,17 +366,24 @@ ATAQUES = {
                     (0.78, dict(yaw=-150, Radel=82, Rcodo=18, Ladel=76, Lcodo=40, Labrir=-20, adelante=2)),
                     (0.88, dict(yaw=-75, Radel=65, Rcodo=30, Ladel=58, Lcodo=50, Labrir=-17, pieL=-0.06, pieR=0.06)),
                     (1.0, dict(yaw=0, Radel=55, Rcodo=40, Ladel=50, Lcodo=60, Labrir=-15))), 1.9),
-    "chorro": (_k((0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15)), (0.2, dict(Radel=60, Rcodo=40, Ladel=62, Lcodo=55, Labrir=-22, adelante=10)),
-                  (0.4, dict(Radel=64, Rcodo=38, Ladel=60, Lcodo=55, Labrir=-22, adelante=12, giro=-12)), (0.6, dict(Radel=62, Rcodo=40, Ladel=64, Lcodo=52, Labrir=-22, adelante=12, giro=12)),
-                  (0.8, dict(Radel=60, Rcodo=40, Ladel=62, Lcodo=55, Labrir=-22, adelante=10)), (1.0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15))), 1.5),
-    "golpe_extintor": (_k((0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15)), (0.3, dict(Radel=160, Rcodo=40, Ladel=160, Lcodo=40, Labrir=-25, adelante=-10)),
-                          (0.5, dict(Radel=60, Rcodo=10, Ladel=60, Lcodo=15, Labrir=-25, adelante=30, rz=-0.12, pieL=-0.25)), (1.0, dict(Radel=40, Rcodo=60, Ladel=45, Lcodo=70, Labrir=-15))), 1.2),
+    # chorro: la derecha sostiene el tanque por la manija y aprieta; la izquierda toma la boquilla y barre el fuego
+    "chorro": (_k((0, _EXT0), (0.14, _EXT_CH), (0.4, {**_EXT_CH, "giro": -14, "cab_giro": -6}), (0.64, {**_EXT_CH, "giro": 14, "cab_giro": 6}),
+                  (0.86, _EXT_CH), (1.0, _EXT0)), 1.6),
+    # golpe con el tanque: lo echa atrás colgando y lo avienta al frente y arriba; pega con la base
+    "golpe_extintor": (_k((0, _EXT0), (0.3, {**_EXT0, "Radel": -38, "Rabrir": 16, "Rcodo": 25, "Rmun": -20, "giro": -18, "adelante": -4, "Ladel": 30, "Lcodo": 70}),
+                          (0.5, {**_EXT0, "Radel": 95, "Rabrir": 6, "Rcodo": 15, "Rmun": 35, "giro": 16, "adelante": 16, "rz": -0.1, "pieL": -0.28, "Ladel": 20, "Lcodo": 50}),
+                          (0.62, {**_EXT0, "Radel": 80, "Rabrir": 8, "Rcodo": 20, "Rmun": 30, "giro": 12, "adelante": 14, "rz": -0.1, "pieL": -0.28}), (1.0, _EXT0)), 1.2),
     "pinchar": (_k((0, {}), (0.3, dict(Radel=70, Rcodo=110, Rabrir=20, giro=20)), (0.45, dict(Radel=88, Rcodo=5, Rabrir=-5, giro=-15, adelante=14, pieL=-0.25, rz=-0.09)),
                    (0.6, dict(Radel=80, Rcodo=15)), (1.0, {})), 1.0),
-    # empujón a dos manos: recarga con las manos al pecho, paso al frente y estira los brazos con las palmas por delante
-    "empujon": (_k((0, {}), (0.22, dict(Ladel=58, Lcodo=118, Labrir=-12, Lmun=-35, Radel=58, Rcodo=118, Rabrir=-12, Rmun=-35, adelante=-8, rz=-0.05, pieL=-0.05)),
-                   (0.4, dict(Ladel=86, Lcodo=4, Labrir=-16, Lmun=-60, Radel=86, Rcodo=4, Rabrir=-16, Rmun=-60, adelante=20, pieL=-0.34, rz=-0.1, ry=-0.06)),
-                   (0.55, dict(Ladel=84, Lcodo=8, Labrir=-14, Lmun=-55, Radel=84, Rcodo=8, Rabrir=-14, Rmun=-55, adelante=16, pieL=-0.34, rz=-0.1, ry=-0.06)),
+    # empujón a dos manos (ángulos de ik.py): recoge las manos al pecho con las palmas al frente y los codos abajo,
+    # da el paso y estira los brazos a la altura del pecho del otro, con las palmas por delante y los dedos arriba
+    "empujon": (_k((0, {}),
+                   (0.2, dict(Ladel=3, Labrir=3.5, Lgiro=13, Lcodo=130, Lmun=32, Lmg=63, Ltor=-3, Radel=3, Rabrir=3.5, Rgiro=13, Rcodo=130, Rmun=32, Rmg=63, Rtor=-3,
+                              adelante=-6, rz=-0.06, pieL=-0.06, cab=4)),
+                   (0.36, dict(Ladel=64, Labrir=4, Lgiro=-4, Lcodo=28, Lmun=60, Lmg=76, Ltor=7, Radel=64, Rabrir=4, Rgiro=-4, Rcodo=28, Rmun=60, Rmg=76, Rtor=7,
+                               adelante=18, pieL=-0.34, rz=-0.1, ry=-0.06, cab=-6)),
+                   (0.52, dict(Ladel=50, Labrir=3.5, Lgiro=-4, Lcodo=52, Lmun=58, Lmg=78, Ltor=6, Radel=50, Rabrir=3.5, Rgiro=-4, Rcodo=52, Rmun=58, Rmg=78, Rtor=6,
+                               adelante=14, pieL=-0.34, rz=-0.1, ry=-0.06, cab=-4)),
                    (1.0, {})), 1.0),
     "botiquin": (_k((0, {}), (0.35, dict(Radel=40, Rcodo=30, Rabrir=60, giro=40)), (0.5, dict(Radel=70, Rcodo=5, Rabrir=-20, giro=-30, adelante=10, pieL=-0.2)), (1.0, {})), 1.0),
     "trapeador": (_k((0, dict(Ladel=45, Lcodo=50, Labrir=-20)), (0.3, dict(Radel=40, Rcodo=80, Ladel=70, Lcodo=60, Labrir=-25, giro=25)),
@@ -400,8 +429,12 @@ def base_lengua(C, p, t):
     if 0.2 < t < 0.86:        # al lanzarla se desenrolla toda: se queda sin la bufanda mientras vuela
         C.escala["Lengua1"] = 0.02; C.escala["Lengua2"] = 0.02
 
+def base_chorro(C, p, t):
+    if 0.06 < t < 0.94: C.rociar(True)
+
 def ataque(E, rig, nombre, extra=None):
     if nombre == "lanzar_lengua" and extra is None: extra = base_lengua
+    if nombre == "chorro" and extra is None and getattr(E, "extintor", False): extra = base_chorro
     claves, dur = ATAQUES[nombre]
     if E.joroba:
         claves = [(t, {**d}) for t, d in claves]
