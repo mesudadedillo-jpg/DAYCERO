@@ -19,7 +19,7 @@ Escribe datos/sellado.js y modelos/sellado/*.bin (borra los anteriores).
 IMPORTANTE: nunca subas el .md ni los .glb originales al repositorio.
 
 El código se normaliza igual que en la página: mayúsculas, sin acentos, solo letras y números.
-"DESPUES SOFI 38", "Después, Sofi: 38" y "despuessofi38" son la misma llave.
+"PERRITO 1234 XD", "Perrito-1234, xD" y "perrito1234xd" son la misma llave.
 """
 import argparse
 import base64
