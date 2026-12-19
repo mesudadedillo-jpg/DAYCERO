@@ -23,16 +23,16 @@ def texto(p, t, M, alto, mt, prof=0.003):
     p._add(me, mt, M)
 
 # ------------------------------------------------------------ en la mano
-def tubo(J, l="R", caida=0.35):
-    G = marco_agarre(J, l, caida); p = Pieza("tubo", hueso_mano(l))
+def tubo(J, l="R", caida=0.35, M0=None, hueso=None):
+    G = M0 if M0 is not None else marco_agarre(J, l, caida); p = Pieza("tubo", hueso or hueso_mano(l))
     p.cil((0, 0, -0.08), (0, 0, 0.42), 0.0135, "acero_viejo", M=G, segs=18)
     p.toro((0, 0, 0.42), 0.0115, 0.0028, "acero", M=G); p.toro((0, 0, -0.08), 0.0115, 0.0028, "acero", M=G)
     for z in (0.12, 0.25): p.cil((0, 0, z), (0, 0, z + 0.01), 0.0145, "oxido", M=G, segs=18)
     return p
 
-def guillotina(J, l="R", caida=0.3):
+def guillotina(J, l="R", caida=0.3, M0=None, hueso=None):
     """Hoja de guillotina de papelería con mango de cinta de aislar (17 vueltas)."""
-    G = marco_agarre(J, l, caida); p = Pieza("guillotina", hueso_mano(l))
+    G = M0 if M0 is not None else marco_agarre(J, l, caida); p = Pieza("guillotina", hueso or hueso_mano(l))
     for i in range(17):
         z = -0.06 + i*0.0072
         p.toro((0, 0, z), 0.0125, 0.0034, "cinta", M=G, segs=14, anillo=6)

@@ -1,4 +1,6 @@
-"""Construye, anima y exporta el elenco.  uso: python construir_todo.py [ids...] [--hojas]"""
+"""Construye, anima y exporta el elenco.
+uso: python construir_todo.py [ids...] [--hojas]
+     python construir_todo.py --usa Bata        (solo los que llevan esa prenda o heredan de esa clase, p. ej. Mateo1)"""
 import sys, os, time, math, json, traceback
 sys.path.insert(0, os.path.dirname(__file__))
 import bpy
@@ -108,10 +110,19 @@ def uno(cid, rec, hojas=False):
     return dict(anims=info, velocidades=dict(caminar=round(E.v_caminar, 2), correr=round(E.v_correr, 2)), caras=tri)
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    hojas = "--hojas" in sys.argv
+    argv = sys.argv[1:]
+    usa = None
+    if "--usa" in argv:
+        i = argv.index("--usa"); usa = argv[i + 1]; del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    hojas = "--hojas" in argv
     R = construir_elenco()
     ids = args or sorted(R)
+    if usa:
+        import personajes, prendas
+        clase = getattr(prendas, usa, None) or getattr(personajes, usa)
+        ids = personajes.quienes_usan(clase)
+        print("Solo los que usan", usa, ":", ids, flush=True)
     resumen = {}
     ruta_res = os.environ.get("RESUMEN", f"{OUT}/resumen.json")
     if os.path.exists(ruta_res): resumen = json.load(open(ruta_res))

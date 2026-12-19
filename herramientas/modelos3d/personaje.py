@@ -57,8 +57,10 @@ def hornear(alta, baja, tam=1024, muestras=8):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = muestras
     sc.render.bake.use_selected_to_active = True
-    sc.render.bake.cage_extrusion = 0.02
-    sc.render.bake.max_ray_distance = 0.06
+    # rayos cortos: donde una tela delgada (la bata abierta) queda cerca de otra prenda, el rayo ya no alcanza a la de
+    # abajo y no se pintan manchas del pantalón o la playera sobre la bata
+    sc.render.bake.cage_extrusion = 0.009
+    sc.render.bake.max_ray_distance = 0.025
     sc.render.bake.margin = 6
     mt = bpy.data.materials.new("cuerpo_" + baja.name); mt.use_nodes = True
     baja.data.materials.clear(); baja.data.materials.append(mt)
@@ -88,6 +90,32 @@ def hornear(alta, baja, tam=1024, muestras=8):
     b.inputs["Specular IOR Level"].default_value = 0.4
     return imgs
 
+
+def limpiar_tela_suelta(baja, img, lista, sueltas=("bata",), mat_baja=None):
+    """Después de hornear: en la tela suelta (la bata abierta) borra las manchas que el horneado tomó de la ropa
+    de abajo (azul de la playera, gris del pantalón, negro) y deja la suciedad propia de la bata."""
+    from PIL import Image, ImageDraw, ImageFilter
+    ids = {i for i, t_ in enumerate(lista) if t_ in sueltas}
+    if not ids or not baja.data.uv_layers: return
+    W, H = img.size
+    uv = baja.data.uv_layers.active.data
+    lienzo = Image.new("L", (W, H), 0); d = ImageDraw.Draw(lienzo)
+    for pol in baja.data.polygons:
+        if (mat_baja[pol.index] if mat_baja is not None else pol.material_index) not in ids: continue
+        d.polygon([(uv[li].uv[0]*W, uv[li].uv[1]*H) for li in pol.loop_indices], fill=255)
+    mask = np.asarray(lienzo.filter(ImageFilter.MaxFilter(5))) > 0
+    if mask.sum() < 50:
+        print("  bata: sin pixeles", flush=True); return
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    rgb = px[..., :3]; m = rgb[mask]
+    ref = np.median(m, 0); lum_ref = ref.mean()
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]; lum = rgb.mean(-1)
+    neutro = (np.abs(r - g) < 0.035) & (np.abs(g - b) < 0.035)
+    malo = mask & ((b - r > 0.05) | (lum < 0.5*lum_ref) | (neutro & (lum < 0.78*lum_ref)))
+    if malo.any():
+        rgb[malo] = ref
+        img.pixels.foreach_set(px.ravel()); img.update()
+    print("  bata limpia:", int(malo.sum()), "pixeles", flush=True)
 
 LISAS = ("torso", "pelvis", "cuello", "brazo_", "antebrazo_", "muslo_", "pierna_")
 
@@ -144,7 +172,35 @@ def alisar_pesos(ob, W, reg, iters=None, maximo=4):
     M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
     return {h: M[:, i] for i, h in enumerate(nombres)}
 
-SIN_COSTURA = {"franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
+SIN_COSTURA = {"bata", "franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
+
+def limpiar_motas(f, idx, lista, MATS, iters=3):
+    """Quita las motas de una prenda que se cuelan en otra donde las dos telas casi se tocan (por ejemplo la
+    playera azul que asomaba en puntitos por dentro de la bata): una cara de tela sin ninguna vecina de su misma
+    tela toma la tela de sus vecinas."""
+    tela = np.array([t not in (SIN_COSTURA - {"bata"}) and MATS.get(t, ("",))[0] in ("tela", "punto", "mezclilla") for t in lista])
+    nf = len(f)
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); fi = np.tile(np.arange(nf), 3)
+    e = np.sort(e, 1); key = e[:, 0].astype(np.int64)*(int(f.max()) + 1) + e[:, 1]
+    o = np.argsort(key, kind="stable"); key, fi = key[o], fi[o]
+    par = key[1:] == key[:-1]; a, b = fi[:-1][par], fi[1:][par]
+    nb = np.full((nf, 3), -1, np.int64); k = np.zeros(nf, np.int64)
+    for x, y in ((a, b), (b, a)):
+        for xi, yi in zip(x, y):
+            if k[xi] < 3: nb[xi, k[xi]] = yi; k[xi] += 1
+    idx = np.asarray(idx).copy()
+    for _ in range(iters):
+        tv = np.where(nb >= 0, idx[np.maximum(nb, 0)], -1)
+        mismo = (tv == idx[:, None]).sum(1)
+        cand = tela[idx] & (mismo <= 1) & (tv >= 0).all(1)
+        if not cand.any(): break
+        tvc = tv[cand]
+        # las dos vecinas que coinciden (si hay) mandan; una mota suelta o una tira de dos caras desaparece
+        elige = np.where(tvc[:, 1] == tvc[:, 2], tvc[:, 1], np.where(tvc[:, 0] == tvc[:, 2], tvc[:, 0], np.where(tvc[:, 0] == tvc[:, 1], tvc[:, 0], -1)))
+        ok = (elige >= 0) & (elige != idx[cand]) & tela[np.maximum(elige, 0)]
+        sel = np.nonzero(cand)[0][ok]
+        idx[sel] = elige[ok]
+    return idx
 
 def costuras(v, f, idx, lista, MATS):
     """Línea oscura donde se juntan dos prendas distintas (playera y pantalón, chamarra y camisa...),
@@ -179,6 +235,7 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     v, f = E.malla(paso)
     tags, lista, idx = E.etiquetas(v[f].mean(1))
     if getattr(receta, "alisar", True): v = alisar_piel(E, v, f, np.asarray(idx), lista)
+    idx = limpiar_motas(f, np.asarray(idx), list(lista), receta.MATS)
     idx, lista = costuras(v, f, np.asarray(idx), list(lista), receta.MATS)
     print(cid, "alta:", len(f), "caras", round(time.time() - t0, 1), "s", flush=True)
     alta = malla_de("alta", v, f)
@@ -196,7 +253,9 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004, area_weight=0.6)
     bpy.ops.object.mode_set(mode="OBJECT")
     print("  baja", len(baja.data.polygons), "caras", round(time.time() - t0, 1), "s", flush=True)
-    hornear(alta, baja, tam)
+    mat_baja = np.zeros(len(baja.data.polygons), np.int64); baja.data.polygons.foreach_get("material_index", mat_baja)   # (hornear los borra)
+    imgs = hornear(alta, baja, tam)
+    limpiar_tela_suelta(baja, imgs["color"], lista, tuple(getattr(receta, "TELAS_SUELTAS", ("bata",))), mat_baja)
     # esqueleto y pesos
     arm = armar_esqueleto(Jv, extra=tuple(getattr(receta, "HUESOS_EXTRA", ())) + tuple(getattr(receta, "_fx_huesos", ())))
     huesos = {b.name: (tuple(b.head_local), tuple(b.tail_local)) for b in arm.data.bones}

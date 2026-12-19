@@ -2,8 +2,9 @@
   PERSONAJES — tarjetas de la sección "Personajes".
   aparece:  id de la parte donde se desbloquea la tarjeta (el lector debe haberla leído).
   imagen:   ruta opcional, por ejemplo "img/personajes/josh.jpg" (formato vertical 3:4).
-            Las actuales son las imágenes oficiales de los videos de TikTok, en tamaño chico:
-            si quieres más nitidez, reemplázalas por la versión grande con el mismo nombre.
+            Las de Josh, BARK, Iván, Elena, Mateo, Sofía, Vale, Zet, el Alfa, el Gancho y el Caminante son las imágenes
+            oficiales de los videos de TikTok. Las de Fernanda y los infectados que no tenían imagen son fotos de su
+            modelo 3D actual (herramientas/modelos3d: se vuelven a sacar cuando cambia el modelo).
   modelo3d: ruta opcional a un modelo .glb (para cuando tengas los modelos 3D).
   grupo:    "grupo" | "secundario" | "maquina" | "infectado"
 */
@@ -22,7 +23,7 @@ window.DC_PERSONAJES = [
     frase: "Josh. Interrumpí la actualización.",
     descripcion: "No tiene cuerpo: su núcleo vive en un maletín de aluminio negro con un anillo de luz azul. Ve por las cámaras, calcula probabilidades y nunca rompe una instrucción. Casi nunca.",
     arma: "Cámaras, dron de carga y el Arañoide",
-    imagen: "img/personajes/bark.jpg", modelo3d: ""
+    imagen: "img/personajes/bark.jpg", modelo3d: "#/taller/maletin_bark"
   },
   {
     id: "ivan", nombre: "Iván", grupo: "grupo", aparece: "1.1", color: "#9aa4ae",
@@ -62,7 +63,7 @@ window.DC_PERSONAJES = [
     frase: "Mi hermano confió en ti para encontrarme.",
     descripcion: "Sudadera de la universidad dos tallas más grande y un celular apagado en la mano, apretado como si fuera algo vivo.",
     arma: "Un cuchillo que no sabe usar",
-    imagen: "", modelo3d: ""
+    imagen: "img/personajes/fernanda.jpg", modelo3d: "#/taller/fernanda"
   },
   {
     id: "vale", nombre: "Valeria «Vale»", grupo: "grupo", aparece: "1.4", color: "#f5a623",
@@ -109,21 +110,21 @@ window.DC_PERSONAJES = [
     rol: "Exclusivo del libro", edad: "Infectado",
     frase: "Caseta uno, reporte.",
     descripcion: "Huesos rotos que no le impiden seguir subiendo escaleras. Su radio sigue pidiendo reporte.",
-    arma: "—", imagen: "", modelo3d: "#/taller/guardia"
+    arma: "—", imagen: "img/personajes/guardia.jpg", modelo3d: "#/taller/guardia"
   },
   {
     id: "bata", nombre: "Bata Rota", grupo: "infectado", aparece: "1.3", color: "#e8e8e8",
     rol: "Exclusivo del libro", edad: "Infectado",
     frase: "No mordía. Desgarraba.",
     descripcion: "Investigadores de los laboratorios del segundo piso, con las batas hechas tiras.",
-    arma: "—", imagen: "", modelo3d: "#/taller/bata"
+    arma: "—", imagen: "img/personajes/bata.jpg", modelo3d: "#/taller/bata"
   },
   {
     id: "corredor", nombre: "Corredor de Campus", grupo: "infectado", aparece: "1.6", color: "#2a6fdb",
     rol: "Exclusivo del libro", edad: "Infectado",
     frase: "Corrían como alguien que entrenó toda la vida para eso.",
     descripcion: "Atletas del estadio, todavía con el número de competidor prendido en el pecho. Rápidos y contagiosos.",
-    arma: "—", imagen: "", modelo3d: "#/taller/corredor"
+    arma: "—", imagen: "img/personajes/corredor.jpg", modelo3d: "#/taller/corredor"
   },
   {
     id: "gancho", nombre: "Cazador de Gancho", grupo: "infectado", aparece: "1.6", color: "#5f6b73",
@@ -137,14 +138,14 @@ window.DC_PERSONAJES = [
     rol: "Especial", edad: "Infectado",
     frase: "Ácido, parecido al del estómago, pero mucho más fuerte.",
     descripcion: "Panza hinchada y translúcida donde burbujea un ácido amarillo verdoso. Escupe desde la sombra.",
-    arma: "—", imagen: "", modelo3d: "#/taller/crisol"
+    arma: "—", imagen: "img/personajes/crisol.jpg", modelo3d: "#/taller/crisol"
   },
   {
     id: "eco", nombre: "El Eco", grupo: "infectado", aparece: "1.8", color: "#d9d9d9",
     rol: "Especial", edad: "Infectado",
     frase: "Las grabaciones gritan así.",
     descripcion: "Silueta bajita, garganta inflamada como una bolsa. Copia voces y las repite, exactamente igual, para atraer gente.",
-    arma: "—", imagen: "", modelo3d: "#/taller/eco"
+    arma: "—", imagen: "img/personajes/eco.jpg", modelo3d: "#/taller/eco"
   },
   {
     id: "caminante", nombre: "Caminante Lacrimógeno", grupo: "infectado", aparece: "1.9", color: "#d4c24a",

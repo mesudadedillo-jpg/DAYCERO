@@ -65,7 +65,15 @@ def pesos(P, regiones, huesos, potencia=7.0, maximo=4, suelto=None):
         m = np.asarray(suelto, bool) & np.array([str(r).startswith(("muslo_", "pierna_", "pelvis")) for r in regiones])
         if m.any():
             Wn = W / np.maximum(W.sum(1, keepdims=True), 1e-12)
-            mezcla_ = np.zeros((m.sum(), W.shape[1])); mezcla_[:, jT] = 0.5; mezcla_[:, jL] = 0.25; mezcla_[:, jR] = 0.25
+            # cada lado de la bata sigue a su pierna, y más mientras más abajo: la rodilla ya no la atraviesa al caminar
+            Pm = P[m]
+            zc = 0.5*(huesos["LeftUpperLeg"][0][2] + huesos["RightUpperLeg"][0][2])
+            xL = huesos["LeftUpperLeg"][0][0]
+            abajo = np.clip((zc + 0.04 - Pm[:, 2])/0.3, 0, 1)
+            lado = np.clip(0.5 + 0.5*Pm[:, 0]/max(abs(xL), 0.05), 0, 1)       # 1 = lado de la pierna izquierda
+            pierna = 0.3 + 0.55*abajo
+            mezcla_ = np.zeros((m.sum(), W.shape[1]))
+            mezcla_[:, jT] = 1 - pierna; mezcla_[:, jL] = pierna*lado; mezcla_[:, jR] = pierna*(1 - lado)
             Wn[m] = 0.15 * Wn[m] + 0.85 * mezcla_
             W = Wn
     # quedarse con los 'maximo' más grandes
