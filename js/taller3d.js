@@ -42,12 +42,12 @@ export function montar(cont, op) {
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.5 }));
   piso.rotation.x = -Math.PI / 2;
   piso.receiveShadow = true;
-  const rejilla = new THREE.GridHelper(60, 60, 0x3a4048, 0x23272d);
+  const rejilla = new THREE.GridHelper(60, 60, 0x4a525c, 0x30363e);
   rejilla.material.transparent = true;
   rejilla.material.opacity = 0.7;
   escena.add(piso, rejilla);
 
-  let mezclador = null, accion = null, velocidad = 0, vivo = true;
+  let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1;
   const eje = op.avance === "x" ? "x" : "z";
   const reloj = new THREE.Clock();
 
@@ -80,6 +80,9 @@ export function montar(cont, op) {
     if (caja.isEmpty()) caja.setFromObject(m);
     const tam = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
     const d = Math.max(tam.x, tam.y * 0.9, tam.z) * (cont.clientWidth < 600 ? 1.9 : 1.35) * (op.zoom || 1);
+    // en modelos grandes (camión, Arañoide) los bloques del piso son más grandes para que se vea cómo avanzan
+    celda = Math.max(1, Math.round(Math.max(tam.x, tam.z) / 5));
+    if (celda > 1) { rejilla.scale.set(celda, 1, celda); rejilla.material.opacity = 0.95; }
     cam.position.set(c.x + d * 0.75, c.y + d * (op.alto || 0.42), c.z + d * 0.8);
     ctl.target.copy(c);
     ctl.minDistance = d * 0.25;
@@ -105,7 +108,7 @@ export function montar(cont, op) {
     const dt = Math.min(reloj.getDelta(), 0.1);
     if (mezclador) mezclador.update(dt);
     // el piso corre como cinta hacia atrás del modelo: las personas miran hacia +Z; el Arañoide y el camión, hacia +X
-    rejilla.position[eje] = (rejilla.position[eje] - velocidad * dt) % 1;
+    rejilla.position[eje] = (rejilla.position[eje] - velocidad * dt) % celda;
     ctl.update();
     r.render(escena, cam);
   });

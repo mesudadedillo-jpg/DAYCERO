@@ -19,8 +19,8 @@ def puntas(rig, accesorios):
     """Punta de lo que lleva cada mano (el vértice más lejano de la muñeca)."""
     out = {}
     for ob in accesorios:
-        h = ob.get("hueso")
-        if h not in ("RightHand", "LeftHand"): continue
+        h = {"PropArma": "RightHand"}.get(ob.get("hueso"), ob.get("hueso"))     # el arma de Elena cuelga de un hueso hijo de la mano
+        if h not in ("RightHand", "LeftHand") or ob.get("hueso") in ("PropPluma", "PropLista"): continue
         c = rig.cab[h]
         for v in ob.data.vertices:
             p = ob.matrix_world @ v.co

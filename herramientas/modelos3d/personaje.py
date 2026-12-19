@@ -144,6 +144,27 @@ def alisar_pesos(ob, W, reg, iters=None, maximo=4):
     M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
     return {h: M[:, i] for i, h in enumerate(nombres)}
 
+SIN_COSTURA = {"franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
+
+def costuras(v, f, idx, lista, MATS):
+    """Línea oscura donde se juntan dos prendas distintas (playera y pantalón, chamarra y camisa...),
+    para que se note dónde termina cada una. Se pinta del lado de abajo de la junta, una cara de ancho."""
+    def es_tela(t):
+        return t not in SIN_COSTURA and MATS.get(t, ("",))[0] in ("tela", "punto", "mezclilla")
+    tela = np.array([es_tela(t) for t in lista])
+    if tela.sum() < 2: return idx, lista
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); fi = np.tile(np.arange(len(f)), 3)
+    e = np.sort(e, 1); key = e[:, 0].astype(np.int64)*len(v) + e[:, 1]
+    o = np.argsort(key, kind="stable"); key, fi = key[o], fi[o]
+    par = key[1:] == key[:-1]; a, b = fi[:-1][par], fi[1:][par]
+    ta, tb = idx[a], idx[b]
+    m = (ta != tb) & tela[ta] & tela[tb]
+    if not m.any(): return idx, lista
+    zc = v[f].mean(1)[:, 2]
+    baja = np.where(zc[a] < zc[b], a, b)[m]
+    lista = lista + ["costura"]; idx = idx.copy(); idx[baja] = len(lista) - 1
+    return idx, lista
+
 def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000, paso=0.0038, foto=None, roblox=None):
     """receta(E, J, P) -> lista de (Pieza) accesorios; P en receta.P ; materiales en receta.MATS"""
     t0 = time.time()
@@ -158,6 +179,7 @@ def construir(cid, receta, salida, tam=1024, caras_web=45000, caras_roblox=11000
     v, f = E.malla(paso)
     tags, lista, idx = E.etiquetas(v[f].mean(1))
     if getattr(receta, "alisar", True): v = alisar_piel(E, v, f, np.asarray(idx), lista)
+    idx, lista = costuras(v, f, np.asarray(idx), list(lista), receta.MATS)
     print(cid, "alta:", len(f), "caras", round(time.time() - t0, 1), "s", flush=True)
     alta = malla_de("alta", v, f)
     for t_ in lista:
