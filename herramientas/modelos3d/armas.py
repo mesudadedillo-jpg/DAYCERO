@@ -426,11 +426,16 @@ def rotulo_espalda(J, t, color="blanco", alto=0.035):
     return p
 
 def cuerda_munecas(J):
-    p = Pieza("cuerda", "RightHand")
+    """Lazo de Iván: una vuelta en cada muñeca, cada una pegada a su mano (antes las dos seguían a la derecha y la
+    izquierda se quedaba volando lejos de su muñeca)."""
+    out = []
     for l in "LR":
+        p = Pieza("cuerda_" + l, "LeftHand" if l == "L" else "RightHand")
         w = Vector(J["muneca_" + l]); d = (Vector(J["dedos_" + l]) - w).normalized()
-        p.toro(w + d*0.005, 0.034, 0.005, "trapo", eje=d, segs=16, anillo=6)
-    return p
+        p.toro(w - d*0.034, 0.05, 0.0055, "trapo", eje=d, segs=20, anillo=6)      # dos vueltas apretadas sobre el puño de la manga
+        p.toro(w - d*0.02, 0.0495, 0.0055, "trapo", eje=d, segs=20, anillo=6)       # (la manga mide unos 4.6 cm de radio ahí)
+        out.append(p)
+    return out
 
 def mordida(J, l="R"):
     p = Pieza("mordida", "RightLowerArm" if l == "R" else "LeftLowerArm")

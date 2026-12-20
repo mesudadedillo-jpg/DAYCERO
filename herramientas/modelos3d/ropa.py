@@ -271,13 +271,44 @@ def gorra(E, J, tag, s=1.0, visera=True):
                M=eje_a_matriz(V(1, 0, 0), V(0, 1, 0.25)), prioridad=0.01)
     E.elip(ca + V(0, 0.0, 0.122*s), 0.008*s, tag=tag, k=0.004, prioridad=0.01)
 
-def vendas(E, J, s=1.0, tag="vendas"):
-    """Manos vendadas de boxeador (Mateo)."""
+def vendas(E, J, s=1.0, tag="vendas", antebrazo=0.0, herida=None):
+    """Manos vendadas de boxeador (Mateo). antebrazo: fracción del antebrazo vendada desde la muñeca (sobre la
+    manga). herida: lado con la mano herida (venda rota y sangre del lado de la palma, que es lo que esconde)."""
+    import humano as _h
     for lado in ("L", "R"):
         w0 = np.array(J["muneca_" + lado]); d = _n(np.array(J["dedos_" + lado]) - w0)
         for i in range(5):
+            if herida == lado and i == 3: continue                     # una vuelta rota
             p = w0 + d*(-0.035 + 0.02*i)*s
             E.toro(p, 0.028*s, 0.0075*s, tag=tag, k=0.004, M=Mz(d), prioridad=0.012)
+        if antebrazo > 0:                                              # vendas por encima de la manga hasta media muñeca-codo
+            co = np.array(J["codo_" + lado]); fa = _n(w0 - co); Lf = np.linalg.norm(w0 - co)
+            def cerca(p):       # piezas del antebrazo y de su manga (no las del torso ni el muslo junto al brazo)
+                if p.op != "union" or (p.region or "").startswith(("capa_pelo", "capa_rapado")): return False
+                if p.region in ("antebrazo_" + lado, "mano_" + lado): return True
+                if not (p.region or "").startswith("capa_") or p.tipo != "cono": return False
+                return all(np.linalg.norm((np.asarray(q) - co) - fa*((np.asarray(q) - co) @ fa)) < 0.05*s for q in (p.kw["a"], p.kw["b"]))
+            pr = [p for p in E.prims if cerca(p)]
+            n_v = max(3, int(antebrazo*Lf/(0.017*s)))
+            for i in range(n_v):
+                u = 1 - (i + 0.5)/n_v*antebrazo
+                c = co + fa*Lf*u; e1 = _perp(fa, V(0, 0, 1)); e2 = np.cross(fa, e1)
+                r = 0.0
+                for dd in (e1, -e1, e2, -e2):
+                    xs = np.arange(0.08*s, 0, -0.0015); Pq = c[None, :] + xs[:, None]*dd[None, :]
+                    D = np.min([p.dist(Pq) for p in pr], 0); k_ = np.argmax(D <= 0); r = max(r, xs[k_] if D[k_] <= 0 else 0.0)
+                r += 0.002*s
+                E.toro(c, r, 0.0062*s, tag=tag, k=0.004, M=Mz(_n(fa + e1*0.18*(1 if i % 2 else -1))), prioridad=0.013)
+        if herida == lado:
+            w_, u_, n_, ww = _h.marco_mano(J, lado)
+            pal = np.asarray(w_) + np.asarray(u_)*0.05*s + np.asarray(n_)*0.018*s                     # palma
+            E.elip(pal, (0.03*s, 0.028*s, 0.004*s), tag="sangre", k=0.003, prioridad=0.04, M=np.stack([_n(ww), _n(u_), _n(n_)], 1))
+            for j, (du, dw) in enumerate(((0.01, 0.012), (0.03, -0.006), (-0.012, 0.004))):            # manchas en la venda
+                c = w0 + d*(du - 0.01)*s + np.asarray(n_)*0.026*s + np.asarray(ww)*dw*s
+                E.elip(c, (0.009*s, 0.012*s, 0.004*s), tag="sangre", k=0.002, prioridad=0.05, M=np.stack([_n(ww), _n(u_), _n(n_)], 1))
+            # el cabo suelto de la venda rota, colgando del lado de la palma
+            a = w0 + d*0.025*s + np.asarray(n_)*0.026*s
+            E.caja(a + V(0, 0, -0.022*s), (0.008*s, 0.0025*s, 0.022*s), tag=tag, k=0.002, redondeo=0.002, prioridad=0.02, M=eje_a_matriz(np.asarray(n_)))
 
 def chaleco(E, J, tag, s=1.0, t=0.03, bolsas=True):
     ci, cu = np.array(J["cintura"]), np.array(J["cuello"])
@@ -302,6 +333,9 @@ def bata_suelta(E, J, tag, s=1.0, g=1.0, largo=0.4, abierta=0.03, rota=0.0, gros
         RXm.append(min(max(xp, xm), 0.24*s)); RYm.append((yp + ym)/2); CYm.append((yp - ym)/2)
     debajo = getattr(E, "_grosor_torso", 0.0) + getattr(E, "_pantalon", {}).get("t", 0.0) + 0.012*s
     arriba = getattr(E, "_grosor_torso", 0.0) + 0.006*s           # arriba sale justo de la tela del pecho, sin escalón
+    arm = getattr(E, "_grosor_armadura", 0.0)
+    if arm:                                                       # armadura debajo (Sofía): la bata cae por fuera, más holgada
+        debajo = max(debajo, arm + 0.016*s); arriba = max(arriba, arm + 0.012*s)
     rampa = np.clip(np.linspace(0, 1.6, 8), 0, 1)
     RXk = np.maximum.accumulate(np.array(RXm)) + arriba + rampa*(debajo + 0.007*s - arriba) + np.linspace(0, 0.01, 8)*s      # cae recta, apenas abre abajo
     # al frente y atrás deja más aire que a los lados: el muslo se adelanta al caminar y la tela del frente abierto
@@ -612,13 +646,13 @@ def pelo(E, J, estilo, s=1.0, tag="pelo", rnd=None):
                     a = a0 + 0.5*i; rr = (0.016 - 0.0025*i)*s
                     pts.append(q + V(np.cos(a)*rr, 0, np.sin(a)*rr*0.6) + rnd.normal(0, 0.002, 3)*s)
                 _mechon(E, pts, 0.011*s, 0.003*s, tag)
-        if estilo == "trenza":       # trenza larga (Vale)
+        if estilo == "trenza":       # trenza larga (corredora): cae separada de la espalda, como la coleta de Vale, sin tocar la playera
             for i in range(13):
                 lado = 1 if i % 2 else -1
-                p = base + V(lado*0.009*s, 0.012*s - 0.004*i*s, -0.034*i*s)
+                p = base + V(lado*0.009*s, 0.016*s + 0.0042*i*s, -0.034*i*s)
                 E.elip(p, ((0.022 - 0.0008*i)*s, (0.018 - 0.0006*i)*s, 0.024*s), tag=tag, k=0.004,
                        M=eje_a_matriz(V(1, 0, lado*0.5)), prioridad=0.005)
-            fin = base + V(0, -0.04*s, -0.47*s)
+            fin = base + V(0, 0.066*s, -0.47*s)
             E.toro(fin + V(0, 0, 0.03*s), 0.012*s, 0.005*s, tag="liga", k=0.003, prioridad=0.01)
             for j in range(5):
                 a = 2*np.pi*j/5
@@ -664,19 +698,24 @@ def _camino(C, Rv, u0, flujo, pasos, paso, h0, h1, parar=None):
 def _perp(d, v):
     v = np.asarray(v, float) - d*(np.asarray(v, float) @ d); return _n(v)
 
-def armadura(E, J, s=1.0, tag="armadura", t=0.016):
-    """Armadura negra de placas rígidas, solo en torso, hombros, brazos, antebrazos y manos (piernas y cabeza no).
+def armadura(E, J, s=1.0, tag="armadura", t=0.016, dano=0.0, falta=(), semilla=7):
+    """Armadura negra de placas rígidas, solo en torso, hombros, brazos y antebrazos (piernas, manos y cabeza no).
     Todo se mide sobre lo que ya trae puesto, sección por sección, para que quede a la medida (pecho de mujer
     incluido) y nada la atraviese. Bajo las placas va un chaleco acolchado; entre placa y placa se ve la ranura."""
     from scipy.interpolate import PchipInterpolator as _pc
     import humano as _h
+    falta = set(falta); pon = lambda nombre: nombre not in falta      # dano/falta: armadura dañada (versiones infectadas)
     ci, cu, pe = (np.array(J[k]) for k in ("cintura", "cuello", "pecho"))
     hx = abs(J["hombro_L"][0]); hz = float(J["hombro_L"][2])
-    ztop = hz - 0.015*s; zbot = ci[2] - 0.075*s
+    zhom = hz - 0.015*s                                   # hasta aquí el torso se mide entero; arriba sigue la curva del trapecio
+    ztop = hz + 0.06*s; zbot = ci[2] - 0.075*s
     cuerpo = {"torso", "pelvis"}
+    capucha = [p for p in E.prims if p.op == "union" and p.tipo in ("toro", "elip") and p.tag not in ("piel", "pelo", "rapado")
+               and p.region not in cuerpo and np.linalg.norm(np.asarray(p.kw["c"]) - cu) < 0.16*s and p.kw["c"][1] > cu[1] + 0.03*s]
+    E.prims = [p for p in E.prims if not any(p is q for q in capucha)]   # la capucha caída queda guardada bajo el espaldar
     ropa_ = {p.region for p in E.prims if p.region and p.region.startswith("capa_") and not p.region.startswith(("capa_pelo", "capa_rapado", "capa_" + tag))}   # la bata también: la armadura va encima
     debajo = max(getattr(E, "_grosor_torso", 0.0), getattr(E, "_grosor_bata", 0.0)) + 0.005*s
-    zs = np.linspace(zbot, ztop, 10)
+    zs = np.concatenate([np.linspace(zbot, zhom, 10), zhom + (ztop - zhom)*np.array([0.35, 0.7, 1.0])])
     RX, F, B = [], [], []
     for z in zs:
         xp, xm = _medir_seccion(E, cuerpo, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0)], 0.26*s)
@@ -684,17 +723,20 @@ def armadura(E, J, s=1.0, tag="armadura", t=0.016):
         if z < pe[2]:                                     # abajo del pecho los brazos no estorban: se mide la ropa
             xr = max(_medir_seccion(E, ropa_ | cuerpo, V(0, 0, z), [V(1, 0, 0), V(-1, 0, 0)], 0.24*s))
             rx = min(max(rx, xr + 0.004*s), rx0 + 0.05*s)
+        else: rx += 0.008*s                               # bajo la axila la tela sobresale un poco: que no asome
         f_, b_ = 0.0, 0.0
         for fx in (0.0, 0.3, -0.3, 0.55, -0.55):          # el frente se mide en varias columnas: cubre el pecho entero
             yb0, yf0 = _medir_seccion(E, cuerpo, V(fx*rx0, 0, z), [V(0, 1, 0), V(0, -1, 0)], 0.25*s)
             yb1, yf1 = _medir_seccion(E, ropa_ | cuerpo, V(fx*rx0, 0, z), [V(0, 1, 0), V(0, -1, 0)], 0.25*s)
             yf = min(max(yf0 + debajo, yf1 + 0.004*s), yf0 + 0.05*s)
-            yb = min(max(yb0 + debajo, yb1 + 0.004*s), yb0 + 0.05*s) if z < pe[2] else yb0 + debajo   # arriba atrás va la capucha: no se mide
+            yb = min(max(yb0 + debajo, yb1 + 0.004*s), yb0 + 0.05*s)   # la espalda se mide con la ropa (la capucha ya no está)
             k = np.sqrt(max(1 - (fx/1.08)**2, 0.3))
             f_ = max(f_, yf/k); b_ = max(b_, yb/k)
         RX.append(rx); F.append(f_); B.append(b_)
     RX = np.array(RX); F = np.array(F); B = np.array(B)
-    RX[-3:] = np.minimum(RX[-3:], RX[-4]*1.01)            # arriba no se mete al brazo
+    RX[-6:] = np.minimum(RX[-6:], RX[-7]*1.01)            # arriba no se mete al brazo
+    for i in range(len(RX) - 2, len(RX)):                 # sobre los hombros la sección solo se angosta (curva del trapecio)
+        RX[i] = min(RX[i], RX[i - 1]); F[i] = min(F[i], F[i - 1]); B[i] = min(B[i], B[i - 1])
     RY = (F + B)/2; CY = (B - F)/2
     zz = np.linspace(zbot, ztop, 24); f = lambda K: _pc(zs, K)(zz)
     P = np.stack([np.zeros_like(zz), f(CY), zz], 1); X = np.tile([1.0, 0, 0], (len(zz), 1))
@@ -703,42 +745,46 @@ def armadura(E, J, s=1.0, tag="armadura", t=0.016):
         E.tubo(P, rxz + extra, ryz + extra, X, tag=tag_, k=k, prioridad=prio, region="capa_" + tag, cortes=cortes)
     pad = 0.007*s
     zcue = hz - 0.035*s
-    tubo(pad, "acolchado", [((0, 0, zbot + 0.005*s), (0, 0, -1)), ((0, 0, ztop), (0, 0, 1)),
-                            ((0, 0, zcue), _n(V(-1.0, 0, 1))), ((0, 0, zcue), _n(V(1.0, 0, 1)))], k=0.006, prio=0.011)   # chaleco acolchado
+    for sx in (1, -1):        # chaleco acolchado, en dos mitades: el escote sube hacia los hombros
+        tubo(pad, "acolchado", [((0, 0, zbot + 0.005*s), (0, 0, -1)), ((0, 0, 0), (-sx, 0, 0)),
+                                ((0, 0, zcue - 0.005*s), _n(V(-sx*1.3, 0, 1)))], k=0.006, prio=0.011)
     anch = hx*0.86; zp0 = pe[2] - 0.075*s; ranura = 0.006*s
     FR = ((0, 0, 0), (0, 1, 0)); AT = ((0, 0, 0), (0, -1, 0))
     for sx in (1, -1):        # peto en dos mitades (ranura al centro), escotado en V hacia el cuello
         cuello = ((0, 0, zcue - 0.03*s), _n(V(-sx*1.3, 0, 1)))
         tubo(pad + t, tag, [FR, ((sx*ranura, 0, 0), (-sx, 0, 0)), ((sx*anch, 0, 0), (sx, 0, 0)),
-                            ((0, 0, zp0), (0, 0, -1)), ((0, 0, ztop - 0.004*s), (0, 0, 1)), cuello])
-        tubo(pad + t + 0.005*s, tag, [FR, ((sx*(ranura + 0.028*s), 0, 0), (-sx, 0, 0)), ((sx*(anch - 0.03*s), 0, 0), (sx, 0, 0)),   # placa realzada
-                                      ((0, 0, zp0 + 0.028*s), (0, 0, -1)), ((0, 0, ztop - 0.03*s), (0, 0, 1)),
+                            ((0, 0, zp0), (0, 0, -1)), cuello])
+        if pon("realce_" + ("L" if sx > 0 else "R")): tubo(pad + t + 0.005*s, tag, [FR, ((sx*(ranura + 0.028*s), 0, 0), (-sx, 0, 0)), ((sx*(anch - 0.03*s), 0, 0), (sx, 0, 0)),   # placa realzada
+                                      ((0, 0, zp0 + 0.028*s), (0, 0, -1)), ((0, 0, zhom - 0.015*s), (0, 0, 1)),
                                       ((0, 0, zcue - 0.06*s), _n(V(-sx*1.3, 0, 1)))], prio=0.014)
     n_l = 3; z1 = zp0 - ranura; z0 = zbot + 0.012*s; h = (z1 - z0)/n_l
     for i in range(n_l):      # abdomen: tres placas horizontales escalonadas
         a = z0 + i*h; b = a + h - ranura
         ancho = hx*(0.6 + 0.06*i)
-        tubo(pad + t*(0.72 + 0.12*i), tag, [FR, ((ancho, 0, 0), (1, 0, 0)), ((-ancho, 0, 0), (-1, 0, 0)), ((0, 0, a), (0, 0, -1)), ((0, 0, b), (0, 0, 1))])
-    tubo(pad + t, tag, [AT, ((hx*0.8, 0, 0), (1, 0, 0)), ((-hx*0.8, 0, 0), (-1, 0, 0)),                  # espaldar
-                        ((0, 0, pe[2] - 0.11*s), (0, 0, -1)), ((0, 0, ztop - 0.004*s), (0, 0, 1)),
-                        ((0, 0, zcue + 0.005*s), _n(V(-0.8, 0, 1))), ((0, 0, zcue + 0.005*s), _n(V(0.8, 0, 1)))])
+        if pon("lama_%d" % i): tubo(pad + t*(0.72 + 0.12*i), tag, [FR, ((ancho, 0, 0), (1, 0, 0)), ((-ancho, 0, 0), (-1, 0, 0)), ((0, 0, a), (0, 0, -1)), ((0, 0, b), (0, 0, 1))])
+    for sx in (1, -1):        # espaldar en dos mitades: cubre la espalda alta y sube por el trapecio hasta el cuello
+        tubo(pad + t, tag, [AT, ((0, 0, 0), (-sx, 0, 0)), ((sx*hx*1.05, 0, 0), (sx, 0, 0)),
+                            ((0, 0, pe[2] - 0.11*s), (0, 0, -1)), ((0, 0, zcue + 0.02*s), _n(V(-sx*1.0, 0, 1)))])
     tubo(pad + t*0.8, tag, [AT, ((hx*0.62, 0, 0), (1, 0, 0)), ((-hx*0.62, 0, 0), (-1, 0, 0)),               # placa lumbar
                             ((0, 0, zbot + 0.015*s), (0, 0, -1)), ((0, 0, pe[2] - 0.11*s - ranura), (0, 0, 1))])
-    for zc in (zbot + 0.05*s, pe[2] - 0.02*s):           # correas a los costados (unen peto y espaldar)
-        tubo(pad + 0.005*s, "correa", [((0, 0, zc), (0, 0, -1)), ((0, 0, zc + 0.022*s), (0, 0, 1))], k=0.002, prio=0.015)
+    for ic, zc in enumerate((zbot + 0.05*s, pe[2] - 0.02*s)):   # correas a los costados (unen peto y espaldar)
+        if pon("correa_%d" % ic): tubo(pad + 0.005*s, "correa", [((0, 0, zc), (0, 0, -1)), ((0, 0, zc + 0.022*s), (0, 0, 1))], k=0.002, prio=0.015)
     # cinturón táctico con hebilla y dos bolsas
     zc = zbot - 0.004*s; rxc = float(_pc(zs, RX)(zbot)); ryc = float(_pc(zs, RY)(zbot)); cyc = float(_pc(zs, CY)(zbot))
     Pc = np.array([[0, cyc, zc - 0.018*s], [0, cyc, zc + 0.018*s]])
     E.tubo(Pc, np.array([rxc + pad + 0.006*s]*2), np.array([ryc + pad + 0.006*s]*2), np.tile([1.0, 0, 0], (2, 1)), tag="correa", k=0.002, prioridad=0.016, region="capa_" + tag)
     E.caja(np.array([0, cyc - ryc - pad - 0.012*s, zc]), (0.05*s, 0.012*s, 0.04*s), tag="metal", k=0.002, redondeo=0.004, prioridad=0.018)
     E.prims[-1].region = "capa_" + tag
-    for sx in (1, -1):
+    for sx in ((1, -1) if pon("bolsas") else ()):
         ang = np.radians(62); c = np.array([sx*np.sin(ang)*(rxc + pad + 0.02*s), cyc - np.cos(ang)*(ryc + pad + 0.02*s), zc - 0.02*s])
         E.caja(c, (0.055*s, 0.04*s, 0.07*s), tag="acolchado", k=0.004, redondeo=0.008, prioridad=0.017, M=eje_a_matriz(V(np.cos(ang), sx*np.sin(ang), 0)))
         E.prims[-1].region = "capa_" + tag
     E._grosor_armadura = debajo + pad + t
-    # brazos: hombrera con una lámina abajo, placa del brazo, codera, brazal del antebrazo y guantes con placa en los nudillos
+    E._armadura_sobre = t + 0.005*s                      # lo que sobresalen las placas sobre el chaleco acolchado
+    E._capa_torso = max(getattr(E, "_capa_torso", 0.0), E._grosor_armadura + 0.008*s)   # si va algo encima (la bata de Sofía), por fuera
+    # brazos: hombrera con una lámina abajo, placa del brazo, codera y brazal del antebrazo (las manos sin guantes)
     ropa_b = ropa_
+    sup_brazo = []
     for lado in ("L", "R"):
         sx = 1 if lado == "L" else -1
         h_, co, mu = (np.array(J[x + "_" + lado]) for x in ("hombro", "codo", "muneca"))
@@ -767,12 +813,13 @@ def armadura(E, J, s=1.0, tag="armadura", t=0.016):
             return min(max(r0 + 0.01*s, r1 + 0.004*s), r0 + tope*s)
         # hombrera: cáscara curva sobre el hombro
         rb = radio(h_ + ua*0.05*s, ua, {"brazo_" + lado})
-        R0 = rb + pad + 0.012*s
-        c0 = h_ + V(sx*0.01*s, 0, -0.012*s)
-        cort = [(h_ + ua*0.075*s, ua), (h_ + V(-sx*0.035*s, 0, 0), V(-sx, 0, 0))]
-        E.elip(c0, (R0*1.08, R0*1.18, R0*0.95), tag=tag, k=0.004, prioridad=0.009, cortes=cort); E.prims[-1].hueco = 0.005*s; E.prims[-1].region = "capa_" + tag
+        R0 = rb + 0.009*s                                  # pegada a la manga: lámina, no bola
+        c0 = h_ + V(-sx*0.004*s, 0, -0.016*s)
+        cort = [(h_ + ua*0.07*s, ua), (h_ + V(-sx*0.05*s, 0, 0), V(-sx, 0, 0))]
+        if pon("hombrera_" + lado):
+            E.elip(c0, (R0*1.02, R0*1.06, R0*0.86), tag=tag, k=0.004, prioridad=0.009, cortes=cort); E.prims[-1].hueco = 0.0045*s; E.prims[-1].region = "capa_" + tag
         a1 = h_ + ua*0.07*s; R1 = radio(a1 + ua*0.025*s, ua, {"brazo_" + lado}) + 0.01*s
-        E.cono(a1, a1 + ua*0.045*s, R1 + 0.005*s, R1 + 0.002*s, tag=tag, k=0.003, prioridad=0.009,
+        if pon("lamina_" + lado): E.cono(a1, a1 + ua*0.045*s, R1 + 0.005*s, R1 + 0.002*s, tag=tag, k=0.003, prioridad=0.009,
                cortes=[(a1, _n(adentro + V(0, 0, -0.2)))]); E.prims[-1].hueco = 0.0045*s; E.prims[-1].region = "capa_" + tag
         # placa del brazo (por fuera) y codera
         b0, b1 = h_ + ua*Lu*0.42, h_ + ua*Lu*0.8
@@ -780,26 +827,72 @@ def armadura(E, J, s=1.0, tag="armadura", t=0.016):
         import os as _os
         if _os.environ.get("DEBUG_ARM"): print("ARM", lado, "rb", round(rb, 3), "R0", round(R0, 3), "R1", round(R1, 3), "Rb", round(Rb, 3), "Lu", round(Lu, 3))
         w_ = np.cross(ua, afuera); m_ = (b0 + b1)/2; c30, s30 = np.cos(np.radians(28)), np.sin(np.radians(28))
-        E.cono(b0, b1, Rb + 0.002*s, Rb, tag=tag, k=0.003, prioridad=0.009,                          # cubre solo lo de afuera (unos 125°)
+        if pon("placa_" + lado): E.cono(b0, b1, Rb + 0.002*s, Rb, tag=tag, k=0.003, prioridad=0.009,                          # cubre solo lo de afuera (unos 125°)
                cortes=[(m_, -(afuera*c30 + w_*s30)), (m_, -(afuera*c30 - w_*s30))]); E.prims[-1].hueco = 0.0045*s; E.prims[-1].region = "capa_" + tag
         atras = _perp(ua, V(0, 1, 0))
         Rc = max(_medir_seccion(E, ropa_b | {"brazo_" + lado, "antebrazo_" + lado}, co, [atras], 0.1*s)[0], 0.04*s)
-        E.elip(co + atras*(Rc - 0.01*s) + ua*0.004*s, (0.042*s, 0.03*s, 0.042*s), tag=tag, k=0.005, prioridad=0.009, M=eje_a_matriz(atras)[:, [1, 0, 2]])
-        E.prims[-1].region = "capa_" + tag
+        if pon("codera_" + lado):
+            E.elip(co + atras*(Rc - 0.01*s) + ua*0.004*s, (0.042*s, 0.03*s, 0.042*s), tag=tag, k=0.005, prioridad=0.009, M=eje_a_matriz(atras)[:, [1, 0, 2]])
+            E.prims[-1].region = "capa_" + tag
         # brazal del antebrazo: cáscara con la placa de arriba realzada y dos correas
         f0, f1 = co + fa*Lf*0.22, co + fa*Lf*0.86
         Rf = max(radio(co + fa*Lf*u, fa, {"antebrazo_" + lado}, 0.04) for u in (0.3, 0.55, 0.8)) + 0.003*s
+        if not pon("brazal_" + lado): continue
         E.cono(f0, f1, Rf + 0.004*s, Rf, tag=tag, k=0.003, prioridad=0.009); E.prims[-1].hueco = 0.004*s; E.prims[-1].region = "capa_" + tag
-        E.cono(f0 + fa*0.02*s, f1 - fa*0.025*s, Rf + 0.009*s, Rf + 0.005*s, tag=tag, k=0.003, prioridad=0.009,
+        if pon("brazal_realce_" + lado): E.cono(f0 + fa*0.02*s, f1 - fa*0.025*s, Rf + 0.009*s, Rf + 0.005*s, tag=tag, k=0.003, prioridad=0.009,
                cortes=[((f0 + f1)/2, _n(-_perp(fa, afuera)))]); E.prims[-1].hueco = 0.004*s; E.prims[-1].region = "capa_" + tag
         for u in (0.1, 0.62):
             c = co + fa*Lf*(0.22 + 0.64*u)
             E.cono(c, c + fa*0.02*s, Rf + 0.0065*s, Rf + 0.0065*s, tag="correa", k=0.002, prioridad=0.009); E.prims[-1].region = "capa_correa"
-        # guantes: la mano entera con una capa delgada y una placa sobre el dorso, en los nudillos
-        regs_m = {p.region for p in E.prims if p.region and (p.region == "mano_" + lado or p.region.startswith("dedo_" + lado))}
-        E.capa(regs_m, 0.0028*s, "guante", k=0.003, prioridad=0.02)
-        w0, u_, n_, w_ = _h.marco_mano(J, lado)
-        dorso = -np.asarray(n_)
-        E.caja(np.asarray(w0) + np.asarray(u_)*0.058*s + dorso*0.02*s, (0.072*s, 0.05*s, 0.009*s), tag=tag, k=0.003, redondeo=0.004, prioridad=0.012,
-               M=np.stack([_n(w_), _n(u_), _n(dorso)], 1))
-        E.prims[-1].region = "capa_" + tag
+        sup_brazo.append((f0, f1, fa, Rf + 0.004*s, afuera))
+    if dano > 0: _danar(E, dano, semilla, s, P, rxz, ryz, pad + t, zz, zbot, zhom, sup_brazo)
+
+
+def _danar(E, dano, semilla, s, P, RX, RY, extra, zz, zbot, zhom, sup_brazo):
+    """Golpes en la armadura: muescas y huecos arrancados (restas), rayones claros y grietas. dano de 0 a 1."""
+    rng = np.random.default_rng(semilla)
+    def punto_torso(frente=False):
+        z = rng.uniform(zbot + 0.03*s, zhom); i = int(np.argmin(abs(zz - z)))
+        ph = rng.uniform(np.pi*1.1, np.pi*1.9) if frente else rng.uniform(0, 2*np.pi)   # restas solo al frente: atrás el pelo no se toca
+        rx, ry = RX[i] + extra, RY[i] + extra
+        p = P[i] + V(rx*np.cos(ph), ry*np.sin(ph), 0)
+        n = _n(V(np.cos(ph)/rx, np.sin(ph)/ry, 0))
+        return p, n
+    def punto_brazo():
+        f0, f1, fa, R, afuera = sup_brazo[rng.integers(len(sup_brazo))]
+        u = rng.uniform(0.1, 0.9); ang = rng.uniform(-1.6, 1.6)
+        e2 = np.cross(fa, afuera); n = _n(afuera*np.cos(ang) + e2*np.sin(ang))
+        return f0 + (f1 - f0)*u + n*R, n
+    def tangente(n):
+        a = _perp(n, V(0, 0, 1)); b = np.cross(n, a); th = rng.uniform(0, np.pi)
+        return _n(a*np.cos(th) + b*np.sin(th))
+    def sitio(frente=False): return punto_brazo() if (sup_brazo and rng.random() < 0.25) else punto_torso(frente)
+    for _ in range(int(round(3 + 22*dano))):                 # muescas y bocados
+        p, n = sitio(True); r = (0.006 + rng.uniform(0, 0.011)*dano)*s
+        E.elip(p + n*r*0.3, r, tag="armadura", k=0.002, op="resta")
+    for _ in range(int(round(4 + 16*dano))):                 # rayones claros sobre lo negro
+        p, n = sitio(); a = tangente(n); L = rng.uniform(0.035, 0.09)*s
+        M = np.stack([a, np.cross(n, a), n], 1)
+        E.caja(p - n*0.0006*s, (L/2, 0.0013*s, 0.0016*s), tag="rayon", k=0.0008, redondeo=0.0008, prioridad=0.03, M=M)
+        E.prims[-1].region = "capa_rayon"
+    if dano >= 0.5:                                          # grietas: surcos quebrados de dos o tres tramos
+        for _ in range(int(round(6*dano))):
+            p, n = punto_torso(True); a = tangente(n)
+            for _t in range(int(rng.integers(2, 4))):
+                L = rng.uniform(0.025, 0.05)*s; M = np.stack([a, np.cross(n, a), n], 1)
+                E.caja(p + a*L/2, (L/2, 0.0018*s, 0.007*s), tag="armadura", k=0.001, redondeo=0.001, M=M, op="resta")
+                p = p + a*L; a = _n(a + np.cross(n, a)*rng.uniform(-0.9, 0.9))
+
+
+def sobre_armadura(E, J, tag, t, s=1.0):
+    """Tela por encima de la armadura (la bata de Sofía): el chaleco acolchado inflado lo que sobresalen las placas
+    más la tela, en dos mitades con escote en V solo al frente. Así nada de la armadura atraviesa la bata."""
+    from sdf import Prim
+    pe = np.array(J["pecho"])
+    extra = getattr(E, "_armadura_sobre", 0.02*s) + 0.004*s + t
+    for p in [p for p in E.prims if p.tag == "acolchado" and p.tipo == "tubo" and p.region == "capa_armadura" and p.op == "union"]:
+        kw = dict(p.kw); kw["RX"] = np.asarray(kw["RX"]) + extra; kw["RY"] = np.asarray(kw["RY"]) + extra
+        sx = 1 if any(np.allclose(n_, (-1, 0, 0)) for _, n_ in p.cortes) else -1     # la mitad de este chaleco
+        cortes = [((0, 0, 0), _n(V(-sx, -0.3, 0))), ((0, 0, pe[2] - 0.06*s), (0, 0, -1)),       # al frente queda abierta
+                  ((0, 0, pe[2] + 0.12*s), _n(V(-sx*1.2, -0.8, 1)))]
+        E.prims.append(Prim("tubo", tag, 0.006, cortes=cortes, region="capa_" + tag, prioridad=0.004, **kw))

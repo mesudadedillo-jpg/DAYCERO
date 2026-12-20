@@ -22,7 +22,7 @@ def mats(piel, infectado=False, **ropa_):
          "antibalas": ("tela", (0.035, 0.035, 0.04), 0.85, {"escala": 1.6}), "correa": ("tela", (0.015, 0.015, 0.018), 0.75),
          "velcro": ("tela", (0.09, 0.09, 0.1), 0.95), "protector": ("cuero", (0.03, 0.03, 0.034), 0.4),
          # armadura de placas negras de los protas
-         "armadura": ("plastico", (0.026, 0.027, 0.03), 0.55), "acolchado": ("tela", (0.055, 0.058, 0.064), 0.92, {"escala": 2.2}),
+         "armadura": ("plastico", (0.026, 0.027, 0.03), 0.55), "rayon": ("plastico", (0.36, 0.36, 0.35), 0.7, {"sucio": 0.25}), "acolchado": ("tela", (0.055, 0.058, 0.064), 0.92, {"escala": 2.2}),
          "guante": ("cuero", (0.028, 0.028, 0.03), 0.55),
          # mutaciones
          "tumor": ("biomasa", (0.36, 0.12, 0.15), 0.3), "herida": ("biomasa", (0.32, 0.03, 0.05), 0.25),

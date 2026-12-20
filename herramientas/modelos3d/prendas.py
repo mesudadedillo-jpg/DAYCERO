@@ -70,18 +70,20 @@ class Pantalon(Prenda):
 class Bata(Prenda):
     """Bata de doctora: torso + mangas + la tela que cae suelta desde el pecho. Una sola clase para todas las batas
     (Sofía, sus versiones y la doctora infectada)."""
-    def __init__(self, tag="bata", t=0.022, manga="larga", t_manga=0.021, largo=0.4, rota=0.0, arremangada_L=None):
-        super().__init__(tag, t=t, manga=manga, t_manga=t_manga, largo=largo, rota=rota, arremangada_L=arremangada_L)
+    def __init__(self, tag="bata", t=0.022, manga="larga", t_manga=0.021, largo=0.4, rota=0.0, arremangada_L=None, cuello="redondo", abierta=0.03):
+        super().__init__(tag, t=t, manga=manga, t_manga=t_manga, largo=largo, rota=rota, arremangada_L=arremangada_L, cuello=cuello, abierta=abierta)
 
     def poner(self, E, J, P):
         k = self.kw
-        ropa.torso(E, J, self.tag, t=k["t"], hasta="cintura", cuello="redondo")
+        ropa.torso(E, J, self.tag, t=k["t"], hasta="cintura", cuello=k.get("cuello", "redondo"))
+        if getattr(E, "_armadura_sobre", None): ropa.sobre_armadura(E, J, self.tag, t=0.012, s=P.get("s", 1))   # armadura debajo
         if k["arremangada_L"] is None:
             ropa.mangas(E, J, self.tag, k["manga"], t=k["t_manga"])
         else:                                   # manga izquierda arremangada (se ve el antebrazo)
             ropa.mangas(E, J, self.tag, k["manga"], t=k["t_manga"], lados=("R",))
             ropa.mangas(E, J, self.tag, k["manga"], t=k["t_manga"], lados=("L",), fin=k["arremangada_L"])
         extra = {"rota": k["rota"]} if k["rota"] else {}
+        if k.get("abierta", 0.03) != 0.03: extra["abierta"] = k["abierta"]
         ropa.bata_suelta(E, J, self.tag, s=P.get("s", 1), g=P.get("g", 1), largo=k["largo"], **extra)
 
 
@@ -99,23 +101,24 @@ class Antibalas(Prenda):        # chaleco antibalas negro + protectores de codos
         else: ropa.antibalas(E, J, s=s); ropa.protectores(E, J, s=s)
 
 
-class Armadura(Prenda):         # placas negras en torso, hombros, brazos, antebrazos y manos (los protas)
-    def __init__(self, s=None):
-        super().__init__("armadura", s=s)
+class Armadura(Prenda):         # placas negras en torso, hombros, brazos y antebrazos (los protas)
+    def __init__(self, s=None, dano=0.0, falta=(), semilla=7, t=0.016):
+        super().__init__("armadura", s=s, dano=dano, falta=tuple(falta), semilla=semilla, t=t)
 
     def poner(self, E, J, P):
-        ropa.armadura(E, J, s=self.kw["s"] or 1.0)
+        k = self.kw
+        ropa.armadura(E, J, s=k["s"] or 1.0, dano=k["dano"], falta=k["falta"], semilla=k["semilla"], t=k.get("t", 0.016))
 
 
 class Gorra(Prenda):
     def poner(self, E, J, P): ropa.gorra(E, J, self.tag)
 
 
-class Vendas(Prenda):           # manos vendadas
-    def __init__(self, tag="vendas"):
-        super().__init__(tag)
+class Vendas(Prenda):           # manos vendadas (y desde la 1.3 de Mateo, también las muñecas y medio antebrazo)
+    def __init__(self, tag="vendas", antebrazo=0.0, herida=None):
+        super().__init__(tag, antebrazo=antebrazo, herida=herida)
 
-    def poner(self, E, J, P): ropa.vendas(E, J)
+    def poner(self, E, J, P): ropa.vendas(E, J, s=P.get("s", 1), antebrazo=self.kw["antebrazo"], herida=self.kw["herida"])
 
 
 class Pelo(Prenda):
