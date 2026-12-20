@@ -76,12 +76,31 @@
     guardado.escribir("llave", codigo);
     return datos;
   }
-  async function urlSellada(id) {
-    if (SELLO.urls[id]) return SELLO.urls[id];
-    const r = await fetch(MODELOS[id].archivo);
+  // Si el archivo se volvió a sellar después de abrir la página (modelos nuevos), la página trae la lista vieja:
+  // se vuelve a pedir datos/sellado.js al servidor y se abre otra vez con la llave guardada.
+  async function refrescarSello() {
+    const r = await fetch("datos/sellado.js?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("red");
-    const plano = await SELLO.abrir(new Uint8Array(await r.arrayBuffer()));
-    return (SELLO.urls[id] = URL.createObjectURL(new Blob([plano], { type: "model/gltf-binary" })));
+    const txt = await r.text();
+    window.DC_SELLADO = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+    Object.values(SELLO.urls).forEach((u) => URL.revokeObjectURL(u));
+    SELLO.urls = {};
+    const llave = guardado.leer("llave", null);
+    if (!llave) throw new Error("llave");
+    await abrirSello(llave);
+  }
+  async function urlSellada(id, otraVez = true) {
+    if (SELLO.urls[id]) return SELLO.urls[id];
+    try {
+      const r = await fetch(MODELOS[id].archivo, { cache: "no-cache" });
+      if (!r.ok) throw new Error("red");
+      const plano = await SELLO.abrir(new Uint8Array(await r.arrayBuffer()));
+      return (SELLO.urls[id] = URL.createObjectURL(new Blob([plano], { type: "model/gltf-binary" })));
+    } catch (e) {
+      if (!otraVez) throw e;
+      await refrescarSello();
+      return urlSellada(id, false);
+    }
   }
 
   // Una tarjeta se desbloquea al haber llegado a esa parte (leída o empezada).
