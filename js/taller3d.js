@@ -76,7 +76,11 @@ export function montar(cont, op) {
 
   function descargar(url, progreso) {
     if (cache.has(url)) return cache.get(url);
-    const p = new Promise((ok, mal) => cargador.load(url, ok, (ev) => { if (ev.total) progreso(ev.loaded / ev.total); }, mal));
+    // con mala señal una descarga se puede cortar: se reintenta dos veces antes de dar error
+    const prog = (ev) => { if (ev.total) progreso(ev.loaded / ev.total); };
+    const intento = (quedan) => new Promise((ok, mal) => cargador.load(url, ok, prog, mal))
+      .catch((e) => quedan > 0 ? new Promise((r) => setTimeout(r, 1500)).then(() => intento(quedan - 1)) : Promise.reject(e));
+    const p = intento(2);
     cache.set(url, p);
     p.catch(() => cache.delete(url));
     if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);

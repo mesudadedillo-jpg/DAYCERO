@@ -492,7 +492,8 @@ a.chip { text-decoration: none; }
 .visor-error { display: none; color: var(--carne); }
 .visor3d.cargado .visor-carga { display: none; }
 .visor3d.error .visor-carga { display: none; }
-.visor3d.error .visor-error { display: grid; }
+.visor3d.error .visor-error { display: grid; background: rgba(10,12,16,.55); }
+.visor-error .boton { pointer-events: auto; }
 .visor-ayuda {
   position: absolute; left: .8rem; bottom: .7rem; font-size: .72rem; color: var(--suave);
   background: rgba(11,13,16,.7); padding: .3rem .6rem; border-radius: 999px; pointer-events: none;

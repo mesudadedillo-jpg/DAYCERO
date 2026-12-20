@@ -78,9 +78,22 @@
   }
   // Si el archivo se volvió a sellar después de abrir la página (modelos nuevos), la página trae la lista vieja:
   // se vuelve a pedir datos/sellado.js al servidor y se abre otra vez con la llave guardada.
+  // descarga con dos reintentos (mala señal)
+  async function traer(url, intentos = 3) {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (r.ok) return r;
+        if (r.status === 404) throw Object.assign(new Error("no-esta"), { final: true });
+        throw new Error("red");
+      } catch (e) {
+        if (e.final || i >= intentos - 1) throw e;
+        await new Promise((ok) => setTimeout(ok, 1200 * (i + 1)));
+      }
+    }
+  }
   async function refrescarSello() {
-    const r = await fetch("datos/sellado.js?t=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) throw new Error("red");
+    const r = await traer("datos/sellado.js?t=" + Date.now());
     const txt = await r.text();
     window.DC_SELLADO = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
     Object.values(SELLO.urls).forEach((u) => URL.revokeObjectURL(u));
@@ -92,8 +105,7 @@
   async function urlSellada(id, otraVez = true) {
     if (SELLO.urls[id]) return SELLO.urls[id];
     try {
-      const r = await fetch(MODELOS[id].archivo, { cache: "no-cache" });
-      if (!r.ok) throw new Error("red");
+      const r = await traer(MODELOS[id].archivo);
       const plano = await SELLO.abrir(new Uint8Array(await r.arrayBuffer()));
       return (SELLO.urls[id] = URL.createObjectURL(new Blob([plano], { type: "model/gltf-binary" })));
     } catch (e) {
@@ -444,7 +456,7 @@
       <div class="visor3d" id="visor3d">
         <canvas aria-label="Modelo 3D de ${esc(m.nombre)}"></canvas>
         <div class="visor-carga"><span class="led"></span> BARK está cargando el modelo… <b id="visor-pct"></b></div>
-        <div class="visor-error">No pude abrir el modelo. Revisa tu conexión y recarga.</div>
+        <div class="visor-error"><div>No pude abrir el modelo. Revisa tu conexión.<br><button class="boton" id="visor-reintentar" style="margin-top:.8rem">Reintentar</button></div></div>
         <span class="visor-ayuda">Arrastra para girar · pellizca para acercar</span>
         <button class="icono-btn visor-completo" id="visor-completo" aria-label="Pantalla completa">⤢</button>
       </div>
@@ -470,6 +482,8 @@
     const cont = $("#visor3d");
     if (!cont) return;
     const pedido = (montarTaller.n = (montarTaller.n || 0) + 1);
+    const re = $("#visor-reintentar");
+    if (re) re.onclick = () => { cont.classList.remove("error"); montarTaller(id); };
     Promise.all([import("./taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
       if (!document.body.contains(cont) || pedido !== montarTaller.n) return;
       // al abrir un modelo empieza quieto (reposo o motor apagado); desde ahí se eligen sus animaciones
