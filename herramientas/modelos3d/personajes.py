@@ -181,7 +181,7 @@ class Josh3(Josh2):
 # =========================================================================== VALE
 class Vale1(Mujer):
     cid = "vale_1"
-    P = {"s": 0.981, "g": 0.88, "an": 0.92}
+    P = {"s": 0.981, "g": 0.84, "an": 0.92}
     colores = dict(playera=("tela", (0.92, 0.42, 0.08)), pants=("tela", (0.06, 0.06, 0.07)), franja=("tela", (0.92, 0.42, 0.08)),
                    zapato=("cuero", (0.8, 0.79, 0.75), {"sucio": 0.35}), suela_esp=("goma", (0.9, 0.86, 0.7)), pelo=("pelo", (0.4, 0.23, 0.11)))
     estilo = dict(agarre_R=False, v_correr=3.6, braceo=1.15)
@@ -217,7 +217,7 @@ EXT_ML = ((0.3910, 0.4328, 0.8123, -0.9284), (-0.9203, 0.1972, 0.3379, -0.2310),
 PLUMA_PUNTA, PLUMA_EJE = (0.0054, -0.0223, -0.059), (0.0856, -0.3525, -0.9319)
 class Elena1(Mujer):
     cid = "elena_1"; version = 1
-    P = {"s": 0.96, "g": 0.9, "an": 0.92}
+    P = {"s": 0.96, "g": 0.86, "an": 0.92}
     piel = "morena"
     colores = dict(chamarra=("mezclilla", (0.27, 0.38, 0.58)), camisa=("tela", (0.92, 0.92, 0.94)), pantalon=("mezclilla", (0.16, 0.23, 0.42)),
                    zapato=("cuero", (0.04, 0.04, 0.045)), pelo=("pelo", (0.03, 0.025, 0.022)), lunar=("liso", (0.14, 0.09, 0.06)))
@@ -289,19 +289,25 @@ class Mateo1(Hombre):
         cicatriz_ojo(E, J, P, "L")
     def accesorios(self, J): return [armas.cadena(J, s=1.12), armas.pulsera(J, "R")]
 
+SIN_BRAZALES = ("brazal_L", "brazal_R", "brazal_realce_L", "brazal_realce_R")
 class Mateo2(Mateo1):
+    """1.3: la armadura, pero en las muñecas y medio antebrazo lleva vendas en vez de brazales."""
     cid = "mateo_2"
-    def equipo_(self): return [pr.Armadura(s=1.08)]
+    def detalles(self, E, J, P): cicatriz_ojo(E, J, P, "L")             # las vendas van después de la ropa (encima de la manga)
+    def equipo_(self): return [pr.Vendas(antebrazo=0.45), pr.Armadura(s=1.08, falta=SIN_BRAZALES)]
 
 class Mateo3(Mateo2):
+    """1.7: la armadura ya golpeada; la mano izquierda herida (sangre y una vuelta de la venda rota) del lado de la
+    palma, que él esconde: se ve sobre todo cuando abre o gira la mano en los ataques."""
     cid = "mateo_3"
+    def equipo_(self): return [pr.Vendas(antebrazo=0.45, herida="L"), pr.Armadura(s=1.08, dano=0.45, semilla=17, falta=SIN_BRAZALES)]
     mano_R = "agarre"
     estilo = dict(agarre_R=True)
     anims = {"reposo": ("reposo", g_barreta), "caminar": ("caminar", g_barreta), "ataque": ("golpe_dos_manos",)}
     def armas(self, J): return [armas.barreta(J, "R")]
 
-class MateoEntre(Entre, Mateo1):
-    """Extra «Entre»: Mateo 1 con piel gris, ojos rojos y vendas limpias (ya es después)."""
+class MateoEntre(Entre, Mateo2):
+    """Extra «Entre»: Mateo con la armadura (como en la versión 2) muy dañada, piel gris, ojos rojos y vendas limpias."""
     cid = "mateo_entre"
     colores = dict(vendas=("vendas", (0.96, 0.95, 0.93), {"sucio": 0.0}))
     estilo = dict(temblor=0.25)
@@ -310,12 +316,21 @@ class MateoEntre(Entre, Mateo1):
         M = super().materiales()
         M["vendas"] = ("vendas", (0.96, 0.95, 0.93), 0.9, {"sucio": 0.0})
         return M
+    def equipo_(self):                   # le arrancaron la hombrera izquierda, una placa del brazo y una del abdomen
+        return [pr.Vendas(antebrazo=0.45, herida="L"),                   # la herida de la mano sigue ahí
+                pr.Armadura(s=1.08, dano=0.8, semilla=1258, falta=("hombrera_L", "lamina_L", "placa_R", "lama_1", "realce_L",
+                                                                    "correa_1", "codera_L") + SIN_BRAZALES)]
+    def equipo(self, E, J, P):
+        super().equipo(E, J, P)
+        Jn = {k: np.array(x, float) for k, x in J.items()}
+        mut.mordida(E, "cuello", Jn["cuello"] + np.array([-0.045, -0.01, 0.0]), (1, 0.2, 0), seed=31)          # una en el cuello
+        mut.mordida(E, "brazo_L", Jn["hombro_L"] + (Jn["codo_L"] - Jn["hombro_L"])*0.3, (-1, 0.1, 0), tam=0.045, seed=32)   # y otra donde ya no hay hombrera
 
 
 # =========================================================================== SOFÍA
 class Sofia1(Mujer):
     cid = "sofia_1"
-    P = {"s": 0.947, "g": 0.86, "an": 0.9}
+    P = {"s": 0.947, "g": 0.82, "an": 0.9}
     colores = dict(playera=("tela", (0.2, 0.38, 0.72)), bata=("tela", (0.95, 0.95, 0.94)),
                    jeans=("mezclilla", (0.42, 0.43, 0.45)), zapato=("cuero", (0.55, 0.56, 0.58)), pelo=("pelo", (0.03, 0.025, 0.022)))
     mano_R = "agarre"
@@ -329,17 +344,23 @@ class Sofia1(Mujer):
     def accesorios(self, J): return [armas.reloj(J, "L"), armas.libreta(J), armas.credencial(J, girada=True), armas.pulsera(J, "R")]
     def armas(self, J): return [armas.botiquin(J, self.lado_botiquin)]
 
+SOLO_TORSO = tuple(x + l for x in ("hombrera_", "lamina_", "placa_", "codera_", "brazal_", "brazal_realce_") for l in "LR") + ("bolsas",)
 class Sofia2(Sofia1):
+    """La armadura va debajo de la bata (más holgada, con escote en V y más abierta al frente para que se vea)."""
     cid = "sofia_2"
     mano_L = "agarre"
     estilo = dict(agarre_L=True)
     anims = {"ataque": ("pinchar",), "ataque_2": ("botiquin",)}
     lado_botiquin = "L"
-    def equipo_(self): return [pr.Armadura(s=0.93)]
+    def armadura(self): return pr.Armadura(s=0.93, falta=SOLO_TORSO, t=0.011)
+    def bata(self): return super().bata().con(cuello="v", abierta=0.075)
+    def prendas(self):
+        return [pr.Playera("playera", "corta", 0.008), pr.Pantalon("jeans", t=0.009), self.armadura(), self.bata()]
     def armas(self, J): return super().armas(J) + [armas.jeringa(J, "R")]
 
-class SofiaEntre(Entre, Sofia1):
-    """Extra «Entre»: Sofía 1 con piel gris, ojos rojos, la manga izquierda arremangada y las horas escritas en el antebrazo."""
+class SofiaEntre(Entre, Sofia2):
+    """Extra «Entre»: Sofía con la armadura (como en la versión 2) apenas dañada, piel gris, ojos rojos, la manga izquierda
+    arremangada y las horas escritas en el antebrazo (sin brazal ahí, para que se lean)."""
     cid = "sofia_entre"
     colores = dict(tinta=("liso", (0.05, 0.07, 0.22)))
     mano_L = mano_R = "abierta"
@@ -353,6 +374,7 @@ class SofiaEntre(Entre, Sofia1):
         mut.escritura(E, "antebrazo_L", co + (mu - co)*0.42, co + (mu - co)*0.84, (0, 1, 0.25), renglones=4, seed=1258)
     def accesorios(self, J): return [armas.reloj(J, "L"), armas.credencial(J, girada=True), armas.pulsera(J, "R")]
     def armas(self, J): return []
+    def armadura(self): return pr.Armadura(s=0.93, dano=0.25, semilla=503, falta=SOLO_TORSO, t=0.011)     # apenas dañada
 
 
 # =========================================================================== IVÁN
@@ -367,7 +389,7 @@ class Ivan1(Hombre):
     def prendas(self): return [pr.Sudadera("sudadera", holgura=0.012, bolsa=True), pr.Pantalon("jeans", t=0.009)]
     def pelo(self): return pr.Pelo("emo", escalar=True)
     def accesorios(self, J): return [armas.calavera_estampado(J, dy=-0.15), armas.mordida(J, "R")]
-    def armas(self, J): return [armas.cuerda_munecas(J)]
+    def armas(self, J): return armas.cuerda_munecas(J)
 
 class Ivan2(Ivan1):
     cid = "ivan_2"

@@ -172,7 +172,7 @@ def alisar_pesos(ob, W, reg, iters=None, maximo=4):
     M[M < 0.01] = 0; M /= M.sum(1, keepdims=True)
     return {h: M[:, i] for i, h in enumerate(nombres)}
 
-SIN_COSTURA = {"armadura", "acolchado", "guante", "bata", "franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
+SIN_COSTURA = {"armadura", "rayon", "acolchado", "guante", "bata", "franja", "cordon", "agujeta", "vendas", "correa", "velcro", "antibalas", "sombra", "rapado", "cinturon", "suela", "suela_esp", "zapato"}
 
 def limpiar_motas(f, idx, lista, MATS, iters=3):
     """Quita las motas de una prenda que se cuelan en otra donde las dos telas casi se tocan (por ejemplo la
