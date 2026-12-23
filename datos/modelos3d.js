@@ -1950,6 +1950,14 @@ window.DC_MODELOS3D = [
 [
 "Tipo",
 "Objeto del juego"
+],
+[
+"Tamaño",
+"1.20 m de punta a punta"
+],
+[
+"Carga",
+"Cinco cajas de armadura"
 ]
 ],
 "texto": "Trae una Armadura cada 90 s. Los infectados lo pueden derribar."
