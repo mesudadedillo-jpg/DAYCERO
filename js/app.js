@@ -442,7 +442,7 @@
       <span class="etiqueta">Archivo BARK · Modelos 3D</span>
       <h1 class="seccion-titulo">Taller de BARK</h1>
       <p class="taller-intro">${Object.keys(MODELOS).length} modelos: personajes en cada momento de la historia, máquinas, objetos del juego y piezas de la universidad.</p>
-      ${[["maquinas", "Máquinas"], ["humanos", "Humanos"], ["infectados", "Infectados"], ["objetos", "Objetos"], ["mapa", "Mapa"]].map(([gr, titulo]) => `
+      ${[["maquinas", "Máquinas"], ["humanos", "Humanos"], ["infectados", "Infectados"], ["antes", "Antes de la infección"], ["objetos", "Objetos"], ["mapa", "Mapa"]].map(([gr, titulo]) => `
       <div class="filtros taller-grupo"><span class="etiqueta">${titulo}</span>
         ${Object.entries(FAMILIAS).filter(([, ids]) => MODELOS[ids[0]].grupo === gr).map(([fam, ids]) => {
           const v = MODELOS[ids[0]], act = m.familia === fam, abiertoF = ids.some((i) => desbloqueado(MODELOS[i].aparece));
@@ -462,7 +462,7 @@
       </div>
       <div class="visor-anims" id="visor-anims"></div>
       <div class="taller-info">
-        <p>${esc(m.texto)}</p>
+        ${m.grupo === "antes" ? `<div class="creemos"><span class="etiqueta">Así creemos que era</span><p>${esc(m.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta. <a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se transforma →</a></small></div>` : `<p>${esc(m.texto)}</p>`}
         <dl>${m.version ? `<dt>Versión</dt><dd>${esc(m.version)}</dd>` : ""}${m.ficha.filter(([a]) => !(a === "Momento" && m.version)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
       </div>` : `
       ${m.secreto ? `<div class="visor3d clasificado sellado">
@@ -536,6 +536,66 @@
     scrollTo({ top: y, behavior: "instant" });
     montarTaller(arg);
     return true;
+  }
+
+  /* ---------- Transformaciones ---------- */
+  // pares persona → infectado: cada versión humana (grupo «antes») apunta a su infectado
+  const PARES = Object.values(MODELOS).filter((m) => m.grupo === "antes" && MODELOS[m.infectado]);
+  let limpiarTransf = null, visorTransf = null;
+
+  function vistaTransformaciones(id) {
+    ambiente("acero", "");
+    const par = PARES.find((p) => p.infectado === id || p.id === id) || PARES[0];
+    if (!par) return `<section class="seccion entrada"><h1 class="seccion-titulo">Transformaciones</h1><p>Todavía no hay ninguna.</p></section>${pie()}`;
+    const inf = MODELOS[par.infectado];
+    const abierto = desbloqueado(inf.aparece) || verClasificado["t_" + par.id];
+    const parte = buscarParte(inf.aparece);
+    return `<section class="seccion entrada taller transformaciones">
+      <span class="etiqueta">Archivo BARK · Contagio</span>
+      <h1 class="seccion-titulo">Transformaciones</h1>
+      <p class="taller-intro">Cómo creemos que era cada infectado y lo que le pasó: la mordida, la fiebre, las convulsiones y el momento en que se levanta.</p>
+      <div class="filtros taller-grupo"><span class="etiqueta">Infectados</span>
+        ${PARES.map((p) => { const i = MODELOS[p.infectado], ok = desbloqueado(i.aparece); return `<a class="chip ${p === par ? "activo" : ""} ${ok ? "" : "cerrado"}" href="#/transformaciones/${esc(i.id)}">${ok ? "" : "🔒 "}${esc(i.nombre)}</a>`; }).join("")}
+      </div>
+      ${abierto ? `
+      <div class="visor3d visor-transf" id="visor-transf">
+        <canvas aria-label="Transformación de ${esc(par.nombre)} en ${esc(inf.nombre)}"></canvas>
+        <div class="visor-carga"><span class="led"></span> BARK está cargando los dos modelos… <b id="transf-pct"></b></div>
+        <div class="visor-error"><div>No pude abrir los modelos. Revisa tu conexión.<br><button class="boton" id="transf-reintentar" style="margin-top:.8rem">Reintentar</button></div></div>
+        <div class="transf-fase"><span class="led"></span><b id="transf-fase">Sano</b></div>
+        <span class="visor-ayuda">Arrastra para girar · pellizca para acercar</span>
+      </div>
+      <div class="visor-anims"><button class="chip" id="transf-repetir">↻ Repetir la transformación</button>
+        <a class="chip" href="#/taller/${esc(par.id)}">Ver a la persona en el Taller</a><a class="chip" href="#/taller/${esc(inf.id)}">Ver al infectado en el Taller</a></div>
+      <div class="transf-fichas">
+        <div class="creemos"><span class="etiqueta">Antes · Así creemos que era</span><h3>${esc(par.nombre)}</h3><p>${esc(par.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta.</small></div>
+        <div><span class="etiqueta">Después · ${esc(inf.version || "Infectado")}</span><h3>${esc(inf.nombre)}</h3><p>${esc(inf.texto)}</p></div>
+      </div>` : `
+      <div class="visor3d clasificado">
+        <div class="candado"><div><span>🔒</span>Expediente clasificado.<br>Se desbloquea al leer <b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : inf.aparece)}</b>.
+        <br><button class="boton" data-transf-spoiler="${esc(par.id)}" style="margin-top:1rem">Verlo de todos modos (spoiler)</button></div></div>
+      </div>`}
+    </section>${pie()}`;
+  }
+
+  function montarTransformaciones(id) {
+    const cont = $("#visor-transf");
+    if (!cont) return;
+    const par = PARES.find((p) => p.infectado === id || p.id === id) || PARES[0];
+    const inf = MODELOS[par.infectado];
+    const re = $("#transf-reintentar");
+    if (re) re.onclick = () => { cont.classList.remove("error"); visorTransf && visorTransf.cargar(op); };
+    const op = {
+      humano: par.archivo, infectado: inf.archivo,
+      progreso: (f) => { const el = $("#transf-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
+      fase: (txt) => { const el = $("#transf-fase"); if (el) { el.textContent = txt; el.parentNode.classList.toggle("roja", txt !== "Sano" && txt !== "La mordida" && txt !== "Mareo"); } }
+    };
+    import("./transformacion3d.js").then((mod) => {
+      if (!document.body.contains(cont)) return;
+      visorTransf = mod.montar(cont, op);
+      $("#transf-repetir").onclick = () => visorTransf && visorTransf.repetir();
+      limpiarTransf = () => { if (visorTransf) visorTransf.limpiar(); visorTransf = null; };
+    }).catch(() => cont.classList.add("error"));
   }
 
   /* ---------- Vistas ---------- */
@@ -1175,6 +1235,7 @@
     }
     seccionAnterior = seccion;
     if (limpiarTaller) { limpiarTaller(); limpiarTaller = null; }
+    if (limpiarTransf) { limpiarTransf(); limpiarTransf = null; }
     let html;
     document.body.classList.remove("modo-lector");
     switch (seccion) {
@@ -1183,6 +1244,7 @@
       case "leer": document.body.classList.add("modo-lector"); html = vistaLeer(arg); break;
       case "personajes": html = vistaPersonajes(); break;
       case "taller": html = vistaTaller(arg); break;
+      case "transformaciones": html = vistaTransformaciones(arg); break;
       case "musica": html = vistaMusica(); break;
       case "apoyar": html = vistaApoyar(); break;
       case "creditos": html = vistaCreditos(); break;
@@ -1192,9 +1254,10 @@
     if (!html) return;
     app.innerHTML = html;
     $$(".menu a, .tabbar a, .hoja-mas a").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === seccion || (seccion === "leer" && a.dataset.ruta === "capitulos")));
-    $("#tab-mas").classList.toggle("activa", ["taller", "apoyar", "creditos", "archivo"].includes(seccion));
+    $("#tab-mas").classList.toggle("activa", ["taller", "transformaciones", "apoyar", "creditos", "archivo"].includes(seccion));
     cerrarHojaMas();
     if (seccion === "taller") montarTaller(arg);
+    if (seccion === "transformaciones") montarTransformaciones(arg);
     if (seccion === "archivo") { montarArchivo(); document.title = "Archivo 12:58 · Día Cero: Carne y Acero"; }
     if (seccion === "leer") {
       montarLector(arg);
@@ -1245,6 +1308,8 @@
       location.reload();
       return;
     }
+    const ts = ev.target.closest("[data-transf-spoiler]");
+    if (ts) { verClasificado["t_" + ts.dataset.transfSpoiler] = true; ruta(); return; }
     const cl = ev.target.closest("[data-clasificado]");
     if (cl) { verClasificado[cl.dataset.clasificado] = true; if (app.querySelector(".taller")) cambiarModeloTaller(cl.dataset.clasificado); else ruta(); return; }
     const pa = $("#panel-ajustes");

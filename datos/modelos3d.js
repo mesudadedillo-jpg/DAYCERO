@@ -1289,7 +1289,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Zarpazo",
-"ataque_2": "Mordida"
+"ataque_2": "Mordida",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1614,6 +1615,39 @@ window.DC_MODELOS3D = [
 ]
 ],
 "texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."
+},
+{
+"id": "comun_antes",
+"familia": "comun_antes",
+"grupo": "antes",
+"nombre": "Diego",
+"version": "Diego, antes",
+"aparece": "prologo",
+"archivo": "modelos/personajes/comun_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Infectado común"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Iba en el salón 503 de los sábados, con la credencial colgada del cordón y la mochila gris al hombro. Ortega le abrió la puerta cuando tocó. Creemos que fue de los primeros en llegar tarde ese día, y el primero en cambiar.",
+"infectado": "comun"
 },
 {
 "id": "dron_mensajero",
@@ -2091,5 +2125,177 @@ window.DC_MODELOS3D = [
 ]
 ],
 "texto": "El día de la inauguración de los Juegos Interuniversitarios."
+},
+{
+"id": "laboratorio",
+"familia": "laboratorio",
+"grupo": "mapa",
+"nombre": "Laboratorio de investigación",
+"version": "",
+"aparece": "1.3",
+"archivo": "modelos/mapa/laboratorio.glb",
+"inicial": "golpes",
+"zoom": 0.75,
+"alto": 1.1,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {
+"golpes": "Golpes en el cuarto frío"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Segundo piso, catorce por diez. Dos mesas largas de cubierta negra, la campana de extracción, tres refrigeradores con puerta de vidrio y, al fondo, el cuarto frío con la bata colgada en la ventanita."
+},
+{
+"id": "talleres",
+"familia": "talleres",
+"grupo": "mapa",
+"nombre": "Los talleres",
+"version": "",
+"aparece": "1.7",
+"archivo": "modelos/mapa/talleres.glb",
+"inicial": "cortina",
+"zoom": 0.75,
+"alto": 0.6,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {
+"cortina": "Cortina metálica"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "El techo de lámina, tres metros más abajo que todo lo demás. La cortina metálica medio abierta, la rampa, el contenedor verde donde se escondía el Alfa y el poste con la última cámara de BARK."
+},
+{
+"id": "cafeteria",
+"familia": "cafeteria",
+"grupo": "mapa",
+"nombre": "La cafetería",
+"version": "",
+"aparece": "1.6",
+"archivo": "modelos/mapa/cafeteria.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.1,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Donde se escondieron los que no alcanzaron la biblioteca. Mesas volteadas, charolas en el piso y, en el techo, la rejilla arrancada por donde salió el Cazador."
+},
+{
+"id": "estacionamiento",
+"familia": "estacionamiento",
+"grupo": "mapa",
+"nombre": "El estacionamiento",
+"version": "",
+"aparece": "1.5",
+"archivo": "modelos/mapa/estacionamiento.glb",
+"inicial": "reja",
+"zoom": 0.75,
+"alto": 0.6,
+"ocultar": [],
+"velocidades": {},
+"nombres": {
+"reja": "Reja corrediza"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "La reja que saltó el Arañoide (todavía doblada), coches con las puertas abiertas de la gente que corrió y el camión de transporte de la universidad."
+},
+{
+"id": "escaleras",
+"familia": "escaleras",
+"grupo": "mapa",
+"nombre": "Las escaleras del edificio",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/escaleras.glb",
+"inicial": "abrir",
+"zoom": 0.75,
+"alto": 0.5,
+"ocultar": [],
+"velocidades": {},
+"nombres": {
+"abrir": "Puerta de la esquina"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Olían a cloro y a café de máquina. En la esquina de arriba, la puerta que se abrió de golpe y el polvo blanco del extintor de Elena todavía en el piso."
+},
+{
+"id": "biblioteca",
+"familia": "biblioteca",
+"grupo": "mapa",
+"nombre": "La biblioteca",
+"version": "",
+"aparece": "1.6",
+"archivo": "modelos/mapa/biblioteca.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.1,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Donde se escondieron los sobrevivientes de la planta baja. Libreros con huecos, sillas tiradas y la barricada en la puerta. De aquí salió Pablo con un libro abrazado contra el pecho."
 }
 ];

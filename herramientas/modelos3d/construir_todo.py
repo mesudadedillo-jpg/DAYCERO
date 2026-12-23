@@ -11,6 +11,7 @@ import movimientos as mv
 import fx
 from mathutils import Vector
 from elenco import construir_elenco
+import antes  # versiones humanas de los infectados y la transformación
 from render import foto
 from hoja import hoja
 

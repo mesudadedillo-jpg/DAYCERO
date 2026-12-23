@@ -699,3 +699,24 @@ a.chip { text-decoration: none; }
 .sonido-nota { color: var(--suave); font-size: .8rem; margin: -.2rem 0 .8rem; }
 .icono-btn .mi { width: 1.15rem; height: 1.15rem; }
 body.tema-sepia .btn-silencio, body.tema-claro .btn-silencio { background: transparent; border-color: rgba(0,0,0,.15); }
+
+/* ---------- Transformaciones y «Antes de la infección» ---------- */
+.creemos { border-left: 3px solid var(--ok); padding: .2rem 0 .2rem .9rem; }
+.creemos .etiqueta { display: block; margin-bottom: .3rem; }
+.creemos small { display: block; margin-top: .5rem; color: var(--suave); font-size: .78rem; font-style: italic; }
+.creemos small a { font-style: normal; }
+.transf-fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.transf-fichas h3 { margin: .1rem 0 .4rem; }
+.transf-fichas p { margin: 0; color: var(--suave); font-family: var(--f-texto); }
+.transf-fichas > div:last-child { border-left: 3px solid #c8102e; padding: .2rem 0 .2rem .9rem; }
+.transf-fase { position: absolute; top: .8rem; left: .8rem; display: flex; align-items: center; gap: .5rem; padding: .35rem .7rem;
+  border-radius: 999px; background: rgba(10,12,16,.7); font-family: var(--f-mono); font-size: .78rem; letter-spacing: .08em;
+  text-transform: uppercase; pointer-events: none; transition: color .3s; }
+.transf-fase.roja { color: #ff4d5e; }
+.transf-fase.roja .led { background: #ff2030; box-shadow: 0 0 8px #ff2030; }
+.visor3d:not(.cargado) .transf-fase { display: none; }
+.visor-transf.destello::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 50% 60%, rgba(255,40,50,.75), rgba(120,0,10,.35) 60%, transparent 80%);
+  animation: destello-transf 1.1s ease-out forwards; }
+@keyframes destello-transf { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 700px) { .transf-fichas { grid-template-columns: 1fr; } }
