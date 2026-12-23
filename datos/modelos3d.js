@@ -1327,7 +1327,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Embestida",
-"ataque_2": "Zarpazo"
+"ataque_2": "Zarpazo",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1364,7 +1365,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Desgarrar",
-"ataque_2": "Embestida"
+"ataque_2": "Embestida",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1401,7 +1403,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar arrastrando la pierna, con el brazo roto",
 "correr": "Correr cojeando",
 "ataque": "Embestida con el hombro",
-"ataque_2": "Mordida"
+"ataque_2": "Mordida",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1477,7 +1480,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Soltar humo amarillo",
 "ataque_2": "Mordida",
-"especial": "Nube amarilla"
+"especial": "Nube amarilla",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1515,7 +1519,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Lanzar la lengua",
 "ataque_2": "Zarpazo",
-"especial": "Sacar la lengua"
+"especial": "Sacar la lengua",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1552,7 +1557,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Escupir ácido",
-"ataque_2": "Embestida"
+"ataque_2": "Embestida",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1590,7 +1596,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Ordenar",
 "ataque_2": "Contar hasta cinco",
-"especial": "Señalar"
+"especial": "Señalar",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1615,6 +1622,237 @@ window.DC_MODELOS3D = [
 ]
 ],
 "texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."
+},
+{
+"id": "corredor_antes",
+"familia": "corredor_antes",
+"grupo": "antes",
+"nombre": "Daniela",
+"version": "Daniela, antes",
+"aparece": "1.6",
+"archivo": "modelos/personajes/corredor_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.4,
+"correr": 4.2
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Corredor de Campus"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Entrenaba con Vale en las mañanas y siempre le ganaba en los cien metros. Ese sábado traía la trenza y el número de competidor prendido en el pecho para la inauguración de los Juegos Interuniversitarios.",
+"infectado": "corredor"
+},
+{
+"id": "bata_antes",
+"familia": "bata_antes",
+"grupo": "antes",
+"nombre": "La doctora Paredes",
+"version": "La asesora de Sofía",
+"aparece": "1.3",
+"archivo": "modelos/personajes/bata_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Bata Rota"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Investigadora del segundo piso y asesora de Sofía. Probaba con ratones un antiviral experimental en el 203. Bata limpia, chongo, guantes de nitrilo y lentes de seguridad: la que te mira como miran los profesores cuando llegas tarde.",
+"infectado": "bata"
+},
+{
+"id": "guardia_antes",
+"familia": "guardia_antes",
+"grupo": "antes",
+"nombre": "Don Ramiro",
+"version": "Caseta uno",
+"aparece": "1.2",
+"archivo": "modelos/personajes/guardia_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Guardia Fracturado"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "El guardia de la caseta uno. Todos los sábados saludaba a Josh con la radio en la mano y le preguntaba si ya había arreglado el mundo con sus computadoras. Nunca firmaba la lista. Su taza de café se quedó en el mostrador.",
+"infectado": "guardia"
+},
+{
+"id": "caminante_antes",
+"familia": "caminante_antes",
+"grupo": "antes",
+"nombre": "Antes del Caminante",
+"version": "Uno más de mantenimiento",
+"aparece": "1.9",
+"archivo": "modelos/personajes/caminante_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Caminante Lacrimógeno"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Creemos que trabajaba en mantenimiento: camina lento, como quien cargó cosas pesadas toda la vida. No traía nada encima cuando BARK lo vio por primera vez, ni siquiera las bolsas de gas que le salieron después.",
+"infectado": "caminante"
+},
+{
+"id": "gancho_antes",
+"familia": "gancho_antes",
+"grupo": "antes",
+"nombre": "Antes del Cazador",
+"version": "El alto de la cafetería",
+"aparece": "1.6",
+"archivo": "modelos/personajes/gancho_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Cazador de Gancho"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Alto y flaco ya desde antes, de brazos largos. Creemos que se escondió en el techo de la cafetería cuando empezó todo, y que de ahí ya no bajó.",
+"infectado": "gancho"
+},
+{
+"id": "crisol_antes",
+"familia": "crisol_antes",
+"grupo": "antes",
+"nombre": "Antes del Crisol",
+"version": "El de los talleres",
+"aparece": "1.7",
+"archivo": "modelos/personajes/crisol_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Crisol"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Creemos que era de los talleres: camisa de manga corta, panza de señor y las manos de quien arregla cosas. Se metió a la sombra a esconderse y fue ahí donde empezó a cambiar.",
+"infectado": "crisol"
+},
+{
+"id": "alfa_antes",
+"familia": "alfa_antes",
+"grupo": "antes",
+"nombre": "Antes del Alfa",
+"version": "El que contaba",
+"aparece": "1.2",
+"archivo": "modelos/personajes/alfa_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"El Alfa"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Veintitantos, más bajo y flaco que los demás, sudadera y lentes. Creemos que era de los que llevan la cuenta de todo: por eso todavía mueve los dedos uno por uno, como si contara, y por eso los demás lo siguen.",
+"infectado": "alfa"
 },
 {
 "id": "comun_antes",
