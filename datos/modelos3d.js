@@ -2299,56 +2299,56 @@ window.DC_MODELOS3D = [
 "texto": "Un snack llena la stamina, una vez por máquina."
 },
 {
-"id": "salon_503",
-"familia": "salon_503",
+"id": "campus",
+"familia": "campus",
 "grupo": "mapa",
-"nombre": "Salón 503",
+"nombre": "El campus completo",
 "version": "",
 "aparece": "1.1",
-"archivo": "modelos/mapa/salon_503.glb",
-"inicial": "abrir",
-"zoom": 0.75,
-"alto": 1.1,
-"ocultar": [
-"techo"
-],
-"velocidades": {},
-"nombres": {
-"abrir": "Abrir la puerta"
-},
-"ficha": [
-[
-"Tipo",
-"Pieza del mapa"
-]
-],
-"texto": "Catorce metros por diez, paneles grises, 34 butacas de paleta y las flechas de Ortega en el pizarrón."
-},
-{
-"id": "pasillo",
-"familia": "pasillo",
-"grupo": "mapa",
-"nombre": "Pasillo del quinto piso",
-"version": "",
-"aparece": "1.2",
-"archivo": "modelos/mapa/pasillo.glb",
+"archivo": "modelos/mapa/campus.glb",
 "inicial": "",
 "zoom": 0.75,
-"alto": 1.1,
-"ocultar": [
-"techo"
-],
+"alto": 0.3,
+"ocultar": [],
 "velocidades": {},
-"nombres": {
-"abrir": "Abrir la puerta"
-},
+"nombres": {},
 "ficha": [
 [
 "Tipo",
 "Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Un tramo de 16 m del pasillo de casilleros grises (se repite para llegar a los 64)."
+"texto": "Todo junto, como en el mapa del juego: el edificio académico, la explanada, el gimnasio, la cafetería, la biblioteca y, tres metros abajo, los talleres y el estacionamiento."
+},
+{
+"id": "edificio",
+"familia": "edificio",
+"grupo": "mapa",
+"nombre": "Edificio académico",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/edificio.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 0.45,
+"ocultar": [],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Cinco plantas de cuatro metros, ocho salones por piso, pasillo de casilleros, escalera principal de 21 escalones por piso, escalera de emergencia de ladrillo, el elevador descompuesto y la azotea con los tinacos."
 },
 {
 "id": "fuente_asta",
@@ -2360,43 +2360,107 @@ window.DC_MODELOS3D = [
 "archivo": "modelos/mapa/fuente_asta.glb",
 "inicial": "",
 "zoom": 0.75,
-"alto": 0.45,
+"alto": 0.35,
 "ocultar": [],
 "velocidades": {},
-"nombres": {
-"abrir": "Abrir la puerta"
-},
+"nombres": {},
 "ficha": [
 [
 "Tipo",
 "Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
 ]
 ],
-"texto": "La fuente seca y el asta sin bandera."
+"texto": "Frente al edificio: la fuente seca, el asta sin bandera a sesenta metros, el kiosco de dulces con su techo de lámina, las jardineras, las bancas y el carro rojo subido al pasto con las puertas abiertas."
 },
 {
-"id": "entrada_estadio",
-"familia": "entrada_estadio",
+"id": "vestibulo",
+"familia": "vestibulo",
 "grupo": "mapa",
-"nombre": "Entrada del estadio",
+"nombre": "El vestíbulo",
 "version": "",
 "aparece": "1.1",
-"archivo": "modelos/mapa/entrada_estadio.glb",
+"archivo": "modelos/mapa/vestibulo.glb",
 "inicial": "",
 "zoom": 0.75,
-"alto": 0.45,
+"alto": 1.0,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Planta baja. La caseta uno con la taza de café de don Ramiro, la ventanilla de servicios escolares, la coordinación con el teléfono descolgado, el corcho con la feria de proyectos, el elevador «fuera de servicio» y la puerta de vidrio rota."
+},
+{
+"id": "escaleras",
+"familia": "escaleras",
+"grupo": "mapa",
+"nombre": "Las escaleras del edificio",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/escaleras.glb",
+"inicial": "abrir",
+"zoom": 0.75,
+"alto": 0.5,
 "ocultar": [],
 "velocidades": {},
 "nombres": {
-"abrir": "Abrir la puerta"
+"abrir": "Puerta de la esquina"
 },
 "ficha": [
 [
 "Tipo",
 "Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
 ]
 ],
-"texto": "El día de la inauguración de los Juegos Interuniversitarios."
+"texto": "Olían a cloro y a café de máquina. En la esquina de arriba, la puerta que se abrió de golpe y el polvo blanco del extintor de Elena todavía en el piso."
+},
+{
+"id": "pasillo_labs",
+"familia": "pasillo_labs",
+"grupo": "mapa",
+"nombre": "Pasillo de los laboratorios",
+"version": "",
+"aparece": "1.2",
+"archivo": "modelos/mapa/pasillo_labs.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.0,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Segundo piso. Huele a alcohol, la mitad de las lámparas apagadas y las de emergencia pintando todo de verde. Puertas sin ventanilla, con lector de tarjeta y la lucecita en rojo."
 },
 {
 "id": "laboratorio",
@@ -2429,22 +2493,139 @@ window.DC_MODELOS3D = [
 "texto": "Segundo piso, catorce por diez. Dos mesas largas de cubierta negra, la campana de extracción, tres refrigeradores con puerta de vidrio y, al fondo, el cuarto frío con la bata colgada en la ventanita."
 },
 {
-"id": "talleres",
-"familia": "talleres",
+"id": "bano_tercero",
+"familia": "bano_tercero",
 "grupo": "mapa",
-"nombre": "Los talleres",
+"nombre": "El baño del tercero",
 "version": "",
-"aparece": "1.7",
-"archivo": "modelos/mapa/talleres.glb",
-"inicial": "cortina",
+"aparece": "1.3",
+"archivo": "modelos/mapa/bano_tercero.glb",
+"inicial": "",
 "zoom": 0.75,
-"alto": 0.6,
+"alto": 1.0,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Azulejo blanco, lavabos, el espejo largo y los cubículos. Aquí arañaron a Saúl."
+},
+{
+"id": "salon_407",
+"familia": "salon_407",
+"grupo": "mapa",
+"nombre": "Salón 407",
+"version": "",
+"aparece": "1.2",
+"archivo": "modelos/mapa/salon_407.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.1,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "«Igual que el 503, nada más que al revés.» La puerta atrancada con el archivero de cuatro cajones lleno de exámenes viejos y, al fondo, el estante con los libros de Cálculo."
+},
+{
+"id": "quinto_piso",
+"familia": "quinto_piso",
+"grupo": "mapa",
+"nombre": "El quinto piso completo",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/quinto_piso.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 0.5,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "El piso de Josh entero: los ocho salones (503 y 504 incluidos), el pasillo de casilleros, el cuarto de limpieza de Zet, la escalera principal y la de emergencia."
+},
+{
+"id": "pasillo",
+"familia": "pasillo",
+"grupo": "mapa",
+"nombre": "Pasillo del quinto piso",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/pasillo.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.0,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Sesenta y cuatro metros de casilleros grises, del 501 al 508. La máquina de café, la ventana del extremo sur y el 504 atrancado con un casillero atravesado, dos butacas y un bote de basura."
+},
+{
+"id": "salon_503",
+"familia": "salon_503",
+"grupo": "mapa",
+"nombre": "Salón 503",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/salon_503.glb",
+"inicial": "abrir",
+"zoom": 0.75,
+"alto": 1.1,
+"ocultar": [
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {
-"cortina": "Cortina metálica"
+"abrir": "Abrir la puerta"
 },
 "ficha": [
 [
@@ -2456,7 +2637,36 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "El techo de lámina, tres metros más abajo que todo lo demás. La cortina metálica medio abierta, la rampa, el contenedor verde donde se escondía el Alfa y el poste con la última cámara de BARK."
+"texto": "Catorce por diez, paneles grises, 34 butacas de paleta que bailan, el minisplit que nadie sabía prender, la guillotina en la mesa de la esquina y las flechas de Ortega en el pizarrón."
+},
+{
+"id": "cuarto_zet",
+"familia": "cuarto_zet",
+"grupo": "mapa",
+"nombre": "El cuarto de limpieza de Zet",
+"version": "",
+"aparece": "1.9",
+"archivo": "modelos/mapa/cuarto_zet.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 1.0,
+"ocultar": [
+"techo",
+"lamparas"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Donde se escondió Zet: repisas con cloro y trapeadores, el carrito amarillo, una silla y la rejilla de ventilación desde la que «se ve todo el taller». Desde aquí oía a los infectados en los ductos."
 },
 {
 "id": "cafeteria",
@@ -2487,62 +2697,6 @@ window.DC_MODELOS3D = [
 "texto": "Donde se escondieron los que no alcanzaron la biblioteca. Mesas volteadas, charolas en el piso y, en el techo, la rejilla arrancada por donde salió el Cazador."
 },
 {
-"id": "estacionamiento",
-"familia": "estacionamiento",
-"grupo": "mapa",
-"nombre": "El estacionamiento",
-"version": "",
-"aparece": "1.5",
-"archivo": "modelos/mapa/estacionamiento.glb",
-"inicial": "reja",
-"zoom": 0.75,
-"alto": 0.6,
-"ocultar": [],
-"velocidades": {},
-"nombres": {
-"reja": "Reja corrediza"
-},
-"ficha": [
-[
-"Tipo",
-"Pieza del mapa"
-],
-[
-"En Roblox",
-"Viene en el paquete de escenarios"
-]
-],
-"texto": "La reja que saltó el Arañoide (todavía doblada), coches con las puertas abiertas de la gente que corrió y el camión de transporte de la universidad."
-},
-{
-"id": "escaleras",
-"familia": "escaleras",
-"grupo": "mapa",
-"nombre": "Las escaleras del edificio",
-"version": "",
-"aparece": "1.1",
-"archivo": "modelos/mapa/escaleras.glb",
-"inicial": "abrir",
-"zoom": 0.75,
-"alto": 0.5,
-"ocultar": [],
-"velocidades": {},
-"nombres": {
-"abrir": "Puerta de la esquina"
-},
-"ficha": [
-[
-"Tipo",
-"Pieza del mapa"
-],
-[
-"En Roblox",
-"Viene en el paquete de escenarios"
-]
-],
-"texto": "Olían a cloro y a café de máquina. En la esquina de arriba, la puerta que se abrió de golpe y el polvo blanco del extintor de Elena todavía en el piso."
-},
-{
 "id": "biblioteca",
 "familia": "biblioteca",
 "grupo": "mapa",
@@ -2569,5 +2723,113 @@ window.DC_MODELOS3D = [
 ]
 ],
 "texto": "Donde se escondieron los sobrevivientes de la planta baja. Libreros con huecos, sillas tiradas y la barricada en la puerta. De aquí salió Pablo con un libro abrazado contra el pecho."
+},
+{
+"id": "gimnasio",
+"familia": "gimnasio",
+"grupo": "mapa",
+"nombre": "El gimnasio",
+"version": "",
+"aparece": "1.2",
+"archivo": "modelos/mapa/gimnasio.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 0.5,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "La cancha de duela bajo los arcos de acero, las gradas de concreto y la puerta lateral entreabierta por donde entraron los de intercambio."
+},
+{
+"id": "talleres",
+"familia": "talleres",
+"grupo": "mapa",
+"nombre": "Los talleres",
+"version": "",
+"aparece": "1.7",
+"archivo": "modelos/mapa/talleres.glb",
+"inicial": "cortina",
+"zoom": 0.75,
+"alto": 0.5,
+"ocultar": [
+"techo"
+],
+"velocidades": {},
+"nombres": {
+"cortina": "Cortina metálica"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Tres metros más abajo que todo lo demás. La rampa, la cortina metálica medio abierta, el respiradero del techo, tornos, fresadora y la fosa; afuera el contenedor verde donde se escondía el Alfa y el poste con la cámara doblada."
+},
+{
+"id": "estacionamiento",
+"familia": "estacionamiento",
+"grupo": "mapa",
+"nombre": "El estacionamiento",
+"version": "",
+"aparece": "1.5",
+"archivo": "modelos/mapa/estacionamiento.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 0.4,
+"ocultar": [],
+"velocidades": {},
+"nombres": {},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+],
+[
+"En Roblox",
+"Viene en el paquete de escenarios"
+]
+],
+"texto": "Zona baja. Coches abandonados con las puertas abiertas, la caseta con la pluma, la reja de la avenida doblada y el camión azul de transporte de 42 asientos."
+},
+{
+"id": "entrada_estadio",
+"familia": "entrada_estadio",
+"grupo": "mapa",
+"nombre": "Entrada del estadio",
+"version": "",
+"aparece": "1.1",
+"archivo": "modelos/mapa/entrada_estadio.glb",
+"inicial": "",
+"zoom": 0.75,
+"alto": 0.45,
+"ocultar": [],
+"velocidades": {},
+"nombres": {
+"abrir": "Abrir la puerta"
+},
+"ficha": [
+[
+"Tipo",
+"Pieza del mapa"
+]
+],
+"texto": "El día de la inauguración de los Juegos Interuniversitarios."
 }
 ];

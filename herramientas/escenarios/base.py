@@ -5,8 +5,9 @@ material y se llama «grupo_material», igual que las piezas del mapa que ya est
 lo esconde el visor para ver desde arriba. Las partes que se animan (puertas, cortinas, rejas) quedan sueltas.
 Medidas en metros, Z hacia arriba, el frente del escenario mira hacia -Y.
 """
-import math
+import math, os
 import bpy, bmesh
+import texturas
 from mathutils import Vector, Euler, Matrix
 
 # material: (color RGB 0..1, rugosidad, metal, transparencia, emisión)
@@ -32,6 +33,24 @@ MATS = {
     "sangre": ((0.3, 0.02, 0.03), 0.3, 0, 1, 0), "biomasa": ((0.12, 0.04, 0.05), 0.35, 0, 1, 0),
     "pantalla": ((0.05, 0.12, 0.16), 0.2, 0, 1, 0.4), "aceite": ((0.04, 0.035, 0.03), 0.15, 0, 1, 0),
 }
+MATS.update({
+    "ladrillo": ((1, 1, 1), 0.9, 0, 1, 0), "azulejo": ((1, 1, 1), 0.3, 0, 1, 0),
+    "metal_casillero": ((1, 1, 1), 0.45, 0.6, 1, 0), "pared_azul": ((1, 1, 1), 0.85, 0, 1, 0),
+    "plastico_amarillo": ((0.85, 0.65, 0.1), 0.5, 0, 1, 0), "tela_roja": ((0.45, 0.06, 0.06), 0.95, 0, 1, 0),
+    "carton": ((0.55, 0.42, 0.27), 0.95, 0, 1, 0), "piel_maniqui": ((0.8, 0.7, 0.6), 0.6, 0, 1, 0),
+    "verde_salida": ((0.05, 0.6, 0.15), 0.4, 0, 1, 2.0), "rojo_luz": ((0.9, 0.05, 0.02), 0.4, 0, 1, 2.0),
+    "follaje": ((0.16, 0.28, 0.12), 0.9, 0, 1, 0),
+    "corcho": ((0.6, 0.42, 0.25), 0.95, 0, 1, 0), "pizarron": ((0.9, 0.91, 0.92), 0.15, 0, 1, 0),
+    "pizarron_verde": ((0.1, 0.22, 0.16), 0.8, 0, 1, 0), "plastico_beige": ((0.78, 0.74, 0.64), 0.5, 0, 1, 0),
+    "plumon_azul": ((0.02, 0.05, 0.45), 0.5, 0, 1, 0), "plumon_rojo": ((0.5, 0.02, 0.02), 0.5, 0, 1, 0),
+})
+# texturas procedurales (color + relieve); los materiales con textura usan color blanco y la imagen da el tono
+CARPETA_TEX = os.environ.get("TEX_ESC", "/home/claude/out/tex_esc")
+TEX = texturas.generar(CARPETA_TEX)
+for _n in TEX:
+    if _n in MATS:
+        c, rug, met, alfa, emi = MATS[_n]
+        MATS[_n] = ((1, 1, 1), rug, met, alfa, emi)
 # los libros de la biblioteca: lomos de colores
 for i, c in enumerate([(0.5, 0.1, 0.1), (0.12, 0.2, 0.45), (0.15, 0.35, 0.2), (0.6, 0.45, 0.15), (0.3, 0.15, 0.35), (0.75, 0.72, 0.65), (0.1, 0.1, 0.12)]):
     MATS[f"libro{i}"] = (c, 0.8, 0, 1, 0)
@@ -54,6 +73,16 @@ def material(nombre):
     if emi:
         b.inputs["Emission Color"].default_value = (*col, 1)
         b.inputs["Emission Strength"].default_value = emi
+    if nombre in TEX:
+        rc, rn, _ = TEX[nombre]
+        nt = m.node_tree
+        ic = nt.nodes.new("ShaderNodeTexImage"); ic.image = bpy.data.images.load(rc, check_existing=True)
+        nt.links.new(ic.outputs["Color"], b.inputs["Base Color"])
+        im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(rn, check_existing=True)
+        im.image.colorspace_settings.name = "Non-Color"
+        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0
+        nt.links.new(im.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
     _mat_cache[nombre] = m
     return m
 
@@ -68,6 +97,22 @@ class Escenario:
         self.nombre = nombre
         self.grupos = {}        # grupo -> material -> [bmesh]
         self.sueltos = []       # objetos animados
+        self.T = Matrix.Identity(4)   # transformación actual (ver en())
+
+    def en(self, x=0, y=0, z=0, rz=0, espejo=False):
+        """Contexto para armar una pieza en otra posición/giro: with E.en(10, 0, 4, 90): kit.salon(E, ...).
+        espejo=True refleja en X (el salón 407 es el 503 «al revés»)."""
+        E = self
+        class _Ctx:
+            def __enter__(s):
+                s.prev = E.T.copy()
+                M = Matrix.Translation(Vector((x, y, z))) @ Matrix.Rotation(math.radians(rz), 4, "Z")
+                if espejo: M = M @ Matrix.Diagonal((-1, 1, 1, 1))
+                E.T = E.T @ M
+                return E
+            def __exit__(s, *a):
+                E.T = s.prev
+        return _Ctx()
 
     # ---- piezas
     def _bm(self, grupo, mat):
@@ -77,18 +122,18 @@ class Escenario:
 
     def caja(self, grupo, mat, tam, pos, rot=(0, 0, 0), bisel=0.0):
         bm = self._bm(grupo, mat)
-        M = Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*tam, 1))
+        M = self.T @ Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*tam, 1))
         r = bmesh.ops.create_cube(bm, size=1.0, matrix=M)
         return r
 
     def cilindro(self, grupo, mat, r, alto, pos, rot=(0, 0, 0), lados=12, r2=None):
         bm = self._bm(grupo, mat)
-        M = Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
+        M = self.T @ Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=r, radius2=r if r2 is None else r2, depth=alto, matrix=M)
 
     def esfera(self, grupo, mat, r, pos, esc=(1, 1, 1)):
         bm = self._bm(grupo, mat)
-        M = Matrix.Translation(Vector(pos)) @ Matrix.Diagonal((*esc, 1))
+        M = self.T @ Matrix.Translation(Vector(pos)) @ Matrix.Diagonal((*esc, 1))
         bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=r, matrix=M)
 
     def entre(self, grupo, mat, a, b, grosor, alto=None):
@@ -108,7 +153,7 @@ class Escenario:
         bpy.ops.object.convert(target="MESH")
         bm = self._bm(grupo, mat)
         me = ob.data
-        me.transform(ob.matrix_world)
+        me.transform(self.T @ ob.matrix_world)
         bm.from_mesh(me)
         bpy.data.objects.remove(ob)
 
@@ -180,6 +225,7 @@ class Escenario:
                 nombre = f"{prefijo or grupo}_{mat}" if not prefijo else f"{prefijo}_{grupo}_{mat}"
                 me = bpy.data.meshes.new(nombre)
                 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+                uvs_en_caja(bm, TEX[mat][2] if mat in TEX else 1.0)
                 bm.to_mesh(me); bm.free()
                 me.materials.append(material(mat))
                 ob = bpy.data.objects.new(nombre, me)
@@ -193,6 +239,21 @@ class Escenario:
         for o in obs:
             for p in o.data.polygons: p.use_smooth = False
         return obs + self.sueltos
+
+
+def uvs_en_caja(bm, escala):
+    """UV por proyección en caja en coordenadas del mundo: la textura mide `escala` metros en todas las caras."""
+    bm.normal_update()
+    capa = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        n = f.normal
+        ax = max(range(3), key=lambda k: abs(n[k]))
+        for l in f.loops:
+            c = l.vert.co
+            if ax == 0: u, v = (c.y if n.x > 0 else -c.y), c.z
+            elif ax == 1: u, v = (-c.x if n.y > 0 else c.x), c.z
+            else: u, v = c.x, (c.y if n.z > 0 else -c.y)
+            l[capa].uv = (u / escala, v / escala)
 
 
 def animar_objeto(ob, accion, claves, ruta="rotation_euler", fps=30):

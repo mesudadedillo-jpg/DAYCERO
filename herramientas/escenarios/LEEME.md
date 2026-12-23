@@ -23,3 +23,15 @@ Comprimir para la página: `gltf-transform dedup` y luego `gltf-transform meshop
 En Roblox: importa cada FBX con el 3D Importer dentro de una carpeta `Workspace.Escenarios` y deja el ModuleScript
 `ColoresEscenario` y el Script `Colorear_Escenarios` del paquete: le ponen a cada pieza el color y el material de la
 página según el final de su nombre.
+
+## Lugares del libro y campus (diciembre 2026)
+- `texturas.py`: texturas repetibles hechas por código (loseta, concreto, ladrillo, madera, lámina, pasto…), con mapa
+  de relieve. `base.py` las aplica con UV en caja (la textura mide lo mismo en metros en todas las piezas).
+- `kit.py`: muebles y piezas (butaca, casillero, puerta de salón, ventanal, lámpara, extintor, árbol, auto…).
+- `lugares.py`: el 503, el 407, el pasillo del quinto, el cuarto de Zet, el baño del tercero, el pasillo de
+  laboratorios y el vestíbulo. `edificio.py`: el edificio de 5 plantas (escaleras de 21 escalones por piso, 8 salones
+  por piso, elevador, fachada y azotea). `exterior.py`: explanada, talleres a −3 m, gimnasio y estacionamiento.
+- `construir_lugares.py web|roblox [ids]`: GLB para la página (out/lugares/web + fichas_lugares.json) y FBX para
+  Roblox (lugares sueltos y el campus por piezas, con campus.json para `roblox_ArmarCampus.lua`).
+- Después: comprimir (dedup, resize 1024, webp 80, meshopt) a `modelos/mapa/` y correr `catalogo.py`.
+- Los lugares que se pueden tocar al leer están en `datos/lugares.js` (patrón de texto -> id del Taller 3D).

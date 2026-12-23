@@ -11,7 +11,12 @@ por_id = {m["id"]: m for m in datos}
 
 # ---- escenarios nuevos (grupo mapa) ----
 fichas = json.load(open(FICHAS, encoding="utf-8"))
-for nombre in ["laboratorio", "talleres", "cafeteria", "estacionamiento", "escaleras", "biblioteca"]:
+FICHAS_LUGARES = os.environ.get("FICHAS_LUGARES", "/home/claude/out/lugares/fichas_lugares.json")
+if os.path.exists(FICHAS_LUGARES):
+    fichas.update(json.load(open(FICHAS_LUGARES, encoding="utf-8")))     # los lugares nuevos (y talleres/estacionamiento nuevos)
+MAPA = ["campus", "edificio", "fuente_asta", "vestibulo", "escaleras", "pasillo_labs", "laboratorio", "bano_tercero", "salon_407",
+        "quinto_piso", "pasillo", "salon_503", "cuarto_zet", "cafeteria", "biblioteca", "gimnasio", "talleres", "estacionamiento"]
+for nombre in [k for k in MAPA if k in fichas]:
     f = fichas[nombre]
     e = {"id": f["id"], "familia": f["id"], "grupo": "mapa", "nombre": f["nombre"], "version": "", "aparece": f["aparece"],
          "archivo": f"modelos/mapa/{f['id']}.glb", "inicial": f.get("inicial", ""), "zoom": 0.75, "alto": f["alto"],
@@ -49,7 +54,9 @@ for inf, (nombre, version, txt) in ANTES.items():
 viejos = [m["id"] for m in datos if not m["id"].endswith("_antes")]
 nuevos_antes = [f"{k}_antes" for k in ANTES if f"{k}_antes" in por_id]
 viejos = [k for k in viejos if k in por_id]
-nuevos_mapa = [k for k in ["laboratorio", "talleres", "cafeteria", "estacionamiento", "escaleras", "biblioteca"] if k not in viejos]
+en_mapa = [k for k in MAPA if k in por_id] + ["entrada_estadio"]
+viejos = [k for k in viejos if k not in en_mapa]          # el mapa va al final, en el orden del recorrido
+nuevos_mapa = [k for k in en_mapa if k in por_id]
 orden = []
 for mid in viejos:
     orden.append(mid)

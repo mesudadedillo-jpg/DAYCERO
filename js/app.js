@@ -939,6 +939,7 @@
     });
     const inicial = marcas.find((m) => !m.el);
     const quitarNombres = marcarPersonajes(id);
+    const quitarLugares = marcarLugares();
     let escenaActiva = null;
     const activar = (m) => {
       if (!m || m === escenaActiva) return;
@@ -1064,11 +1065,80 @@
       removeEventListener("keydown", alTeclado);
       clearInterval(guardarCada);
       quitarNombres();
+      quitarLugares();
       guardarTodo();
       // Si la siguiente ruta es otra parte, el ambiente sigue (la nueva parte lo cambia); si no, se apaga
       if (!/^#\/leer\//.test(location.hash)) apagarAmbiente();
       document.body.classList.remove("modo-lector", "tema-sepia", "tema-claro");
     };
+  }
+
+  /* Lugares del libro: la primera vez que aparece un lugar en la parte, se puede tocar para verlo en 3D en una hoja
+     pequeña (abajo en el celular, a un lado en la compu) sin dejar de leer. */
+  function marcarLugares() {
+    const escapar = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const lista = (window.DC_LUGARES || []).filter((l) => MODELOS[l.modelo] && MODELOS[l.modelo].archivo)
+      .map((l) => ({ l, re: new RegExp("(^|[^\\p{L}\\d])(" + l.patrones.map(escapar).join("|") + ")(?![\\p{L}\\d])", "iu") }));
+    const vistos = new Set();
+    const recorrer = document.createTreeWalker($("#cuerpo"), NodeFilter.SHOW_TEXT);
+    const nodos = []; while (recorrer.nextNode()) nodos.push(recorrer.currentNode);
+    for (const nodo of nodos) {
+      if (nodo.parentElement.closest("button, a, pre, code, .nombre-pj, .lugar")) continue;
+      let actual = nodo;
+      for (const { l, re } of lista) {
+        if (vistos.has(l.modelo) || !actual) continue;
+        const m = re.exec(actual.nodeValue);
+        if (!m) continue;
+        const ini = m.index + m[1].length, fin = ini + m[2].length;
+        const despues = actual.splitText(ini); const resto = despues.splitText(fin - ini);
+        const b = document.createElement("button");
+        b.className = "lugar"; b.type = "button"; b.dataset.lugar = l.modelo;
+        b.title = "Ver " + MODELOS[l.modelo].nombre + " en 3D";
+        b.textContent = despues.nodeValue; despues.replaceWith(b);
+        vistos.add(l.modelo);
+        actual = resto;          // puede venir otro lugar en el mismo párrafo
+      }
+    }
+    let hoja = null, visor = null;
+    const cerrar = () => {
+      if (visor) { visor.limpiar(); visor = null; }
+      if (hoja) { hoja.remove(); hoja = null; }
+      $$(".lugar.activo").forEach((x) => x.classList.remove("activo"));
+    };
+    const abrir = (id, boton) => {
+      const m = MODELOS[id];
+      if (!m) return;
+      if (hoja && hoja.dataset.id === id) { cerrar(); return; }
+      cerrar();
+      boton.classList.add("activo");
+      hoja = document.createElement("aside");
+      hoja.className = "lugar-hoja"; hoja.dataset.id = id;
+      hoja.setAttribute("aria-label", "Lugar en 3D: " + m.nombre);
+      hoja.innerHTML = `<div class="lugar-cab"><span class="etiqueta">Lugar del libro</span><strong>${esc(m.nombre)}</strong>
+          <a class="chip" href="#/taller/${esc(id)}">Abrir en el Taller</a><button class="icono-btn" type="button" data-cerrar-lugar aria-label="Cerrar">✕</button></div>
+        <div class="visor3d lugar-visor"><canvas aria-label="Modelo 3D de ${esc(m.nombre)}"></canvas>
+          <div class="visor-carga"><span class="led"></span> Cargando… <b class="lugar-pct"></b></div>
+          <div class="visor-error"><div>No pude abrir el modelo.</div></div></div>
+        <p class="lugar-texto">${esc(m.texto || "")}</p>`;
+      document.body.appendChild(hoja);
+      const cont = hoja.querySelector(".lugar-visor");
+      import("./taller3d.js").then((mod) => {
+        if (!hoja || hoja.dataset.id !== id) return;
+        visor = mod.montar(cont, {
+          archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
+          progreso: (f) => { const el = hoja && hoja.querySelector(".lugar-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; }
+        });
+      }).catch(() => cont.classList.add("error"));
+    };
+    const alTocar = (ev) => {
+      if (ev.target.closest("[data-cerrar-lugar]")) { cerrar(); return; }
+      const b = ev.target.closest(".lugar");
+      if (b) abrir(b.dataset.lugar, b);
+    };
+    const alTecla = (ev) => { if (ev.key === "Escape") cerrar(); };
+    document.addEventListener("click", alTocar);
+    addEventListener("keydown", alTecla);
+    return () => { cerrar(); document.removeEventListener("click", alTocar); removeEventListener("keydown", alTecla); };
   }
 
   /* Lectura interactiva: la primera vez que aparece un personaje en la parte, su nombre se puede tocar
