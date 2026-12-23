@@ -18,6 +18,7 @@ npm install @gltf-transform/core @gltf-transform/extensions @gltf-transform/func
 python construir_objetos.py salida maletin_bark          # sin nombres: todos. --rapido para probar
 node a_web.mjs salida/glb/maletin_bark.glb ../../modelos/objetos/maletin_bark.glb ../../modelos/movil/objetos/maletin_bark.glb
 python ../web/vista.py salida/glb/maletin_bark.glb vista.png     # imagen fija (luego a webp en img/vistas/objetos)
+python unir_roblox.py salida DiaCero_Objetos_v2.fbx               # todos en un FBX, una malla por objeto, para ObjetosDiaCero del juego
 ```
 
 - Medidas en metros, el frente mira a +X. El dron mide 1.20 m de aspa a aspa, en diagonal.

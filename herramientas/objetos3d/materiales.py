@@ -51,7 +51,7 @@ MAT = {
     'blanco_sucio': dict(color=(.66, .65, .60), rug=.5, mugre=.75, polvo=.05, rayas=.3, gota=.4),
     # lo orgánico
     'biomasa': dict(color=(.018, .006, .008), rug=.34, mugre=.1, polvo=0, grano=.6, grano_esc=160, vario=.5),
-    'carne': dict(color=(.115, .020, .026), rug=.30, mugre=.75, mugre_color=(.012, .003, .005), polvo=0, grano=.8, grano_esc=120, vario=.55),
+    'carne': dict(color=(.092, .021, .024), rug=.33, mugre=.75, mugre_color=(.012, .003, .005), polvo=0, grano=.8, grano_esc=120, vario=.75),
     'vena': dict(color=(.030, .004, .010), rug=.25, mugre=.3, polvo=0, grano=.5, grano_esc=200, vario=.4),
 }
 # materiales que no se hornean: vidrio y luces (color, alfa, rugosidad, emisión)

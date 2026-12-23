@@ -2079,6 +2079,34 @@ window.DC_MODELOS3D = [
 "texto": "Convierte a un humano en infectado y le da fuerza por 30 s."
 },
 {
+"id": "frascos_dosis",
+"familia": "frascos_dosis",
+"grupo": "objetos",
+"nombre": "Frascos de dosis",
+"version": "",
+"aparece": "1.5",
+"archivo": "modelos/objetos/frascos_dosis.glb",
+"inicial": "asentar",
+"zoom": 1.0,
+"velocidades": {},
+"nombres": {
+"asentar": "Se asientan",
+"azules": "Sin asentar",
+"asentados": "Ya asentados"
+},
+"ficha": [
+[
+"Tipo",
+"Objeto del juego"
+],
+[
+"Origen",
+"Caja de la doctora Paredes"
+]
+],
+"texto": "Recién agitados todos se ven azules. Hay que esperar a que el fluido se asiente: rojo es el malo, blanco es el bueno."
+},
+{
 "id": "capsula_medica",
 "familia": "capsula_medica",
 "grupo": "objetos",

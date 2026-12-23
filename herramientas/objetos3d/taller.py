@@ -15,7 +15,7 @@ from geometria import M
 
 
 class Objeto:
-    nombre = ''; u = 1.0; tex = 1024; visor = {}        # u: tamaño típico en metros (escala rayones y mugre)
+    nombre = ''; u = 1.0; tex = 1024; tapadas = True        # u: tamaño típico en metros (escala rayones y mugre)
     anim = {}
 
     def __init__(s, sem=7):
@@ -97,7 +97,7 @@ class Objeto:
                     else: me.materials.append(Mt.suelto(mat, s.img))
                     ob = bpy.data.objects.new(nom, me); sc.collection.objects.link(ob); os_.append(ob)
                 ob = s._une(os_, f'{nom}|{g}'); (s.obs if g == '@' else s.sueltas)[nom if g == '@' else (nom, g)] = ob
-        s._quita_tapadas()
+        if s.tapadas: s._quita_tapadas()
         for ob in list(s.obs.values())+list(s.sueltas.values()): s._normales(ob)
 
     @staticmethod
@@ -115,22 +115,24 @@ class Objeto:
 
     def _quita_tapadas(s):
         """borra las caras que quedan dentro de otra pieza: nadie las ve y gastan textura"""
-        V, F, B = [], [], []
+        V, F, bases = [], [], {}
         for n, ob in s.obs.items():
-            b = len(V); X = s.prim[n]; V += [X @ v.co for v in ob.data.vertices]; F += [[b+i for i in p.vertices] for p in ob.data.polygons]
+            bases[n] = len(F); b = len(V); X = s.prim[n]; V += [X @ v.co for v in ob.data.vertices]; F += [[b+i for i in p.vertices] for p in ob.data.polygons]
         bvh = BVHTree.FromPolygons(V, F); nor = [None]*len(F); rng = random.Random(3); eps = s.u*1e-4
         dirs = [Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized() for _ in range(26)]
         for n, ob in s.obs.items():
-            X = s.prim[n]; R = X.to_3x3(); quita = []
+            X = s.prim[n]; R = X.to_3x3(); quita = []; base = bases[n]
             for p in ob.data.polygons:
                 N = (R @ p.normal).normalized(); pts = [X @ p.center]+[X @ (p.center.lerp(ob.data.vertices[i].co, .8)) for i in p.vertices]; visto = False
                 for c in pts:
                     for d in dirs[:26 if c is pts[0] else 10]:
                         d = d if d.dot(N) > 0 else -d
                         h = bvh.ray_cast(c+N*eps, d)
+                        if h[2] == base+p.index: h = bvh.ray_cast(h[0]+d*eps, d)      # cara curva: el rayo salió de atrás de sí misma
                         if h[0] is None or h[1].dot(d) < 0: visto = True; break
                     if visto: break
                 if not visto: quita.append(p.index)
+            s.quitadas = getattr(s, 'quitadas', 0)+len(quita)
             if quita:
                 bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in quita], context='FACES'); bm.to_mesh(ob.data); bm.free()
 

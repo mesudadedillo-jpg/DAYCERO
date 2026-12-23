@@ -264,7 +264,7 @@ class Trampa(Objeto):
             for a, b in zip(q, q[1:]): lon.append(lon[-1]+(b-a).length)
             n = round(lon[-1]/.0300); pts = [next(q[i] for i in range(len(q)) if lon[i] >= lon[-1]*k/n-1e-9) for k in range(n+1)]
             with s.molde('eslabon', [Matrix.Translation((a+b)/2) @ (b-a).to_track_quat('X', 'Z').to_matrix().to_4x4() @ Matrix.Rotation(rad(28+90*(k % 2)), 4, 'X') for k, (a, b) in enumerate(zip(pts, pts[1:]))]): s.tubo('acero_usado', [(-.0205, 0, 0), (-.0165, .0082, 0), (.0165, .0082, 0), (.0205, 0, 0), (.0165, -.0082, 0), (-.0165, -.0082, 0)], .0036, 6, cerrado=True)
-            s.tubo(F, [(0, .740, -.095), (.004, .738, .118)], .0095, 8); [s.pon(G.anillo(.0098, .0016, 10, 5), F, (0, .740, z)) for z in (.020, .040, .060, .080, .100)]; s.cil(F, .0175, .014, (.0045, .738, .120), b=.004, lados=12); s.pon(G.anillo(.0150, .0045, 14, 6), 'acero_usado', (.002, .739, .044), (8, 10, 0))
+            s.tubo(F, [(0, .740, .0005), (.004, .738, .118)], .0095, 8); [s.pon(G.anillo(.0098, .0016, 10, 5), F, (0, .740, z)) for z in (.020, .040, .060, .080, .100)]; s.cil(F, .0175, .014, (.0045, .738, .120), b=.004, lados=12); s.pon(G.anillo(.0150, .0045, 14, 6), 'acero_usado', (.002, .739, .044), (8, 10, 0))
         def quijada(d):
             R = .285; n = 18; a = [math.pi*k/n for k in range(n+1)]; sec = [(-.0050, -.0130), (.0050, -.0130), (.0050, .0130), (-.0050, .0130)]
             s.tubo(A, [(R*math.cos(t), d*R*math.sin(t), 0) for t in a], 1, seccion=sec); [s.pon(G.torno([(.0085, -.010), (.0175, -.010), (.0190, -.007), (.0190, .007), (.0175, .010), (.0085, .010)], 14), A, (x*R, 0, 0), eje='x') for x in (-1, 1)]

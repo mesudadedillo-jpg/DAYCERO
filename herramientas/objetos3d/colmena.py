@@ -7,7 +7,7 @@ from taller import Objeto
 
 
 class Quiste(Objeto):
-    nombre = 'quiste'; u = .8
+    nombre = 'quiste'; u = .8; tapadas = False        # la carne ya sale fundida: no hay nada escondido que quitar
 
     def modelar(s):
         r = s.r; tau = 2*math.pi
@@ -16,19 +16,17 @@ class Quiste(Objeto):
             p = []; x, y = .20*math.cos(a), .20*math.sin(a); n = 9; b = a
             for k in range(n+1):
                 t = k/n; z = max(g*(1-t)*.62+.004, .150*(1-t*3.2)**2 if t < .31 else 0)+sube*math.sin(t*9)*.02*(1-t); p.append((x, y, z)); b += r.uniform(-.34, .34)+(a-b)*.25; x += L/n*math.cos(b); y += L/n*math.sin(b)
-            return p, [g*(1-.86*(k/n)**.8)*r.uniform(.86, 1.14) for k in range(n+1)]
+            return p, [max(.0125, g*(1-.86*(k/n)**.8)*r.uniform(.86, 1.14)) for k in range(n+1)]
         with s.nodo('raices'):
             bs = [G.esfera(.36, 24, 12, (1, 1, .26))]; bs[0].transform(Matrix.Translation((0, 0, .030))); rr = []
             for k in range(11):
                 a = tau*k/11+r.uniform(-.18, .18); L = (1.12, .70, .95, .58, 1.22, .80, .66, 1.05, .62, .88, .74)[k]; g = r.uniform(.050, .078); p, q = raiz(a, L, g, k); rr.append((p, q)); bs.append(G.tubo(p, q, 9, 2))
                 j = r.randint(3, 5); a2 = a+r.choice((-1, 1))*r.uniform(.6, 1.0); x, y, z = p[j]; m = 5; pp = [(x, y, z)]
                 for i in range(1, m+1): x += L*.10*math.cos(a2); y += L*.10*math.sin(a2); a2 += r.uniform(-.3, .3); pp.append((x, y, max(.004, z*(1-i/m))))
-                bs.append(G.tubo(pp, [q[j]*.72*(1-.82*i/m) for i in range(m+1)], 7, 2))
-            for k in range(26): a = r.uniform(0, tau); d = r.uniform(.20, .46); t = r.uniform(.020, .052); e = G.esfera(t, 10, 7, (1, 1, .75)); e.transform(Matrix.Translation((d*math.cos(a), d*math.sin(a), .085-.14*max(0, d-.20)))); bs.append(e)
+                bs.append(G.tubo(pp, [max(.0120, q[j]*.72*(1-.82*i/m)) for i in range(m+1)], 7, 2))
+            for k in range(26): a = r.uniform(0, tau); d = r.uniform(.18, .36); t = r.uniform(.020, .052); e = G.esfera(t, 10, 7, (1, 1, .75)); e.transform(Matrix.Translation((d*math.cos(a), d*math.sin(a), .085-.14*max(0, d-.20)))); bs.append(e)
             s.pon(G.fundir(bs, .0135, 6200, .012, 7, 5), 'carne', ang=180)
-            for k in range(9):          # charco que se seca alrededor
-                a = r.uniform(0, tau); d = r.uniform(.42, .72); R = r.uniform(.05, .13); s.pon(G.torno([(R*1.0, .0008), (R*.9, .0032), (0, .0040)], 14), 'biomasa', (d*math.cos(a), d*math.sin(a), 0), (0, 0, r.uniform(0, 360)), ang=180)
-            for a, d, t in ((.55, .43, .036), (1.0, .36, .022), (-.62, .40, .042), (-1.15, .47, .026), (2.4, .41, .038), (3.5, .44, .030), (-2.1, .39, .024)): s.pon(G.esfera(t, 14, 9, (1, 1, .85)), 'nucleo', (d*math.cos(a), d*math.sin(a), .078+t*.35))
+            for a, d, t in ((.55, .33, .036), (1.0, .30, .022), (-.62, .31, .042), (-1.15, .33, .026), (2.4, .31, .038), (3.5, .33, .030), (-2.1, .30, .024)): s.pon(G.esfera(t, 14, 9, (1, 1, .85)), 'nucleo', (d*math.cos(a), d*math.sin(a), .098+t*.25))
         A, B = .300, .420
         def piel(a, f, h=0.0):
             """punto sobre el saco: a = vuelta, f de -1 (abajo) a 1 (arriba)"""
@@ -36,7 +34,7 @@ class Quiste(Objeto):
         with s.nodo('saco', (0, 0, .550)):
             n, m = 34, 20; secs = [[piel(tau*i/n, -.93+1.76*j/m) for i in range(n)] for j in range(m+1)]; s.pon(G.loft(secs), 'membrana', ang=180)
             # costillas de carne que lo abrazan; al frente queda una ventana por donde se ve la jeringa
-            bs = []; vent = -.40
+            bs = []; vent = -.80
             for k in range(9):
                 a0 = vent+.62+(tau-1.24)*k/8; p, q = [], []
                 for j in range(12): f = -1.02+2.00*j/11; a = a0+.20*math.sin(f*2.2+k)+.10*math.sin(f*5+k*2); p.append(piel(a, max(-1, min(.985, f)), .004)); q.append((.074-.040*(j/11))*(1+.20*math.sin(j*1.9+k))*(1.25 if j < 2 else 1))
@@ -52,5 +50,5 @@ class Quiste(Objeto):
                 s.tubo('vena', p, [.0115*(1-.8*j/5) for j in range(6)], 6, 3, ang=180)
             # adentro: líquido que brilla y la jeringa clavada
             s.pon(G.loft([[Vector((.66*v.x, .66*v.y, -.31+.44*j/7)) for v in [piel(tau*i/18, -.80+1.45*j/7, 0) for i in range(18)]] for j in range(8)]), 'nucleo', ang=180)
-            with s.en((.232, -.098, .030), (16, -9, -20), esc=(1.22, 1.22, 1.22)):
+            with s.en((.176, -.181, .040), (14, -12, -44), esc=(1.22, 1.22, 1.22)):
                 s.cil('vidrio', .030, .170, b=.003, lados=18); s.cil('suero_infecto', .0255, .130, (0, 0, -.014), b=.002, lados=16); s.cil('plastico_gris', .0335, .016, (0, 0, .088), b=.003, lados=18); s.pon(G.torno([(0, -.118), (.006, -.118), (.012, -.104), (.033, -.096), (.0335, -.084), (.030, -.082)], 18), 'plastico_gris'); s.cil('plastico_gris', .0090, .070, (0, 0, .130), lados=10); s.cil('plastico_gris', .026, .008, (0, 0, .168), b=.002, lados=18); s.cil('goma', .0255, .018, (0, 0, .062), b=.002, lados=16)
