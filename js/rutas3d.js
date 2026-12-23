@@ -8,20 +8,25 @@
 const red = navigator.connection || {};
 export const ligero = Math.min(screen.width, screen.height) < 700 || !!red.saveData || /2g|3g/.test(red.effectiveType || "");
 
+/* Al cambiar modelos se sube este número: así cada navegador baja el nuevo y no el que tenía guardado (se guardan un día). */
+const VERSION = "2026-12-23.2";
+const nueva = (u) => `${u}?v=${VERSION}`;
+
 const propio = (url) => typeof url === "string" && url.startsWith("modelos/") && !url.startsWith("modelos/sellado/") && !url.startsWith("modelos/movil/");
 
 export function rutaLigera(url) {
-  return ligero && propio(url) ? "modelos/movil/" + url.slice(8) : null;
+  return ligero && propio(url) ? nueva("modelos/movil/" + url.slice(8)) : null;
 }
 
 export function vistaPrevia(url) {
-  return propio(url) ? "img/vistas/" + url.slice(8).replace(/\.glb$/, ".webp") : null;
+  return propio(url) ? nueva("img/vistas/" + url.slice(8).replace(/\.glb$/, ".webp")) : null;
 }
 
-/* pone la imagen fija detrás del aviso de carga (se esconde sola con la clase «cargado») */
+/* pone la imagen fija detrás del aviso de carga (se esconde sola con la clase «cargado»).
+   La dirección va completa: dentro de una variable de CSS, una relativa se buscaría en la carpeta css/. */
 export function ponerVista(cont, url) {
   const v = vistaPrevia(url);
-  if (v) { cont.style.setProperty("--vista", `url("${v}")`); cont.classList.add("con-vista"); }
+  if (v) { cont.style.setProperty("--vista", `url("${new URL(v, document.baseURI).href}")`); cont.classList.add("con-vista"); }
   else { cont.style.removeProperty("--vista"); cont.classList.remove("con-vista"); }
 }
 
@@ -31,14 +36,14 @@ export function descargarModelo(cargador, url, progreso) {
   const bajar = (u) => new Promise((ok, mal) => cargador.load(u, ok, prog, mal));
   const conReintento = (u, quedan) => bajar(u)
     .catch((e) => quedan > 0 ? new Promise((r) => setTimeout(r, 1500)).then(() => conReintento(u, quedan - 1)) : Promise.reject(e));
-  const ligera = rutaLigera(url);
-  return ligera ? bajar(ligera).catch(() => conReintento(url, 2)) : conReintento(url, 2);
+  const ligera = rutaLigera(url), original = propio(url) ? nueva(url) : url;
+  return ligera ? bajar(ligera).catch(() => conReintento(original, 2)) : conReintento(original, 2);
 }
 
 /* empieza a bajar el modelo mientras todavía carga el código 3D (el visor lo toma de la precarga) */
 export function precargar(url) {
   if (!propio(url)) return;
-  const href = rutaLigera(url) || url;
+  const href = rutaLigera(url) || nueva(url);
   if (document.querySelector(`link[rel="preload"][href="${href}"]`)) return;
   const l = document.createElement("link");
   l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = href;

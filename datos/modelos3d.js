@@ -8,6 +8,7 @@ window.DC_MODELOS3D = [
 "version": "Con pinzas",
 "aparece": "1.6",
 "archivo": "modelos/aranoide.glb",
+"zoom": 0.95,
 "inicial": "caminar",
 "velocidades": {
 "caminar": 1.7,
@@ -81,6 +82,7 @@ window.DC_MODELOS3D = [
 "version": "Antes de escapar",
 "aparece": "1.9",
 "archivo": "modelos/autobus_blindado.glb",
+"zoom": 0.92,
 "inicial": "avanzar",
 "velocidades": {
 "avanzar": 3.3,
@@ -107,7 +109,7 @@ window.DC_MODELOS3D = [
 "Puertas de coche y cadena"
 ]
 ],
-"texto": "Autobús escolar fortificado: puertas de coche soldadas en varios colores, mallas en las ventanas, cadenas tensadas y una pala quitanieves de fierro oxidado. Arriba, lo poco que juntaron atado con cuerdas."
+"texto": "Autobús escolar fortificado: puertas de coche soldadas en varios colores, mallas en las ventanas, cadenas tensadas y una pala quitanieves de fierro oxidado. Arriba, en la canastilla, lo poco que juntaron."
 },
 {
 "id": "autobus_atacado",

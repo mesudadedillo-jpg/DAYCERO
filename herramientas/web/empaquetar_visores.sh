@@ -8,5 +8,9 @@ RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$DIR/src"
 cp "$RAIZ/js/taller3d.js" "$RAIZ/js/transformacion3d.js" "$RAIZ/js/rutas3d.js" "$DIR/src/"
 rm -f "$RAIZ"/js/dist/comun-*.js
+# el descompresor de mallas va aparte y sin minificar: crea sus hilos con su propio texto, y si se le cambian los nombres
+# falla con «workerProcess is not defined» y ningún modelo termina de cargar
+cp "$DIR/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js" "$RAIZ/js/dist/"
+sed -i 's#three/addons/libs/meshopt_decoder.module.js#./meshopt_decoder.module.js#' "$DIR"/src/*.js
 "$DIR/node_modules/.bin/esbuild" "$DIR/src/taller3d.js" "$DIR/src/transformacion3d.js" --bundle --splitting --format=esm \
-  --minify --target=es2020 --outdir="$RAIZ/js/dist" --chunk-names=comun-[hash] --legal-comments=eof
+  --external:./meshopt_decoder.module.js --minify --target=es2020 --outdir="$RAIZ/js/dist" --chunk-names=comun-[hash] --legal-comments=eof
