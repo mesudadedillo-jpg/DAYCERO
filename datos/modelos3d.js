@@ -46,6 +46,7 @@ window.DC_MODELOS3D = [
 "version": "Con las guadañas",
 "aparece": "1.6",
 "archivo": "modelos/aranoide_guadanas.glb",
+"zoom": 0.95,
 "inicial": "guadanas_tajos",
 "velocidades": {
 "caminar": 1.7,
@@ -72,7 +73,7 @@ window.DC_MODELOS3D = [
 "BARK 3.9"
 ]
 ],
-"texto": "Dos guadañas encadenadas a las patas delanteras, como en el 1.6."
+"texto": "Dos guadañas encadenadas a las patas delanteras, como en el 1.6. Camina con las otras seis y las de enfrente siempre van en guardia."
 },
 {
 "id": "autobus_blindado",
@@ -119,6 +120,7 @@ window.DC_MODELOS3D = [
 "version": "Después del asalto",
 "aparece": "1.9",
 "archivo": "modelos/autobus_atacado.glb",
+"zoom": 0.92,
 "inicial": "balanceo",
 "velocidades": {
 "avanzar": 3.3,
@@ -146,7 +148,7 @@ window.DC_MODELOS3D = [
 "Puertas de coche y cadena"
 ]
 ],
-"texto": "El mismo autobús tras abrirse paso por la reja: lámina abollada, cadenas rotas, una puerta colgando, el parabrisas estrellado y biomasa oscura con huellas de manos sobre la pintura amarilla."
+"texto": "El mismo autobús tras abrirse paso por la reja: lámina abollada y quemada, puertas arrancadas y una colgando, cadenas rotas, el parabrisas estrellado y biomasa oscura con huellas de manos sobre la pintura amarilla."
 },
 {
 "id": "josh_1",
