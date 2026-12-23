@@ -540,7 +540,9 @@
 
   /* ---------- Transformaciones ---------- */
   // pares persona → infectado: cada versión humana (grupo «antes») apunta a su infectado
-  const PARES = Object.values(MODELOS).filter((m) => m.grupo === "antes" && MODELOS[m.infectado]);
+  const ORDEN_IDS = Object.keys(MODELOS);
+  const PARES = Object.values(MODELOS).filter((m) => m.grupo === "antes" && MODELOS[m.infectado])
+    .sort((a, b) => ORDEN_IDS.indexOf(a.infectado) - ORDEN_IDS.indexOf(b.infectado));
   let limpiarTransf = null, visorTransf = null;
 
   function vistaTransformaciones(id) {

@@ -46,8 +46,8 @@ for inf, (nombre, version, txt) in ANTES.items():
     i.setdefault("nombres", {})["despertar"] = "Despertar"
 
 # conserva el orden: los existentes primero, luego los nuevos (antes junto a los infectados)
-viejos = [m["id"] for m in datos]
-nuevos_antes = [f"{k}_antes" for k in ANTES if f"{k}_antes" not in viejos and f"{k}_antes" in por_id]
+viejos = [m["id"] for m in datos if not m["id"].endswith("_antes")]
+nuevos_antes = [f"{k}_antes" for k in ANTES if f"{k}_antes" in por_id]
 viejos = [k for k in viejos if k in por_id]
 nuevos_mapa = [k for k in ["laboratorio", "talleres", "cafeteria", "estacionamiento", "escaleras", "biblioteca"] if k not in viejos]
 orden = []

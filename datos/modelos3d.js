@@ -1625,13 +1625,13 @@ window.DC_MODELOS3D = [
 "texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."
 },
 {
-"id": "eco_antes",
-"familia": "eco_antes",
+"id": "comun_antes",
+"familia": "comun_antes",
 "grupo": "antes",
-"nombre": "Antes del Eco",
-"version": "La voz de muchacho",
-"aparece": "1.8",
-"archivo": "modelos/personajes/eco_antes.glb",
+"nombre": "Diego",
+"version": "Diego, antes",
+"aparece": "prologo",
+"archivo": "modelos/personajes/comun_antes.glb",
 "inicial": "reposo",
 "zoom": 1.55,
 "velocidades": {
@@ -1647,15 +1647,15 @@ window.DC_MODELOS3D = [
 "ficha": [
 [
 "Antes de ser",
-"Eco"
+"Infectado común"
 ],
 [
 "Fuente",
 "Reconstrucción de BARK"
 ]
 ],
-"texto": "Nadie lo reconoció. Por la voz que repite, creemos que era un muchacho bajito, de mochila negra, de los que andaban por los talleres ese sábado. Lo que copia ahora quizá fue lo último que oyó.",
-"infectado": "eco"
+"texto": "Iba en el salón 503 de los sábados, con la credencial colgada del cordón y la mochila gris al hombro. Ortega le abrió la puerta cuando tocó. Creemos que fue de los primeros en llegar tarde ese día, y el primero en cambiar.",
+"infectado": "comun"
 },
 {
 "id": "corredor_antes",
@@ -1755,6 +1755,39 @@ window.DC_MODELOS3D = [
 ],
 "texto": "El guardia de la caseta uno. Todos los sábados saludaba a Josh con la radio en la mano y le preguntaba si ya había arreglado el mundo con sus computadoras. Nunca firmaba la lista. Su taza de café se quedó en el mostrador.",
 "infectado": "guardia"
+},
+{
+"id": "eco_antes",
+"familia": "eco_antes",
+"grupo": "antes",
+"nombre": "Antes del Eco",
+"version": "La voz de muchacho",
+"aparece": "1.8",
+"archivo": "modelos/personajes/eco_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Eco"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Nadie lo reconoció. Por la voz que repite, creemos que era un muchacho bajito, de mochila negra, de los que andaban por los talleres ese sábado. Lo que copia ahora quizá fue lo último que oyó.",
+"infectado": "eco"
 },
 {
 "id": "caminante_antes",
@@ -1887,39 +1920,6 @@ window.DC_MODELOS3D = [
 ],
 "texto": "Veintitantos, más bajo y flaco que los demás, sudadera y lentes. Creemos que era de los que llevan la cuenta de todo: por eso todavía mueve los dedos uno por uno, como si contara, y por eso los demás lo siguen.",
 "infectado": "alfa"
-},
-{
-"id": "comun_antes",
-"familia": "comun_antes",
-"grupo": "antes",
-"nombre": "Diego",
-"version": "Diego, antes",
-"aparece": "prologo",
-"archivo": "modelos/personajes/comun_antes.glb",
-"inicial": "reposo",
-"zoom": 1.55,
-"velocidades": {
-"caminar": 1.0,
-"correr": 3.3
-},
-"nombres": {
-"reposo": "Reposo",
-"caminar": "Caminar",
-"correr": "Correr",
-"contagio": "Contagio"
-},
-"ficha": [
-[
-"Antes de ser",
-"Infectado común"
-],
-[
-"Fuente",
-"Reconstrucción de BARK"
-]
-],
-"texto": "Iba en el salón 503 de los sábados, con la credencial colgada del cordón y la mochila gris al hombro. Ortega le abrió la puerta cuando tocó. Creemos que fue de los primeros en llegar tarde ese día, y el primero en cambiar.",
-"infectado": "comun"
 },
 {
 "id": "dron_mensajero",
