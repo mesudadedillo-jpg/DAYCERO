@@ -56,7 +56,7 @@ export function montar(cont, op) {
   rejilla.material.opacity = 0.7;
   escena.add(piso, rejilla);
 
-  let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1, eje = "z";
+  let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1, eje = "z", grande = false, acumulado = 0;
   let modelo = null, clips = {}, turno = 0, opActual = op;
   const reloj = new THREE.Clock();
 
@@ -104,11 +104,24 @@ export function montar(cont, op) {
       if (!vivo || mio !== turno) return;
       // cada visita usa su propia copia (el modelo descargado se queda guardado para volver rápido)
       const m = SkeletonUtils.clone(gltf.scene);
+      // los escenarios (salones, edificio, campus) miden decenas de metros: ahí las sombras en tiempo real
+      // no se notan y duplican el trabajo de cada cuadro, así que se apagan y se dibuja a menor resolución
+      const tamTotal = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+      grande = Math.max(tamTotal.x, tamTotal.z) > 12;
+      sol.castShadow = !grande;
+      piso.visible = !grande;
+      r.setPixelRatio(Math.min(devicePixelRatio, grande ? (movil ? 1 : 1.25) : (movil ? 1.5 : 2)));
+      ajustar();
       m.traverse((x) => {
         if (!x.isMesh) return;
         if (x.name.startsWith("fx")) { x.frustumCulled = false; x.castShadow = false; return; }   // efectos de los ataques
-        x.castShadow = true; x.receiveShadow = true;
+        x.castShadow = !grande; x.receiveShadow = !grande;
       });
+      if (grande && !gltf.animations.length) {
+        // nada se mueve: las matrices se calculan una vez y no en cada cuadro
+        m.updateMatrixWorld(true);
+        m.traverse((x) => { x.matrixAutoUpdate = false; });
+      }
       if (o.ocultar && o.ocultar.length) m.traverse((x) => { if (o.ocultar.some((p) => x.name.startsWith(p))) x.visible = false; });
       // sombreadores y texturas se preparan antes de mostrarlo: así no se congela el primer cuadro
       try { if (r.compileAsync) await r.compileAsync(m, cam, escena); } catch (e) { /* sigue normal */ }
@@ -147,7 +160,11 @@ export function montar(cont, op) {
   }
 
   r.setAnimationLoop(() => {
-    const dt = Math.min(reloj.getDelta(), 0.1);
+    const dt0 = reloj.getDelta();
+    // escenarios grandes: 30 cuadros por segundo bastan para girar la cámara y no calientan el celular
+    if (grande) { acumulado += dt0; if (acumulado < 1 / 30) return; }
+    const dt = Math.min(grande ? acumulado : dt0, 0.1);
+    acumulado = 0;
     if (mezclador) mezclador.update(dt);
     // el piso corre como cinta hacia atrás del modelo: las personas miran hacia +Z; el Arañoide y el camión, hacia +X
     rejilla.position[eje] = (rejilla.position[eje] - velocidad * dt) % celda;

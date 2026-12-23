@@ -103,6 +103,12 @@ local SIN_CHOQUE = {
 	lamparas = true, emergencia = true, lectores = true, vidrios = true, cuarto_frio_bata = true, bata = true,
 }
 
+-- grupos que nunca proyectan sombra (pisos, techos, plafones, cuadros de luz, letreros)
+local SIN_SOMBRA = {
+	piso = true, techo = true, lineas = true, pasto = true, terreno = true, andadores = true, zoclo = true,
+	letreros = true, puertas = true, ventanas = true, fachada = true, vidrios = true,
+}
+
 local function estiloDe(nombre: string): (Estilo?, string)
 	local limpio = string.gsub(nombre, "_%d+$", "")
 	local mejor: string? = nil
@@ -140,6 +146,10 @@ function ColoresEscenario.aplicar(raiz: Instance): number
 			if SIN_CHOQUE[primero] then
 				d.CanCollide = false
 				d.CanQuery = false
+			end
+			-- menos sombras: los adornos, lo chico, el piso y el techo no proyectan sombra (traba el juego)
+			if SIN_CHOQUE[primero] or SIN_SOMBRA[primero] or d.Size.Magnitude < 8 then
+				d.CastShadow = false
 			end
 		end
 	end
