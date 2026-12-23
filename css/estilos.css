@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sin-js { padding: 2rem; text-align: center; }
 
 /* ---------- Ambiente ---------- */
-#ambiente { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#ambiente { position: fixed; inset: 0; z-index: -1; pointer-events: none; contain: strict; transform: translateZ(0); }
 .amb {
   position: absolute; inset: 0;
   background-size: cover; background-position: center;
@@ -53,8 +53,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .amb.activa { opacity: 1; }
 .amb-grano {
-  position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: absolute; inset: 0; opacity: .05;
+  background-image: url("../img/grano.png"); background-size: 128px 128px;
 }
 /* Cada ambiente es un degradado. Si la escena tiene imagen, se pone encima (ver app.js). */
 .amb[data-amb="inicio"]      { background-image: radial-gradient(ellipse at 70% 0%, #3a0d15 0%, transparent 55%), radial-gradient(ellipse at 0% 100%, #0f2236 0%, transparent 50%), linear-gradient(#0b0d10, #0b0d10); }
@@ -197,7 +197,7 @@ main { outline: none; }
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: .5rem;
   padding: .55rem max(.8rem, env(safe-area-inset-left));
-  background: rgba(8, 9, 11, .8); backdrop-filter: blur(10px);
+  background: rgba(8, 9, 11, .95);
   border-bottom: 1px solid rgba(255,255,255,.06);
 }
 .lector-barra .titulo-parte {
@@ -213,7 +213,7 @@ main { outline: none; }
 .icono-btn:hover { background: rgba(255,255,255,.07); }
 .icono-btn.encendido { color: var(--bark); border-color: rgba(61,165,255,.4); }
 .progreso { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; }
-.progreso span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--carne), #ff5a6e); transition: width .1s linear; }
+.progreso span { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--carne), #ff5a6e); will-change: transform; }
 
 .texto {
   max-width: var(--ancho-lectura); margin: 0 auto; padding: 2.5rem 1.2rem 6rem;
@@ -373,7 +373,9 @@ body.tema-claro .mini-apoyo, body.tema-claro .fin-registro { color: #5c636c; bor
 .ficha-cuerpo p { color: var(--suave); font-size: .88rem; margin: 0 0 .7rem; }
 .ficha-cuerpo .arma { font-size: .8rem; color: var(--acero); }
 .ficha-cuerpo .arma b { color: var(--texto); }
-.ficha.bloqueada .ficha-arte > *:not(.candado), .ficha.bloqueada .ficha-cuerpo { filter: blur(9px); user-select: none; }
+/* bloqueada: se oculta sin desenfoque (el desenfoque de muchas fichas a la vez trababa el celular) */
+.ficha.bloqueada .ficha-arte > *:not(.candado) { opacity: .06; user-select: none; }
+.ficha.bloqueada .ficha-cuerpo { visibility: hidden; user-select: none; }
 .ficha.bloqueada .candado {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center;
   font-size: .85rem; color: var(--texto); padding: 1rem; background: rgba(0,0,0,.35);
@@ -405,7 +407,7 @@ body.tema-claro .mini-apoyo, body.tema-claro .fin-registro { color: #5c636c; bor
   width: min(30rem, calc(100vw - 1.6rem));
   display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: .6rem;
   padding: .55rem .6rem .5rem .9rem; border-radius: 16px; row-gap: .3rem;
-  background: rgba(20, 24, 29, .94); backdrop-filter: blur(12px);
+  background: rgba(20, 24, 29, .97); 
   border: 1px solid var(--linea); box-shadow: 0 15px 40px rgba(0,0,0,.55);
 }
 .reproductor[hidden] { display: none; }
@@ -532,7 +534,7 @@ a.chip { text-decoration: none; }
   .menu { display: none; }
   .tabbar {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-    background: rgba(11,13,16,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--linea);
+    background: rgba(11,13,16,.96);  border-top: 1px solid var(--linea);
     padding: .3rem .3rem env(safe-area-inset-bottom);
   }
   .tabbar a, .tabbar .tab-mas {
@@ -597,7 +599,7 @@ a.chip { text-decoration: none; }
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; margin: 0;
     justify-content: space-around; gap: 0; overflow: visible;
     padding: .35rem .3rem max(.35rem, env(safe-area-inset-bottom));
-    background: rgba(11, 13, 16, .94); backdrop-filter: blur(12px);
+    background: rgba(11, 13, 16, .94); 
     border-top: 1px solid rgba(255,255,255,.08);
   }
   .menu a { flex: 1; text-align: center; font-size: .78rem; padding: .55rem .2rem; border-radius: 10px; }

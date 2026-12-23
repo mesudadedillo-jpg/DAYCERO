@@ -484,7 +484,7 @@
     const pedido = (montarTaller.n = (montarTaller.n || 0) + 1);
     const re = $("#visor-reintentar");
     if (re) re.onclick = () => { cont.classList.remove("error"); montarTaller(id); };
-    Promise.all([import("./taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
+    Promise.all([import("./dist/taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
       if (!document.body.contains(cont) || pedido !== montarTaller.n) return;
       // al abrir un modelo empieza quieto (reposo o motor apagado); desde ahí se eligen sus animaciones
       const inicial = m.nombres && m.nombres.reposo ? "reposo" : m.nombres && m.nombres.motor_apagado ? "motor_apagado" : m.inicial;
@@ -592,7 +592,7 @@
       progreso: (f) => { const el = $("#transf-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
       fase: (txt) => { const el = $("#transf-fase"); if (el) { el.textContent = txt; el.parentNode.classList.toggle("roja", txt !== "Sano" && txt !== "La mordida" && txt !== "Mareo"); } }
     };
-    import("./transformacion3d.js").then((mod) => {
+    import("./dist/transformacion3d.js").then((mod) => {
       if (!document.body.contains(cont)) return;
       visorTransf = mod.montar(cont, op);
       $("#transf-repetir").onclick = () => visorTransf && visorTransf.repetir();
@@ -959,17 +959,33 @@
     const barra = $("#barra-progreso");
     const texto = $("#texto");
     let pendiente = false;
+    // las medidas del texto se guardan y solo se vuelven a tomar cuando cambia de tamaño: así el
+    // desplazamiento no obliga al navegador a recalcular la página en cada cuadro
+    let geo = null;
+    const remedir = () => { geo = null; };
+    const geometria = () => {
+      if (!geo) {
+        const sy = scrollY;
+        geo = { top: texto.offsetTop, total: Math.max(1, texto.offsetHeight - innerHeight),
+          tops: marcas.map((m) => (m.el ? m.el.getBoundingClientRect().top + sy : null)) };
+      }
+      return geo;
+    };
     const medir = () => {
       pendiente = false;
-      const total = texto.offsetHeight - innerHeight;
-      const r = Math.min(1, Math.max(0, (scrollY - texto.offsetTop) / Math.max(1, total)));
-      barra.style.width = r * 100 + "%";
+      const g = geometria();
+      const r = Math.min(1, Math.max(0, (scrollY - g.top) / g.total));
+      barra.style.transform = `scaleX(${r})`;
       estado.posiciones[id] = Math.round(r * 1000) / 1000;
       if (r > 0.94 && !estado.leidos.has(id)) { estado.leidos.add(id); }
       let actual = inicial || null;
-      for (const m of marcas) if (m.el && m.el.getBoundingClientRect().top < innerHeight * 0.55) actual = m;
+      const linea = scrollY + innerHeight * 0.55;
+      for (let k = 0; k < marcas.length; k++) if (g.tops[k] !== null && g.tops[k] < linea) actual = marcas[k];
       if (actual) activar(actual);
     };
+    const vigiaTexto = new ResizeObserver(remedir);
+    vigiaTexto.observe(texto);
+    addEventListener("resize", remedir);
     const alDesplazar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(medir); } };
     const alGuardar = () => guardarTodo();
     addEventListener("scroll", alDesplazar, { passive: true });
@@ -1061,6 +1077,8 @@
 
     limpiarLector = () => {
       removeEventListener("scroll", alDesplazar);
+      removeEventListener("resize", remedir);
+      vigiaTexto.disconnect();
       removeEventListener("pagehide", alGuardar);
       removeEventListener("keydown", alTeclado);
       clearInterval(guardarCada);
@@ -1122,7 +1140,7 @@
         <p class="lugar-texto">${esc(m.texto || "")}</p>`;
       document.body.appendChild(hoja);
       const cont = hoja.querySelector(".lugar-visor");
-      import("./taller3d.js").then((mod) => {
+      import("./dist/taller3d.js").then((mod) => {
         if (!hoja || hoja.dataset.id !== id) return;
         visor = mod.montar(cont, {
           archivo: m.archivo, inicial: m.inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,

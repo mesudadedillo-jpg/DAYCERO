@@ -21,11 +21,11 @@ export function montar(cont, op) {
   const lienzo = cont.querySelector("canvas");
   const movil = Math.min(screen.width, screen.height) < 700;
   const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil, alpha: true, powerPreference: "high-performance" });
-  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.5 : 2));
+  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.25 : 2));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.type = movil ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // la sombra suave cuesta mucho en celular
 
   const escena = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r);
@@ -70,6 +70,10 @@ export function montar(cont, op) {
   const obs = new ResizeObserver(ajustar);
   obs.observe(cont);
   ajustar();
+  // si el visor no se ve (se bajó la página o cambió de pestaña) no se dibuja nada
+  let enPantalla = true;
+  const vista = new IntersectionObserver((e) => { enPantalla = e[0].isIntersecting; });
+  vista.observe(cont);
 
   const cargador = new GLTFLoader();
   cargador.setMeshoptDecoder(MeshoptDecoder);
@@ -110,7 +114,7 @@ export function montar(cont, op) {
       grande = Math.max(tamTotal.x, tamTotal.z) > 12;
       sol.castShadow = !grande;
       piso.visible = !grande;
-      r.setPixelRatio(Math.min(devicePixelRatio, grande ? (movil ? 1 : 1.25) : (movil ? 1.5 : 2)));
+      r.setPixelRatio(Math.min(devicePixelRatio, grande ? (movil ? 1 : 1.25) : (movil ? 1.25 : 2)));
       ajustar();
       m.traverse((x) => {
         if (!x.isMesh) return;
@@ -161,9 +165,10 @@ export function montar(cont, op) {
 
   r.setAnimationLoop(() => {
     const dt0 = reloj.getDelta();
-    // escenarios grandes: 30 cuadros por segundo bastan para girar la cámara y no calientan el celular
-    if (grande) { acumulado += dt0; if (acumulado < 1 / 30) return; }
-    const dt = Math.min(grande ? acumulado : dt0, 0.1);
+    if (!enPantalla || document.hidden) return;
+    // escenarios grandes (y todo en celular): 30 cuadros por segundo bastan y no calientan el teléfono
+    if (grande || movil) { acumulado += dt0; if (acumulado < 1 / 30) return; }
+    const dt = Math.min(grande || movil ? acumulado : dt0, 0.1);
     acumulado = 0;
     if (mezclador) mezclador.update(dt);
     // el piso corre como cinta hacia atrás del modelo: las personas miran hacia +Z; el Arañoide y el camión, hacia +X
@@ -187,6 +192,7 @@ export function montar(cont, op) {
       turno++;
       r.setAnimationLoop(null);
       obs.disconnect();
+      vista.disconnect();
       ctl.dispose();
       quitarModelo();
       pm.dispose();

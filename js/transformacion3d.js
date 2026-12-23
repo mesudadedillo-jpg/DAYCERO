@@ -28,11 +28,11 @@ export function montar(cont, op) {
   const lienzo = cont.querySelector("canvas");
   const movil = Math.min(screen.width, screen.height) < 700;
   const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil, alpha: true, powerPreference: "high-performance" });
-  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.5 : 2));
+  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.25 : 2));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.type = movil ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
   const escena = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r);
@@ -71,6 +71,9 @@ export function montar(cont, op) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   }
+  let enPantalla = true, acumulado = 0;
+  const vista = new IntersectionObserver((e) => { enPantalla = e[0].isIntersecting; });
+  vista.observe(cont);
   const obs = new ResizeObserver(ajustar);
   obs.observe(cont);
   ajustar();
@@ -189,7 +192,12 @@ export function montar(cont, op) {
   }
 
   r.setAnimationLoop(() => {
-    const dt = Math.min(reloj.getDelta(), 0.1);
+    const dt0 = reloj.getDelta();
+    if (!enPantalla || document.hidden) return;
+    // en celular, 30 cuadros por segundo
+    if (movil) { acumulado += dt0; if (acumulado < 1 / 30) return; }
+    const dt = Math.min(movil ? acumulado : dt0, 0.1);
+    acumulado = 0;
     if (H) H.mix.update(dt);
     if (I) I.mix.update(dt);
     t += dt;
@@ -216,6 +224,7 @@ export function montar(cont, op) {
       vivo = false; turno++;
       r.setAnimationLoop(null);
       obs.disconnect();
+      vista.disconnect();
       ctl.dispose();
       quitar();
       pm.dispose();
