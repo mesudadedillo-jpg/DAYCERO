@@ -1442,7 +1442,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Grito",
 "ataque_2": "Mordida",
-"especial": "Llamar «¡ayuda!»"
+"especial": "Llamar «¡ayuda!»",
+"despertar": "Despertar"
 },
 "ficha": [
 [
@@ -1622,6 +1623,39 @@ window.DC_MODELOS3D = [
 ]
 ],
 "texto": "Más bajo que los demás. No persigue el ruido. Cuenta con los dedos de la mano derecha, uno por uno, y los demás obedecen."
+},
+{
+"id": "eco_antes",
+"familia": "eco_antes",
+"grupo": "antes",
+"nombre": "Antes del Eco",
+"version": "La voz de muchacho",
+"aparece": "1.8",
+"archivo": "modelos/personajes/eco_antes.glb",
+"inicial": "reposo",
+"zoom": 1.55,
+"velocidades": {
+"caminar": 1.0,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"contagio": "Contagio"
+},
+"ficha": [
+[
+"Antes de ser",
+"Eco"
+],
+[
+"Fuente",
+"Reconstrucción de BARK"
+]
+],
+"texto": "Nadie lo reconoció. Por la voz que repite, creemos que era un muchacho bajito, de mochila negra, de los que andaban por los talleres ese sábado. Lo que copia ahora quizá fue lo último que oyó.",
+"infectado": "eco"
 },
 {
 "id": "corredor_antes",
