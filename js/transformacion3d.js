@@ -7,6 +7,7 @@
    ========================================================== */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { descargarModelo, ponerVista } from "./rutas3d.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -82,7 +83,7 @@ export function montar(cont, op) {
   cargador.setMeshoptDecoder(MeshoptDecoder);
   function descargar(url, prog) {
     if (cache.has(url)) return cache.get(url);
-    const p = new Promise((ok, mal) => cargador.load(url, ok, (ev) => { if (ev.total) prog(ev.loaded / ev.total); }, mal));
+    const p = descargarModelo(cargador, url, prog);
     cache.set(url, p);
     p.catch(() => cache.delete(url));
     if (cache.size > 6) cache.delete(cache.keys().next().value);
@@ -171,6 +172,7 @@ export function montar(cont, op) {
     opActual = o;
     const mio = ++turno;
     cont.classList.remove("cargado", "error", "destello");
+    ponerVista(cont, o.humano);
     const pr = [0, 0];
     const avisar = () => o.progreso && o.progreso((pr[0] + pr[1]) / 2);
     avisar();

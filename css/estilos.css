@@ -493,6 +493,13 @@ a.chip { text-decoration: none; }
 .visor-carga { grid-auto-flow: column; gap: .6rem; place-content: center; }
 .visor-error { display: none; color: var(--carne); }
 .visor3d.cargado .visor-carga { display: none; }
+/* imagen fija del modelo mientras el 3D descarga */
+.visor3d.con-vista::before {
+  content: ""; position: absolute; inset: 6% 8% 14%; pointer-events: none;
+  background: var(--vista) center / contain no-repeat; opacity: .9; transition: opacity .35s;
+}
+.visor3d.con-vista.cargado::before, .visor3d.con-vista.error::before { opacity: 0; }
+.visor3d.con-vista .visor-carga { place-content: end center; padding-bottom: 2.2rem; }
 .visor3d.error .visor-carga { display: none; }
 .visor3d.error .visor-error { display: grid; background: rgba(10,12,16,.55); }
 .visor-error .boton { pointer-events: auto; }

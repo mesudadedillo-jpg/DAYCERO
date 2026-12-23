@@ -484,6 +484,8 @@
     const pedido = (montarTaller.n = (montarTaller.n || 0) + 1);
     const re = $("#visor-reintentar");
     if (re) re.onclick = () => { cont.classList.remove("error"); montarTaller(id); };
+    // imagen fija y descarga del modelo desde ya, sin esperar al código 3D
+    if (!m.secreto) import("./rutas3d.js").then((r) => { if (pedido !== montarTaller.n) return; r.ponerVista(cont, m.archivo); r.precargar(m.archivo); }).catch(() => {});
     Promise.all([import("./dist/taller3d.js"), m.secreto ? urlSellada(id) : m.archivo]).then(([mod, archivo]) => {
       if (!document.body.contains(cont) || pedido !== montarTaller.n) return;
       // al abrir un modelo empieza quieto (reposo o motor apagado); desde ahí se eligen sus animaciones
@@ -592,6 +594,7 @@
       progreso: (f) => { const el = $("#transf-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
       fase: (txt) => { const el = $("#transf-fase"); if (el) { el.textContent = txt; el.parentNode.classList.toggle("roja", txt !== "Sano" && txt !== "La mordida" && txt !== "Mareo"); } }
     };
+    import("./rutas3d.js").then((r) => { r.ponerVista(cont, op.humano); r.precargar(op.humano); r.precargar(op.infectado); }).catch(() => {});
     import("./dist/transformacion3d.js").then((mod) => {
       if (!document.body.contains(cont)) return;
       visorTransf = mod.montar(cont, op);
@@ -1140,6 +1143,7 @@
         <p class="lugar-texto">${esc(m.texto || "")}</p>`;
       document.body.appendChild(hoja);
       const cont = hoja.querySelector(".lugar-visor");
+      import("./rutas3d.js").then((r) => { r.ponerVista(cont, m.archivo); r.precargar(m.archivo); }).catch(() => {});
       import("./dist/taller3d.js").then((mod) => {
         if (!hoja || hoja.dataset.id !== id) return;
         visor = mod.montar(cont, {

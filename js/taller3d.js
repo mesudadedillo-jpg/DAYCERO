@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { descargarModelo, ponerVista } from "./rutas3d.js";
 
 // la descompresión de las mallas va en hilos aparte: la página no se traba mientras carga un modelo
 try { if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))); } catch (e) { /* sin hilos */ }
@@ -80,11 +81,8 @@ export function montar(cont, op) {
 
   function descargar(url, progreso) {
     if (cache.has(url)) return cache.get(url);
-    // con mala señal una descarga se puede cortar: se reintenta dos veces antes de dar error
-    const prog = (ev) => { if (ev.total) progreso(ev.loaded / ev.total); };
-    const intento = (quedan) => new Promise((ok, mal) => cargador.load(url, ok, prog, mal))
-      .catch((e) => quedan > 0 ? new Promise((r) => setTimeout(r, 1500)).then(() => intento(quedan - 1)) : Promise.reject(e));
-    const p = intento(2);
+    // en celular baja la versión ligera; con mala señal se reintenta antes de dar error
+    const p = descargarModelo(cargador, url, progreso);
     cache.set(url, p);
     p.catch(() => cache.delete(url));
     if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
@@ -103,6 +101,7 @@ export function montar(cont, op) {
     const mio = ++turno;
     eje = o.avance === "x" ? "x" : "z";
     cont.classList.remove("cargado", "error");
+    ponerVista(cont, o.archivo);
     o.progreso && o.progreso(0);
     descargar(o.archivo, (f) => { if (mio === turno && o.progreso) o.progreso(f); }).then(async (gltf) => {
       if (!vivo || mio !== turno) return;
