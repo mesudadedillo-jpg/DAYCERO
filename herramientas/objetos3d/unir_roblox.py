@@ -48,6 +48,25 @@ for n in CLASES:
             if q != o: bpy.data.objects.remove(q)
         except ReferenceError: pass
     t = len(o.data.polygons)
+    if t > LIM:      # primero se van las piezas más chicas (tornillos, remaches): de lejos no se notan y así la carcasa queda intacta
+        import bmesh
+        b = bmesh.new(); b.from_mesh(o.data); vistos = set(); islas = []; lugar = {}
+        for v in b.verts: lugar.setdefault(tuple(round(c, 5) for c in v.co), []).append(v)      # el glb parte los vértices en cada costura: se siguen por posición
+        for v0 in b.verts:
+            if v0 in vistos: continue
+            pila = [v0]; vistos.add(v0); isla = []
+            while pila:
+                v = pila.pop(); isla.append(v)
+                for w_ in [e.other_vert(v) for e in v.link_edges]+lugar[tuple(round(c, 5) for c in v.co)]:
+                    if w_ not in vistos: vistos.add(w_); pila.append(w_)
+            d_ = max(max(v.co[k] for v in isla)-min(v.co[k] for v in isla) for k in range(3)); islas.append((d_, isla, len({f for v in isla for f in v.link_faces})))
+        tope = max(o.dimensions)*.022; q = t; fuera = []
+        for d_, isla, nf in sorted(islas, key=lambda i: i[0]):
+            if q <= LIM or d_ > tope: break
+            fuera += isla; q -= nf
+        bmesh.ops.delete(b, geom=fuera, context='VERTS'); bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=2e-5)      # soldado, para que al reducir no se abran grietas en las costuras
+        for f in b.faces: f.smooth = True
+        b.to_mesh(o.data); b.free(); o.data.set_sharp_from_angle(angle=.66); print('  piezas chicas fuera:', t-q); t = len(o.data.polygons)
     if t > LIM: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = LIM/t; bpy.ops.object.modifier_apply(modifier='d')
     o.name = n; o.data.name = n; o.data.materials.clear(); m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
     for k, ent in (('color', 'Base Color'), ('rugosidad', 'Roughness'), ('metal', 'Metallic'), ('normal', None)):
