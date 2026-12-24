@@ -3,7 +3,7 @@
 window.DC_LUGARES = [
   { modelo: "salon_503", patrones: ["salón 503", "del 503", "el 503"] },
   { modelo: "salon_407", patrones: ["el 407", "del 407", "al 407"] },
-  { modelo: "pasillo", patrones: ["pasillo del quinto piso", "casilleros grises"] },
+  { modelo: "pasillo", patrones: ["pasillo del quinto piso", "casilleros azules"] },
   { modelo: "cuarto_zet", patrones: ["cuarto de limpieza"] },
   { modelo: "bano_tercero", patrones: ["baño del tercero"] },
   { modelo: "pasillo_labs", patrones: ["pasillo de los laboratorios", "laboratorios de investigación"] },
