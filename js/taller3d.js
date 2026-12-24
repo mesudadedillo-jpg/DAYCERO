@@ -156,6 +156,10 @@ export function montar(cont, op) {
     rejilla.position.set(0, 0, 0);
     cam.position.set(c.x + d * 0.75, c.y + d * (o.alto || 0.42), c.z + d * 0.8);
     ctl.target.copy(c);
+    // escenarios grandes: el corte lejano alcanza a todo el campus y el cercano se aleja para que las manchas y rayas del piso no parpadeen
+    cam.near = Math.max(0.1, Math.min(d * 0.008, 1.5));
+    cam.far = Math.max(300, d * 4);
+    cam.updateProjectionMatrix();
     ctl.minDistance = d * 0.25;
     ctl.maxDistance = d * 3;
     ctl.autoRotate = true;

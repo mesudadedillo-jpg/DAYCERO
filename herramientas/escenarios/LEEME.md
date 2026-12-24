@@ -1,37 +1,50 @@
 # Escenarios (página y Roblox)
 
-Los escenarios del Taller 3D y del juego de Roblox salen de aquí, del mismo código, para que sean iguales en los dos.
+Los 19 escenarios de `modelos/mapa/` salen de aquí, del mismo código, para que la página, el celular y Roblox sean iguales.
+Se rehicieron en diciembre de 2026: semi-realistas, con las medidas del brief, textura y desgaste en todo, bordes
+biselados, muebles con detalle y luz de sábado nublado ya calculada dentro del modelo.
 
-Requisitos: Python 3.13 con Blender como módulo (`pip install bpy`) y, para comprimir, `npm i @gltf-transform/cli`.
+Requisitos: Python 3.13 con Blender como módulo (`pip install bpy numpy pillow`) y Node con
+`npm i @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer sharp three@0.170`.
 
-- `base.py` — materiales (los mismos nombres que usan los mapas que ya estaban), cajas, cilindros, textos, cuartos
-  con puertas y ventanas, piezas animadas (`suelto` + `animar_objeto`) y la exportación: GLB con animaciones para la
-  página y FBX para Roblox. Las mallas se juntan por grupo y material y se llaman `grupo_material`; el grupo `techo`
-  se puede esconder en el visor. Para Roblox, las mallas de más de 18 000 triángulos se parten en franjas.
-- `escenarios.py` — los seis escenarios del capítulo 1, con las medidas y detalles del libro: laboratorio, talleres,
-  cafetería, estacionamiento, escaleras y biblioteca.
-- `construir_escenarios.py [ids]` — los arma y exporta a `/home/claude/out/escenarios/{web,roblox}` (cambia la carpeta
-  con `SALIDA=`) y deja `fichas.json` con lo que va al catálogo.
-- `glb_a_fbx.py entrada.glb salida.fbx` — pasa a FBX los mapas viejos (salón 503, pasillo, fuente, estadio). El GLB de
-  la página viene con meshopt: primero hay que quitárselo (`gltf-transform` con el decodificador de meshopt).
-- `previa.py entrada.glb salida.png [techo]` — foto de control.
-- `catalogo.py` — agrega a `datos/modelos3d.js` los escenarios, las versiones humanas de los infectados («Antes de la
-  infección», con su texto «así creemos que era») y el nombre de la animación `despertar`.
+## Archivos
+- `texturas.py`: 28 texturas repetibles hechas por código (color, relieve y brillo). Las «neutras» son casi blancas y
+  toman el color del material: así una sola imagen sirve para plásticos, metales pintados y telas de todos los colores.
+- `base.py`: materiales (`MATS`) y el lápiz: `caja` (con bisel), `bloque_redondo`, `cilindro`, `torno`, `tubo`, `hoja`,
+  `extrusion`, `rotulo`, `sombra`; `pieza` dibuja una vez lo que se repite (butacas, casilleros, coches) y `suelto` hace lo
+  que se mueve. Todo en metros, Z hacia arriba, el frente mira a -Y.
+- `rotulos.py`: letreros, hojas, pizarrones, pantallas, sangre (media, sin gore), mugre, grietas y hojarasca.
+- `kit.py`: muebles y piezas sueltas. `lugares.py`: salones, pasillo del quinto, cuarto de Zet y baño. `interiores.py`:
+  laboratorios, vestíbulo, escaleras, biblioteca y cafetería. `exteriores.py`: edificio, quinto piso, explanada,
+  talleres, gimnasio, estacionamiento, entrada del estadio y campus.
+- `catalogo_mapa.py`: qué función arma cada id. `vistas.py`: zoom, altura de cámara y grupos que se esconden en la página.
+- `luz.py`: calcula con Cycles la luz de cada vértice y la sombra de contacto de los pisos.
+- `glb.py`: escribe el GLB de la página, el de celular y el FBX (mallas de 18 000 triángulos como máximo).
+- `LUGARES_DEL_LIBRO.md`: lo que dice el libro de cada lugar. El brief de diseño manda si algo se contradice.
 
-Comprimir para la página: `gltf-transform dedup` y luego `gltf-transform meshopt`.
+## Construir
+    SALIDA=/carpeta MUESTRAS=24 HILOS=2 python construir.py salon_503 web fbx movil
+    node comprimir.mjs /carpeta/web/salon_503.glb modelos/mapa/salon_503.glb
+    node ligero.mjs /carpeta/movil/salon_503.glb modelos/movil/mapa/salon_503.glb
+    node juntar.mjs modelos/mapa/salon_503.glb modelos/movil/mapa/salon_503.glb      # 12 % menos de peso
+    node validar.mjs modelos/mapa/salon_503.glb          # norma glTF y que three.js lo abra
+    python foto.py modelo_sin_meshopt.glb foto.png techo,lamparas .85 1200 900 .62       # como lo ve el visor
+    TRANSP=1 python foto.py … img.png techo,lamparas .85 840 680 .62     # imagen de 420 x 340 (se reduce a la mitad)
 
-En Roblox: importa cada FBX con el 3D Importer dentro de una carpeta `Workspace.Escenarios` y deja el ModuleScript
-`ColoresEscenario` y el Script `Colorear_Escenarios` del paquete: le ponen a cada pieza el color y el material de la
-página según el final de su nombre.
+`desarmar.mjs entrada.glb salida.glb` quita meshopt y las copias de GPU para abrir el modelo en Blender.
+Al terminar: pasar `vistas.py` a `datos/modelos3d.js` (`python catalogo.py`), subir `VERSION` en `js/rutas3d.js` y correr
+`herramientas/web/empaquetar_visores.sh`.
 
-## Lugares del libro y campus (diciembre 2026)
-- `texturas.py`: texturas repetibles hechas por código (loseta, concreto, ladrillo, madera, lámina, pasto…), con mapa
-  de relieve. `base.py` las aplica con UV en caja (la textura mide lo mismo en metros en todas las piezas).
-- `kit.py`: muebles y piezas (butaca, casillero, puerta de salón, ventanal, lámpara, extintor, árbol, auto…).
-- `lugares.py`: el 503, el 407, el pasillo del quinto, el cuarto de Zet, el baño del tercero, el pasillo de
-  laboratorios y el vestíbulo. `edificio.py`: el edificio de 5 plantas (escaleras de 21 escalones por piso, 8 salones
-  por piso, elevador, fachada y azotea). `exterior.py`: explanada, talleres a −3 m, gimnasio y estacionamiento.
-- `construir_lugares.py web|roblox [ids]`: GLB para la página (out/lugares/web + fichas_lugares.json) y FBX para
-  Roblox (lugares sueltos y el campus por piezas, con campus.json para `roblox_ArmarCampus.lua`).
-- Después: comprimir (dedup, resize 1024, webp 80, meshopt) a `modelos/mapa/` y correr `catalogo.py`.
-- Los lugares que se pueden tocar al leer están en `datos/lugares.js` (patrón de texto -> id del Taller 3D).
+## Reglas que la página necesita
+- Las mallas se llaman `grupo_material`. El visor esconde por el principio del nombre: `techo…` y `lamparas…`.
+- Animaciones: escaleras `abrir`, laboratorio `golpes`, salon_503 `abrir`, talleres `cortina`.
+- Los muros de los cuartos solo tienen la cara de adentro, para que no tapen el interior al girar.
+- En celular todo lo que no se esconde va en un solo grupo (`escena_…`) para dibujar menos veces.
+
+## Roblox
+Importa cada FBX con el 3D Importer dentro de `Workspace.Escenarios`. Las texturas van dentro del FBX. El ModuleScript
+`roblox_ColoresEscenario.lua` pone el material de Roblox, y quita choque y sombra a los adornos según el nombre de la pieza;
+`python colores_roblox.py` rehace su tabla. A los muros se les puede activar `DoubleSided` en Propiedades.
+El `campus` es la vista completa por fuera; `edificio` es la fachada con la azotea y los interiores van en sus propios archivos.
+
+`anterior/` guarda el generador que había antes de diciembre de 2026 (de ahí salió el campus por piezas de `roblox_ArmarCampus.lua`).

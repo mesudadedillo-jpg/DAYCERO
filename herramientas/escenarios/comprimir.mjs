@@ -1,0 +1,5 @@
+// comprime el GLB del generador para la página: ordena, cuantiza y aplica meshopt (las texturas ya vienen en webp)
+import { NodeIO } from "@gltf-transform/core"; import { ALL_EXTENSIONS } from "@gltf-transform/extensions"; import { dedup, meshopt } from "@gltf-transform/functions"; import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer"; import { Logger } from "@gltf-transform/core"; import fs from "node:fs";
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
+const [ent, sal] = process.argv.slice(2); const d = await io.read(ent); d.setLogger(new Logger(Logger.Verbosity.ERROR)); await d.transform(meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 16, quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 12 })); await io.write(sal, d);
+console.log(sal.split("/").slice(-1)[0], (fs.statSync(ent).size / 1024).toFixed(0), "->", (fs.statSync(sal).size / 1024).toFixed(0), "KB");

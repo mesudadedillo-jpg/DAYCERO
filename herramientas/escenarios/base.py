@@ -1,346 +1,423 @@
-"""Piezas básicas para armar escenarios con Blender (bpy): cajas, cilindros y textos, agrupados por material.
+"""Motor de los escenarios: piezas con bordes biselados, texturas, piezas repetidas y rótulos.
 
-Cada pieza se apunta en un grupo (piso, muros, techo, muebles…). Al final cada grupo se une en una malla por
-material y se llama «grupo_material», igual que las piezas del mapa que ya están en la página. El grupo «techo»
-lo esconde el visor para ver desde arriba. Las partes que se animan (puertas, cortinas, rejas) quedan sueltas.
-Medidas en metros, Z hacia arriba, el frente del escenario mira hacia -Y.
+Se dibuja en metros, Z hacia arriba, el frente mira hacia -Y. Cada pieza va a un grupo (piso, muros, techo, muebles…) y
+a un material; al final hay una malla por grupo y material llamada «grupo_material» (el visor esconde «techo…» y
+«lamparas…» por ese nombre). Las piezas repetidas (butacas, casilleros, coches) se modelan una vez con `pieza` y se
+guardan como copias, así el detalle no pesa. Aquí no se usa Blender: solo se arman los triángulos (ver luz.py y glb.py).
 """
-import math, os
-import bpy, bmesh
+import math, random, zlib
+import numpy as np
 import texturas
-from mathutils import Vector, Euler, Matrix
 
-# material: (color RGB 0..1, rugosidad, metal, transparencia, emisión)
+RAD = math.pi/180
+
+
+def hexa(h):
+    return tuple(int(h[i:i + 2], 16)/255 for i in (0, 2, 4))
+
+
+class Mat:
+    """color sRGB; rug = rugosidad media; tex = textura (None: sin imagen); neutra: la textura es casi blanca y pinta el color."""
+    def __init__(s, color="ffffff", rug=None, metal=0.0, alfa=1.0, emi=0.0, tex=None, veta=False, doble=False, mascara=False):
+        s.color = hexa(color) if isinstance(color, str) else color
+        s.rug, s.metal, s.alfa, s.emi, s.tex, s.veta, s.doble, s.mascara = rug, metal, alfa, emi, tex, veta, doble, mascara
+
+
+def P(c, rug=.45): return Mat(c, rug, tex="neutro_plastico")
+def T(c): return Mat(c, .95, tex="neutro_tela")
+def PM(c, rug=.45): return Mat(c, rug, .15, tex="neutro_pintado")
+def ME(c, rug=.32): return Mat(c, rug, .9, tex="neutro_metal")
+
+
 MATS = {
-    "loseta": ((0.62, 0.62, 0.6), 0.55, 0, 1, 0), "loseta_oscura": ((0.33, 0.34, 0.35), 0.6, 0, 1, 0),
-    "pared": ((0.78, 0.77, 0.72), 0.9, 0, 1, 0), "pared_gris": ((0.55, 0.57, 0.58), 0.85, 0, 1, 0),
-    "zoclo": ((0.22, 0.28, 0.34), 0.6, 0, 1, 0), "concreto": ((0.5, 0.5, 0.48), 0.95, 0, 1, 0),
-    "concreto_oscuro": ((0.3, 0.3, 0.29), 0.95, 0, 1, 0), "asfalto": ((0.12, 0.12, 0.13), 0.95, 0, 1, 0),
-    "pintura_blanca": ((0.85, 0.85, 0.82), 0.7, 0, 1, 0), "pintura_amarilla": ((0.85, 0.65, 0.1), 0.7, 0, 1, 0),
-    "techo": ((0.7, 0.7, 0.68), 0.9, 0, 1, 0), "luz": ((1.0, 0.98, 0.92), 0.4, 0, 1, 3.0),
-    "lamina": ((0.52, 0.54, 0.56), 0.45, 0.8, 1, 0), "lamina_oxido": ((0.42, 0.27, 0.17), 0.8, 0.4, 1, 0),
-    "acero": ((0.6, 0.62, 0.64), 0.35, 1.0, 1, 0), "fierro": ((0.05, 0.05, 0.06), 0.5, 0.8, 1, 0),
-    "aluminio": ((0.75, 0.76, 0.78), 0.3, 1.0, 1, 0), "cromo": ((0.85, 0.85, 0.87), 0.15, 1.0, 1, 0),
-    "vidrio": ((0.6, 0.75, 0.8), 0.05, 0, 0.3, 0), "vidrio_esmerilado": ((0.85, 0.9, 0.92), 0.4, 0, 0.6, 0),
-    "madera": ((0.45, 0.29, 0.16), 0.7, 0, 1, 0), "madera_clara": ((0.72, 0.55, 0.36), 0.7, 0, 1, 0),
-    "negro": ((0.03, 0.03, 0.035), 0.5, 0, 1, 0), "cubierta_negra": ((0.02, 0.02, 0.025), 0.25, 0, 1, 0),
-    "plastico_blanco": ((0.88, 0.88, 0.86), 0.5, 0, 1, 0), "plastico_gris": ((0.4, 0.41, 0.43), 0.55, 0, 1, 0),
-    "plastico_rojo": ((0.65, 0.08, 0.07), 0.5, 0, 1, 0), "plastico_azul": ((0.1, 0.25, 0.55), 0.5, 0, 1, 0),
-    "plastico_verde": ((0.12, 0.38, 0.18), 0.6, 0, 1, 0), "plastico_naranja": ((0.9, 0.4, 0.07), 0.5, 0, 1, 0),
-    "goma": ((0.06, 0.06, 0.06), 0.85, 0, 1, 0), "tela_blanca": ((0.9, 0.9, 0.88), 0.95, 0, 1, 0),
-    "tela_azul": ((0.18, 0.25, 0.42), 0.95, 0, 1, 0), "papel": ((0.92, 0.9, 0.84), 0.95, 0, 1, 0),
-    "pasto": ((0.24, 0.34, 0.15), 0.95, 0, 1, 0), "tierra": ((0.33, 0.26, 0.18), 0.95, 0, 1, 0),
-    "sangre": ((0.3, 0.02, 0.03), 0.3, 0, 1, 0), "biomasa": ((0.12, 0.04, 0.05), 0.35, 0, 1, 0),
-    "pantalla": ((0.05, 0.12, 0.16), 0.2, 0, 1, 0.4), "aceite": ((0.04, 0.035, 0.03), 0.15, 0, 1, 0),
+    # pisos, muros y techos
+    **{k: Mat(tex=k) for k in ("loseta", "loseta_oscura", "adoquin", "concreto", "concreto_oscuro", "asfalto", "duela", "madera_piso", "pared", "paneles",
+                                "ladrillo", "block_rojo", "azulejo", "plafon", "pasto", "tierra", "corteza", "corcho")},
+    "madera": Mat(tex="madera", veta=True), "madera_clara": Mat(tex="melamina", veta=True),
+    "lamina": Mat(tex="lamina", metal=.55), "lamina_oxido": Mat(tex="lamina_oxido", metal=.35),
+    "techo": Mat(tex="plafon"), "pared_gris": Mat(tex="paneles"), "pared_azul": Mat("9fb4c8", tex="pared"),
+    "fachada": Mat("fff8e2", tex="pared"), "pared_verde": Mat("cfdccb", tex="pared"),
+    "zoclo": P("4a5560", .55), "corte": Mat("2b3036", .9), "azotea": Mat("c9745c", tex="concreto"), "vidrio_oscuro": Mat("2a343b", .10, .0), "persiana": P("cfc8b6", .7), "malla": Mat("ffffff", .6, .3, .99, tex="malla", doble=True), "pared_talleres": Mat("d9a79a", tex="pared"),
+    "pintura_blanca": P("e9e8e2", .7), "pintura_amarilla": P("dca92a", .7), "pintura_roja": P("a8322a", .7),
+    # metales
+    "acero": ME("b9bdc1", .34), "aluminio": ME("c9ccce", .38), "cromo": ME("dfe2e5", .16), "fierro": Mat("2c2d30", .5, .5, tex="neutro_pintado"),
+    "oxido": Mat("6b4a35", .85, .3, tex="neutro_pintado"), "metal_casillero": PM("6d8fb3"), "metal_gris": PM("8d969c"), "metal_verde": PM("3f6b4c"), "metal_mampara": PM("86a39b"),
+    "metal_blanco": PM("d9dcda"), "metal_rojo": PM("a3271f"), "metal_amarillo": PM("d9a520"), "metal_azul": PM("2f5b8f"), "metal_negro": PM("26282b"), "pintura_auto": PM("ffffff"),
+    # plásticos, tela, papel
+    "negro": P("202124", .5), "cubierta_negra": P("232528", .28), "plastico_blanco": P("e6e6e1"), "plastico_gris": P("7d8286"), "plastico_rojo": P("b3261e"),
+    "plastico_azul": P("2b5da1"), "plastico_verde": P("2f7a45"), "plastico_naranja": P("e07a1f"), "plastico_amarillo": P("e8b423"), "plastico_beige": P("d2c8ae"),
+    "butaca_amarilla": P("e3ae27", .42), "goma": P("2b2b2c", .9), "ceramica": P("eef0ee", .12), "carton": P("b08a5c", .95), "papel": P("eeeae0", .95), "yeso": P("e4e1d8", .9),
+    "tela_blanca": T("e9e8e4"), "tela_azul": T("33507e"), "tela_roja": T("8e2323"), "tela_negra": T("2a2a2e"), "tela_gris": T("70757b"), "tela_naranja": T("e0701c"), "tela_verde": T("4d6b45"),
+    **{f"libro{i}": P(c, .7) for i, c in enumerate(("8a2f2c", "2c4a7c", "3c6b48", "b98f35", "5c3a63", "c9c2ae", "2b2d33"))},
+    # vidrio, luz y otros
+    "vidrio": Mat("a9c3cc", .06, 0, .20), "vidrio_esmerilado": Mat("dfe8ea", .5, 0, .72), "vidrio_auto": Mat("23303a", .08, 0, .82), "espejo": Mat("c3cdd2", .06, .95),
+    "luz": Mat("fff6e2", .5, 0, 1, 1.0), "luz_apagada": P("cfd2d0", .4), "verde_salida": Mat("38d66b", .4, 0, 1, .9), "rojo_luz": Mat("ff3a26", .4, 0, 1, .9), "azul_luz": Mat("4aa8ff", .4, 0, 1, .9),
+    "luz_verde": Mat("8dffb0", .5, 0, 1, .9), "oscuro": Mat("0a0b0d", 1.0), "follaje": Mat(tex="hojas", rug=.8, mascara=True, doble=True),
+    "hojarasca": Mat(rug=.9, tex="@calcas", alfa=.99), "rotulos": Mat(rug=.6, tex="@rotulos"), "pantallas": Mat(rug=.25, tex="@rotulos", emi=.55),
+    "calcas": Mat(rug=.95, tex="@calcas", alfa=.99), "sangre": Mat(rug=.6, tex="@calcas", alfa=.99), "sombra": Mat("000000", 1.0, tex="@sombra", alfa=.99),
+    "liquido_verde": Mat("7fd08a", .1, 0, .7), "liquido_azul": Mat("4f9be0", .1, 0, .75), "liquido_ambar": Mat("d79a3a", .1, 0, .75),
 }
-MATS.update({
-    "ladrillo": ((1, 1, 1), 0.9, 0, 1, 0), "azulejo": ((1, 1, 1), 0.3, 0, 1, 0),
-    "metal_casillero": ((1, 1, 1), 0.45, 0.6, 1, 0), "pared_azul": ((1, 1, 1), 0.85, 0, 1, 0),
-    "plastico_amarillo": ((0.85, 0.65, 0.1), 0.5, 0, 1, 0), "tela_roja": ((0.45, 0.06, 0.06), 0.95, 0, 1, 0),
-    "carton": ((0.55, 0.42, 0.27), 0.95, 0, 1, 0), "piel_maniqui": ((0.8, 0.7, 0.6), 0.6, 0, 1, 0),
-    "verde_salida": ((0.05, 0.6, 0.15), 0.4, 0, 1, 2.0), "rojo_luz": ((0.9, 0.05, 0.02), 0.4, 0, 1, 2.0),
-    "follaje": ((0.16, 0.28, 0.12), 0.9, 0, 1, 0),
-    "corcho": ((0.6, 0.42, 0.25), 0.95, 0, 1, 0), "pizarron": ((0.9, 0.91, 0.92), 0.15, 0, 1, 0),
-    "pizarron_verde": ((0.1, 0.22, 0.16), 0.8, 0, 1, 0), "plastico_beige": ((0.78, 0.74, 0.64), 0.5, 0, 1, 0),
-    "plumon_azul": ((0.02, 0.05, 0.45), 0.5, 0, 1, 0), "plumon_rojo": ((0.5, 0.02, 0.02), 0.5, 0, 1, 0),
-})
-# texturas procedurales (color + relieve); los materiales con textura usan color blanco y la imagen da el tono
-CARPETA_TEX = os.environ.get("TEX_ESC", "/home/claude/out/tex_esc")
-TEX = texturas.generar(CARPETA_TEX)
-for _n in TEX:
-    if _n in MATS:
-        c, rug, met, alfa, emi = MATS[_n]
-        MATS[_n] = ((1, 1, 1), rug, met, alfa, emi)
-# los libros de la biblioteca: lomos de colores
-for i, c in enumerate([(0.5, 0.1, 0.1), (0.12, 0.2, 0.45), (0.15, 0.35, 0.2), (0.6, 0.45, 0.15), (0.3, 0.15, 0.35), (0.75, 0.72, 0.65), (0.1, 0.1, 0.12)]):
-    MATS[f"libro{i}"] = (c, 0.8, 0, 1, 0)
-
-_mat_cache = {}
-def material(nombre):
-    if nombre in _mat_cache: return _mat_cache[nombre]
-    col, rug, met, alfa, emi = MATS[nombre]
-    m = bpy.data.materials.new(nombre)
-    m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*col, 1)
-    b.inputs["Roughness"].default_value = rug
-    b.inputs["Metallic"].default_value = met
-    if alfa < 1:
-        b.inputs["Alpha"].default_value = alfa
-        m.blend_method = "BLEND" if hasattr(m, "blend_method") else None
-        try: m.surface_render_method = "BLENDED"
-        except Exception: pass
-    if emi:
-        b.inputs["Emission Color"].default_value = (*col, 1)
-        b.inputs["Emission Strength"].default_value = emi
-    if nombre in TEX:
-        rc, rn, _ = TEX[nombre]
-        nt = m.node_tree
-        ic = nt.nodes.new("ShaderNodeTexImage"); ic.image = bpy.data.images.load(rc, check_existing=True)
-        nt.links.new(ic.outputs["Color"], b.inputs["Base Color"])
-        im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(rn, check_existing=True)
-        im.image.colorspace_settings.name = "Non-Color"
-        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0
-        nt.links.new(im.outputs["Color"], nm.inputs["Color"])
-        nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
-    _mat_cache[nombre] = m
-    return m
+MUNDO = {"piso", "muros", "techo", "fachada", "estructura", "terreno"}      # grupos con la textura alineada al mundo
 
 
-def limpiar():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    _mat_cache.clear()
+# ------------------------------------------------------------------ matrices
+def tras(x=0, y=0, z=0):
+    M = np.eye(4); M[:3, 3] = (x, y, z); return M
+
+
+def giro(rx=0, ry=0, rz=0):
+    """Euler XYZ en grados (como Blender)."""
+    a, b, c = rx*RAD, ry*RAD, rz*RAD
+    X = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+    Y = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    Z = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
+    M = np.eye(4); M[:3, :3] = Z @ Y @ X; return M
+
+
+def norm(v):
+    return v/np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def orientar(V, Nn, F):
+    """voltea los triángulos cuyo giro no coincide con sus normales y quita los degenerados."""
+    F = np.asarray(F, np.int64).reshape(-1, 3)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    g = np.cross(b - a, c - a); m = Nn[F].sum(1); s = (g*m).sum(1)
+    F = np.where((s < 0)[:, None], F[:, [0, 2, 1]], F)
+    return F[np.linalg.norm(g, axis=1) > 1e-10]
+
+
+class Malla:
+    def __init__(s): s.v, s.n, s.uv, s.c, s.f, s.k, s.t = [], [], [], [], [], 0, 0
+    def mas(s, V, Nn, UV, C, F):
+        s.v.append(V); s.n.append(Nn); s.uv.append(UV); s.c.append(C); s.f.append(F + s.k); s.k += len(V); s.t += len(F)
+    def junta(s):
+        return tuple(np.concatenate(x) for x in (s.v, s.n, s.uv, s.c, s.f))
 
 
 class Escenario:
-    def __init__(self, nombre):
-        self.nombre = nombre
-        self.grupos = {}        # grupo -> material -> [bmesh]
-        self.sueltos = []       # objetos animados
-        self.T = Matrix.Identity(4)   # transformación actual (ver en())
+    def __init__(s, nombre="", movil=False):
+        s.nombre, s.movil = nombre, movil
+        s.M = {}                 # (grupo, material) -> Malla
+        s.T = np.eye(4)
+        s.marcas = {}; s.protos, s.copias = {}, {}          # piezas repetidas: clave -> Escenario; clave -> [(matriz, tono)]
+        s.sueltos = []           # (nombre, Escenario, origen, animaciones)
+        s.rot, s.cal = {}, {}    # imágenes de rótulos y calcas: clave -> PIL
+        s.sombras = []           # pisos con sombra de contacto horneada: (x0, y0, x1, y1, z, px)
+        s.luz = dict(cielo=1.0, lamparas=3.0, sol=0.0)
+        s.paso = .55             # tamaño máximo de cuadro en superficies grandes (para que la luz horneada tenga dónde ir)
+        s.fino = True            # False: sin biseles ni curvas finas (cosas que se ven de lejos)
+        s.r = random.Random(zlib.crc32(nombre.encode()))
+        s.raiz = s
 
-    def en(self, x=0, y=0, z=0, rz=0, espejo=False):
-        """Contexto para armar una pieza en otra posición/giro: with E.en(10, 0, 4, 90): kit.salon(E, ...).
-        espejo=True refleja en X (el salón 407 es el 503 «al revés»)."""
-        E = self
-        class _Ctx:
-            def __enter__(s):
-                s.prev = E.T.copy()
-                M = Matrix.Translation(Vector((x, y, z))) @ Matrix.Rotation(math.radians(rz), 4, "Z")
-                if espejo: M = M @ Matrix.Diagonal((-1, 1, 1, 1))
-                E.T = E.T @ M
-                return E
-            def __exit__(s, *a):
-                E.T = s.prev
-        return _Ctx()
+    # ---------------------------------------------------------------- acomodo
+    def en(s, x=0, y=0, z=0, rz=0, espejo=False, rx=0, ry=0):
+        class _C:
+            def __enter__(c):
+                c.a = s.T.copy(); M = tras(x, y, z) @ giro(rx, ry, rz)
+                if espejo: M = M @ np.diag([-1., 1, 1, 1])
+                s.T = s.T @ M; return s
+            def __exit__(c, *a): s.T = c.a
+        return _C()
 
-    # ---- piezas
-    def _bm(self, grupo, mat):
-        g = self.grupos.setdefault(grupo, {})
-        if mat not in g: g[mat] = bmesh.new()
-        return g[mat]
+    def burdo(s):
+        class _C:
+            def __enter__(c): c.a = s.fino; s.fino = False
+            def __exit__(c, *a): s.fino = c.a
+        return _C()
 
-    def caja(self, grupo, mat, tam, pos, rot=(0, 0, 0), bisel=0.0):
-        bm = self._bm(grupo, mat)
-        M = self.T @ Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*tam, 1))
-        r = bmesh.ops.create_cube(bm, size=1.0, matrix=M)
-        return r
+    def pieza(s, clave, fn, tono=None, marca=None):
+        """Pieza repetida: fn(E) la dibuja en el origen una sola vez; aquí se coloca una copia en la posición actual."""
+        if not s.fino: clave += "|b"
+        if s.raiz is not s: fn(s); return          # dentro de otra pieza se dibuja directo
+        R = s.raiz; Z = np.diag([-1., 1, 1, 1]); esp = np.linalg.det(s.T[:3, :3]) < 0
+        if esp: clave += "|e"                    # en un cuarto espejo la pieza se modela ya volteada
+        if clave not in R.protos:
+            e = Escenario(clave, s.movil); e.raiz = R; e.paso = 9; e.fino = s.fino; e.T = Z.copy() if esp else e.T; e.r = random.Random(zlib.crc32(clave.encode())); R.protos[clave] = e; fn(e)
+        if marca: R.marcas.setdefault(clave, []).append(marca)      # qué material es el color de esta copia (para Roblox)
+        R.copias.setdefault(clave, []).append((s.T @ Z if esp else s.T.copy(), tono))
 
-    def cilindro(self, grupo, mat, r, alto, pos, rot=(0, 0, 0), lados=12, r2=None):
-        bm = self._bm(grupo, mat)
-        M = self.T @ Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=r, radius2=r if r2 is None else r2, depth=alto, matrix=M)
+    def suelto(s, nombre, construir, origen=(0, 0, 0), anim=()):
+        """Parte que se mueve. anim: [(nombre, "rot"|"pos", [(seg, valor)])]; rot en radianes; pos absoluta."""
+        e = Escenario(nombre, s.movil); e.raiz = s.raiz; e.paso = 9; construir(e)
+        s.sueltos.append((nombre, e, origen, list(anim)))
 
-    def esfera(self, grupo, mat, r, pos, esc=(1, 1, 1)):
-        bm = self._bm(grupo, mat)
-        M = self.T @ Matrix.Translation(Vector(pos)) @ Matrix.Diagonal((*esc, 1))
-        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=r, matrix=M)
+    # ---------------------------------------------------------------- salida de cada pieza
+    def _pon(s, grupo, mat, V, Nn, F, L=None, uv=None, tono=None, uvtal=False):
+        V = np.asarray(V, float); Nn = norm(np.asarray(Nn, float)); T_ = s.T if L is None else s.T @ L
+        F = orientar(V, Nn, F)
+        if not len(F): return
+        W = V @ T_[:3, :3].T + T_[:3, 3]
+        NW = norm(Nn @ np.linalg.inv(T_[:3, :3]))
+        esp = np.linalg.det(T_[:3, :3]) < 0
+        if esp: F = F[:, [0, 2, 1]]
+        m = MATS[mat]
+        if tono is None:
+            tono = 1.0 if grupo in MUNDO or m.tex in ("@rotulos", "@calcas") else 1 - s.r.random()*.09
+        if uv is None:
+            e = texturas.TABLA[m.tex][1] if m.tex and m.tex in texturas.TABLA else 1.0
+            mundo = grupo in MUNDO and not m.veta
+            A, B = (W, NW) if mundo else (V, Nn)
+            ax = np.abs(B).argmax(1)
+            U = np.empty((len(V), 2))
+            for k, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))):
+                q = ax == k; U[q, 0] = A[q, i]; U[q, 1] = A[q, j]
+            if m.veta:                        # la veta corre a lo largo de la pieza
+                L3 = np.ptp(V, axis=0); lar = int(L3.argmax())
+                for k in range(3):
+                    q = ax == k; o = [i for i in range(3) if i != k]
+                    if lar in o: U[q, 0] = V[q, lar]; U[q, 1] = V[q, [i for i in o if i != lar][0]]
+            if not mundo: U += (s.r.random()*7, s.r.random()*7)
+            uv = U/e
+        else:
+            uv = np.asarray(uv, float)
+            if esp and uvtal: uv = np.stack([1 - uv[:, 0], uv[:, 1]], 1)       # los letreros no salen al revés en un cuarto espejo
+        C = np.tile(np.atleast_1d(np.asarray(tono, float)), (len(V), 1)) if np.ndim(tono) else np.full((len(V), 3), float(tono))
+        if C.shape[1] == 1: C = np.repeat(C, 3, 1)
+        s.M.setdefault((grupo, mat), Malla()).mas(W, NW, uv, C, F)
 
-    def entre(self, grupo, mat, a, b, grosor, alto=None):
-        """Caja de A a B (vigas, barandales, líneas del piso)."""
-        a, b = Vector(a), Vector(b)
-        d = b - a
-        L = d.length
-        yaw = math.degrees(math.atan2(d.y, d.x))
-        pitch = -math.degrees(math.atan2(d.z, math.hypot(d.x, d.y)))
-        self.caja(grupo, mat, (L, grosor, alto or grosor), (a + b)/2, (0, pitch, yaw))
+    # ---------------------------------------------------------------- cajas
+    def caja(s, grupo, mat, tam, pos, rot=(0, 0, 0), bisel=None, sin="", tono=None):
+        """Caja con bordes biselados (los biseles no cuestan vértices). sin: caras que no se ven y se quitan, p. ej. "-z +y"."""
+        tam = np.abs(np.array(tam, float)); mn = tam.min(); h = tam/2
+        if bisel is None: bisel = 0 if (grupo in MUNDO or not s.fino or mn < .008) else min(.010, mn*.22)
+        if s.movil and mn < .035: bisel = 0
+        b = min(bisel, mn*.45)
+        ej = []
+        for k in range(3):
+            n = max(1, math.ceil((tam[k] - 2*b)/s.paso)) if tam[k] > s.paso*1.25 else 1
+            ej.append(np.linspace(-h[k] + b, h[k] - b, n + 1))
+        quita = set(sin.split()); V, Nn, F, k0 = [], [], [], 0; idx = {}
+        for k in range(3):
+            i, j = [q for q in range(3) if q != k]
+            for sg, nom in ((-1, "-"), (1, "+")):
+                if nom + "xyz"[k] in quita: continue
+                a, c = np.meshgrid(ej[i], ej[j], indexing="ij"); p = np.zeros(a.shape + (3,)); p[..., i] = a; p[..., j] = c; p[..., k] = sg*h[k]
+                n = np.zeros_like(p); n[..., k] = sg
+                I = np.arange(a.size).reshape(a.shape) + k0; k0 += a.size; idx[(k, sg)] = I
+                V.append(p.reshape(-1, 3)); Nn.append(n.reshape(-1, 3)); F += cuadros(I)
+        if b > 0:
+            for k in range(3):                    # aristas paralelas al eje k
+                i, j = [q for q in range(3) if q != k]
+                for si in (-1, 1):
+                    for sj in (-1, 1):
+                        A, B = idx.get((i, si)), idx.get((j, sj))
+                        if A is None or B is None: continue
+                        # en la cara i los índices van por (ejes distintos de i, en orden)
+                        A = A if [q for q in range(3) if q != i][0] == k else A.T
+                        B = B if [q for q in range(3) if q != j][0] == k else B.T
+                        la = A[:, -1 if sj > 0 else 0]; lb = B[:, -1 if si > 0 else 0]
+                        F += [(la[t], la[t + 1], lb[t + 1]) for t in range(len(la) - 1)] + [(la[t], lb[t + 1], lb[t]) for t in range(len(la) - 1)]
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        X, Y, Z = idx.get((0, sx)), idx.get((1, sy)), idx.get((2, sz))
+                        if X is None or Y is None or Z is None: continue
+                        q = lambda t: -1 if t > 0 else 0
+                        F.append((X[q(sy), q(sz)], Y[q(sx), q(sz)], Z[q(sx), q(sy)]))
+        if not V: return
+        s._pon(grupo, mat, np.concatenate(V), np.concatenate(Nn), F, tras(*pos) @ giro(*rot), tono=tono)
 
-    def texto(self, grupo, mat, txt, pos, tam=0.3, rot=(90, 0, 0), grosor=0.01):
-        bpy.ops.object.text_add(location=pos, rotation=[math.radians(a) for a in rot])
-        ob = bpy.context.object
-        ob.data.body = txt; ob.data.size = tam; ob.data.extrude = grosor
-        ob.data.align_x = "CENTER"; ob.data.align_y = "CENTER"
-        bpy.ops.object.convert(target="MESH")
-        bm = self._bm(grupo, mat)
-        me = ob.data
-        me.transform(self.T @ ob.matrix_world)
-        bm.from_mesh(me)
-        bpy.data.objects.remove(ob)
+    def entre(s, grupo, mat, a, b, grosor, alto=None, tono=None):
+        a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d)
+        s.caja(grupo, mat, (L, grosor, alto or grosor), (a + b)/2, (0, -math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0]))), tono=tono)
 
-    # ---- cuarto: piso, cuatro muros con huecos y techo con lámparas
-    def cuarto(self, ancho, fondo, alto, huecos=(), piso="loseta", pared="pared", techo=True, lamparas=(2, 3), zoclo="zoclo"):
-        """huecos: (muro "N"|"S"|"E"|"O", centro, ancho, base, alto, tipo "puerta"|"ventana"). N = fondo (+Y)."""
-        self.caja("piso", piso, (ancho, fondo, 0.1), (0, 0, -0.05))
-        e = 0.2
-        muros = {"S": ((-ancho/2, ancho/2), -fondo/2, "x"), "N": ((-ancho/2, ancho/2), fondo/2, "x"),
-                 "O": ((-fondo/2, fondo/2), -ancho/2, "y"), "E": ((-fondo/2, fondo/2), ancho/2, "y")}
-        for lado, ((a0, a1), fijo, eje) in muros.items():
-            hs = sorted([h for h in huecos if h[0] == lado], key=lambda h: h[1])
-            cur = a0
-            def bloque(s0, s1, z0, z1, mat=pared):
-                if s1 - s0 < 0.01 or z1 - z0 < 0.01: return
-                c = ((s0 + s1)/2, fijo) if eje == "x" else (fijo, (s0 + s1)/2)
-                t = (s1 - s0, e, z1 - z0) if eje == "x" else (e, s1 - s0, z1 - z0)
-                self.caja("muros", mat, t, (c[0], c[1], (z0 + z1)/2))
-            for (_, cen, w, base, h, tipo) in hs:
-                s0, s1 = cen - w/2, cen + w/2
-                bloque(cur, s0, 0, alto); bloque(s0, s1, 0, base); bloque(s0, s1, base + h, alto)
-                if tipo == "ventana":
-                    c = ((s0 + s1)/2, fijo) if eje == "x" else (fijo, (s0 + s1)/2)
-                    t = (w, 0.02, h) if eje == "x" else (0.02, w, h)
-                    self.caja("ventanas", "vidrio", t, (c[0], c[1], base + h/2))
-                    for k in range(int(w // 1.2) + 2):    # marcos
-                        s = s0 + min(k*1.2, w)
-                        cc = (s, fijo) if eje == "x" else (fijo, s)
-                        tt = (0.05, 0.08, h) if eje == "x" else (0.08, 0.05, h)
-                        self.caja("ventanas", "aluminio", tt, (cc[0], cc[1], base + h/2))
-                    for z in (base, base + h):
-                        tt = (w, 0.09, 0.05) if eje == "x" else (0.09, w, 0.05)
-                        self.caja("ventanas", "aluminio", tt, (c[0], c[1], z))
-                cur = s1
-            bloque(cur, a1, 0, alto)
-            if zoclo:
-                L = a1 - a0
-                c = ((a0 + a1)/2, fijo - math.copysign(0.105, fijo)) if eje == "x" else (fijo - math.copysign(0.105, fijo), (a0 + a1)/2)
-                t = (L, 0.01, 0.12) if eje == "x" else (0.01, L, 0.12)
-                self.caja("muros", zoclo, t, (c[0], c[1], 0.06))
-        if techo:
-            self.caja("techo", "techo", (ancho, fondo, 0.08), (0, 0, alto + 0.04))
-            nx, ny = lamparas
-            for i in range(nx):
-                for j in range(ny):
-                    x = -ancho/2 + ancho*(i + 0.5)/nx; y = -fondo/2 + fondo*(j + 0.5)/ny
-                    self.caja("techo", "aluminio", (1.24, 0.34, 0.05), (x, y, alto - 0.02))
-                    self.caja("techo", "luz", (1.18, 0.28, 0.02), (x, y, alto - 0.05))
+    def bloque_redondo(s, grupo, mat, tam, pos, r, rot=(0, 0, 0), seg=3, tono=None):
+        """Caja con esquinas redondas y suaves (cojines, tableros de coche, mochilas)."""
+        if s.movil or not s.fino: seg = min(seg, 2)
+        tam = np.array(tam, float); h = tam/2; r = min(r, h.min()*.999); ang = np.linspace(-1, 1, 2*seg + 1)*math.pi/4
+        t = np.tan(ang); V, Nn, F, k0 = [], [], [], 0
+        for k in range(3):
+            i, j = [q for q in range(3) if q != k]
+            # rejilla: la parte curva a cada lado y el centro plano
+            li = np.concatenate([t[:seg + 1], t[seg:]]); ci = np.concatenate([-np.ones(seg + 1), np.ones(seg + 1)])
+            for sg in (-1, 1):
+                a, c = np.meshgrid(np.arange(len(li)), np.arange(len(li)), indexing="ij"); d = np.zeros(a.shape + (3,)); o = np.zeros_like(d)
+                d[..., k] = sg; d[..., i] = li[a]; d[..., j] = li[c]; d = norm(d)
+                o[..., k] = sg*(h[k] - r); o[..., i] = ci[a]*(h[i] - r); o[..., j] = ci[c]*(h[j] - r)
+                I = np.arange(a.size).reshape(a.shape) + k0; k0 += a.size
+                V.append((o + d*r).reshape(-1, 3)); Nn.append(d.reshape(-1, 3)); F += cuadros(I)
+        s._pon(grupo, mat, np.concatenate(V), np.concatenate(Nn), F, tras(*pos) @ giro(*rot), tono=tono)
 
-    # ---- objeto animado suelto
-    def suelto(self, nombre, construir, origen=(0, 0, 0)):
-        """construir(esc_temp) arma la pieza con la misma API; queda como un objeto aparte con su origen."""
-        tmp = Escenario(nombre)
-        construir(tmp)
-        obs = tmp._unir(prefijo=nombre)
-        bpy.ops.object.empty_add(location=origen)
-        raiz = bpy.context.object
-        raiz.name = nombre
-        for o in obs:
-            o.parent = raiz
-            o.matrix_parent_inverse = raiz.matrix_world.inverted()
-        self.sueltos.append(raiz)
-        return raiz
+    # ---------------------------------------------------------------- redondos
+    def lados(s, r, minimo=6):
+        n = 6 if r < .013 else 8 if r < .03 else 12 if r < .09 else 16 if r < .25 else 22 if r < .8 else 32 if r < 2.5 else 44
+        if s.movil or not s.fino: n = max(5, int(n*.62))
+        return max(n, minimo)
 
-    def _unir(self, prefijo=None):
-        obs = []
-        for grupo, porMat in self.grupos.items():
-            for mat, bm in porMat.items():
-                nombre = f"{prefijo or grupo}_{mat}" if not prefijo else f"{prefijo}_{grupo}_{mat}"
-                me = bpy.data.meshes.new(nombre)
-                bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-                uvs_en_caja(bm, TEX[mat][2] if mat in TEX else 1.0)
-                bm.to_mesh(me); bm.free()
-                me.materials.append(material(mat))
-                ob = bpy.data.objects.new(nombre, me)
-                bpy.context.scene.collection.objects.link(ob)
-                obs.append(ob)
-        self.grupos = {}
-        return obs
+    def cilindro(s, grupo, mat, r, alto, pos, rot=(0, 0, 0), lados=None, r2=None, bisel=None, sin="", tono=None):
+        r2 = r if r2 is None else r2; R = max(r, r2); b = min(.008, alto*.2, min(r, r2)*.25) if bisel is None else bisel
+        if not s.fino or R < .012 or (s.movil and R < .05): b = 0
+        pf = [] if "-z" in sin else [(0, -alto/2), (max(r - b, 0), -alto/2)]
+        if b and pf: pf.append(None)
+        c = [(r, -alto/2 + b), (r2, alto/2 - b)]; t = [] if "+z" in sin else [(max(r2 - b, 0), alto/2), (0, alto/2)]
+        s.torno(grupo, mat, [pf, c, t], pos, rot, lados or s.lados(R), cose=b > 0, tono=tono)
 
-    def terminar(self):
-        obs = self._unir()
-        for o in obs:
-            for p in o.data.polygons: p.use_smooth = False
-        return obs + self.sueltos
+    def torno(s, grupo, mat, perfil, pos=(0, 0, 0), rot=(0, 0, 0), lados=None, cose=False, tono=None, vuelta=360, suave=40):
+        """Pieza de torno. perfil: [(radio, z), …] de abajo hacia arriba por fuera; las esquinas fuertes quedan marcadas.
+        También acepta tramos ya separados [[…], […]]; cose=True une tramos vecinos con el bisel."""
+        if perfil and isinstance(perfil[0], tuple):
+            tr, act = [], [perfil[0]]
+            for q in range(1, len(perfil)):
+                act.append(perfil[q])
+                if q < len(perfil) - 1:
+                    d1 = np.subtract(perfil[q], perfil[q - 1]); d2 = np.subtract(perfil[q + 1], perfil[q])
+                    a = abs((math.degrees(math.atan2(d2[1], d2[0]) - math.atan2(d1[1], d1[0])) + 180) % 360 - 180)
+                    if a > suave: tr.append(act); act = [perfil[q]]
+            tr.append(act)
+        else: tr = [[p for p in t if p is not None] for t in perfil if t]
+        R = max(p[0] for t in tr for p in t); n = lados or s.lados(R); an = np.linspace(0, vuelta*RAD, n + 1); co, se = np.cos(an), np.sin(an)
+        V, Nn, F, UV, k0, orillas = [], [], [], [], 0, []
+        esc = 1.0; m = MATS[mat]
+        if m.tex and m.tex in texturas.TABLA: esc = texturas.TABLA[m.tex][1]
+        for t in tr:
+            p = np.array(t, float); d = np.gradient(p, axis=0) if len(p) > 1 else np.zeros_like(p)
+            nn = norm(np.stack([d[:, 1], -d[:, 0]], 1)); q = len(p)
+            v = np.stack([p[:, 0, None]*co, p[:, 0, None]*se, np.repeat(p[:, 1, None], n + 1, 1)], -1)
+            w = np.stack([nn[:, 0, None]*co, nn[:, 0, None]*se, np.repeat(nn[:, 1, None], n + 1, 1)], -1)
+            larg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) if q > 1 else [0]
+            plano = q > 1 and abs(p[-1, 1] - p[0, 1]) < 1e-6
+            if plano: u = v[..., :2]/esc
+            else: u = np.stack([np.repeat((an*max(R, .02))[None], q, 0), np.repeat((p[0, 1] + np.array(larg))[:, None], n + 1, 1)], -1)/esc
+            I = np.arange(q*(n + 1)).reshape(q, n + 1) + k0; k0 += I.size
+            V.append(v.reshape(-1, 3)); Nn.append(w.reshape(-1, 3)); UV.append(u.reshape(-1, 2)); F += cuadros(I)
+            if cose and orillas: F += cuadros(np.stack([orillas[-1], I[0]]))
+            orillas.append(I[-1])
+        o = np.array((s.r.random()*5, s.r.random()*5)) if grupo not in MUNDO else 0
+        s._pon(grupo, mat, np.concatenate(V), np.concatenate(Nn), F, tras(*pos) @ giro(*rot), uv=np.concatenate(UV) + o, tono=tono)
 
+    def esfera(s, grupo, mat, r, pos, esc=(1, 1, 1), tono=None, rot=(0, 0, 0)):
+        k = 5 if s.movil or r < .06 else 8 if r < .5 else 10
+        a = np.linspace(-90, 90, k + 1)*RAD; L = tras(*pos) @ giro(*rot) @ np.diag([*esc, 1.])
+        t0 = s.T; s.T = s.T @ L; s.torno(grupo, mat, [[(r*math.cos(x), r*math.sin(x)) for x in a]], lados=k*2, tono=tono); s.T = t0
 
-def uvs_en_caja(bm, escala):
-    """UV por proyección en caja en coordenadas del mundo: la textura mide `escala` metros en todas las caras."""
-    bm.normal_update()
-    capa = bm.loops.layers.uv.verify()
-    for f in bm.faces:
-        n = f.normal
-        ax = max(range(3), key=lambda k: abs(n[k]))
-        for l in f.loops:
-            c = l.vert.co
-            if ax == 0: u, v = (c.y if n.x > 0 else -c.y), c.z
-            elif ax == 1: u, v = (-c.x if n.y > 0 else c.x), c.z
-            else: u, v = c.x, (c.y if n.z > 0 else -c.y)
-            l[capa].uv = (u / escala, v / escala)
+    def tubo(s, grupo, mat, puntos, r, lados=None, dobla=0.0, cerrado=False, tono=None, tapas=True):
+        """Tubo que sigue una línea quebrada; dobla = radio de curva en las esquinas."""
+        p = [np.array(q, float) for q in puntos]
+        if dobla:
+            q = [] if cerrado else [p[0]]; rg = range(len(p)) if cerrado else range(1, len(p) - 1); ns = 2 if s.movil or not s.fino else 4
+            for i in rg:
+                a, b, c = p[i - 1], p[i], p[(i + 1) % len(p)]; la, lc = np.linalg.norm(a - b), np.linalg.norm(c - b); d = min(dobla, la*.48, lc*.48)
+                A, C = b + (a - b)/la*d, b + (c - b)/lc*d
+                q += [(1 - t)**2*A + 2*t*(1 - t)*b + t*t*C for t in np.linspace(0, 1, ns + 1)]
+            p = q if cerrado else q + [p[-1]]
+        p = np.array(p); m = len(p); n = lados or s.lados(r)
+        if cerrado: d = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+        else: d = np.gradient(p, axis=0)
+        d = norm(d); up = np.array((0, 0, 1.)) if abs(d[0][2]) < .9 else np.array((1., 0, 0))
+        u = norm(np.cross(d[0], up)); aros, nors = [], []; an = np.linspace(0, 2*math.pi, n + 1); lar = 0; UV = []
+        for i in range(m + (1 if cerrado else 0)):
+            j = i % m; u = norm(u - d[j]*np.dot(u, d[j])); w = np.cross(d[j], u); nn = np.cos(an)[:, None]*u + np.sin(an)[:, None]*w
+            if i: lar += np.linalg.norm(p[j] - p[(i - 1) % m])
+            aros.append(p[j] + nn*r); nors.append(nn); UV.append(np.stack([np.full(n + 1, lar), an*max(r, .02)], 1))
+        q = len(aros); I = np.arange(q*(n + 1)).reshape(q, n + 1); V = np.concatenate(aros); Nn = np.concatenate(nors); F = cuadros(I); U = np.concatenate(UV)
+        if tapas and not cerrado and r > .006:
+            for k, sg in ((0, -1), (q - 1, 1)):
+                b = len(V); V = np.concatenate([V, aros[k][:n]]); Nn = np.concatenate([Nn, np.tile(d[0 if k == 0 else m - 1]*sg, (n, 1))]); U = np.concatenate([U, UV[k][:n]])
+                F += [(b, b + t, b + t + 1) for t in range(1, n - 1)]
+        e = texturas.TABLA[MATS[mat].tex][1] if MATS[mat].tex in texturas.TABLA else 1
+        s._pon(grupo, mat, V, Nn, F, uv=U/e + s.r.random(), tono=tono)
 
+    # ---------------------------------------------------------------- superficies
+    def hoja(s, grupo, mat, fn, nu=8, nv=8, grosor=0.0, pos=(0, 0, 0), rot=(0, 0, 0), tono=None, uv=None):
+        """Superficie curva fn(u, v) -> (x, y, z), con grosor opcional (respaldos, telas, techos)."""
+        if s.movil or not s.fino: nu, nv = max(1, round(nu*.6)), max(1, round(nv*.6))
+        U, W = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing="ij")
+        p = np.array([[fn(a, b) for a, b in zip(x, y)] for x, y in zip(U, W)], float)
+        du = np.gradient(p, axis=0); dv = np.gradient(p, axis=1); nn = norm(np.cross(du, dv)); I = np.arange(p.shape[0]*p.shape[1]).reshape(p.shape[:2])
+        pl = p.reshape(-1, 3); nl = nn.reshape(-1, 3); L = tras(*pos) @ giro(*rot)
+        if not grosor:
+            s._pon(grupo, mat, pl, nl, cuadros(I), L, tono=tono, uv=None if uv is None else np.stack([U.ravel(), W.ravel()], 1)); return
+        k = len(pl); V = np.concatenate([pl, pl - nl*grosor]); N2 = np.concatenate([nl, -nl]); F = cuadros(I) + cuadros(I + k)
+        for li in (I[0], I[-1], I[:, 0], I[:, -1]): F += cuadros(np.stack([li, li + k]))
+        # las orillas comparten vértices: quedan redondeadas a la vista
+        F = np.array(F); g = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        c = pl.mean(0) - nl.mean(0)*grosor/2; cen = V[F].mean(1); m = N2[F].sum(1); amb = np.linalg.norm(m, axis=1) < 1.2
+        ref = np.where(amb[:, None], cen - c, m); F = np.where(((g*ref).sum(1) < 0)[:, None], F[:, [0, 2, 1]], F)
+        s._crudo(grupo, mat, V, N2, F, L, tono)
 
-def animar_objeto(ob, accion, claves, ruta="rotation_euler", fps=30):
-    """claves: [(segundos, valor (tupla))]."""
-    ob.animation_data_create()
-    act = bpy.data.actions.new(accion)
-    ob.animation_data.action = act
-    for t, v in claves:
-        setattr(ob, ruta, v)
-        ob.keyframe_insert(ruta, frame=1 + round(t*fps))
-    bpy.context.scene.frame_end = max(bpy.context.scene.frame_end, 1 + round(claves[-1][0]*fps))
-    return act
+    def _crudo(s, grupo, mat, V, Nn, F, L, tono):
+        global orientar
+        viejo = orientar; orientar = lambda v, n, f: np.asarray(f, np.int64)
+        try: s._pon(grupo, mat, V, Nn, F, L, tono=tono)
+        finally: orientar = viejo
 
+    def extrusion(s, grupo, mat, poly, fondo, pos=(0, 0, 0), rot=(90, 0, 0), bisel=.006, suave=35, tono=None, sin=""):
+        """Silueta poly [(x, y)…] (contrario al reloj) con fondo a lo largo de Z local, centrada; bordes biselados."""
+        p = np.array(poly, float); n = len(p)
+        if (np.roll(p, -1, 0)[:, 1]*p[:, 0] - p[:, 1]*np.roll(p, -1, 0)[:, 0]).sum() < 0: p = p[::-1]
+        if not s.fino or s.movil and fondo < .05: bisel = 0
+        e = np.roll(p, -1, 0) - p; en = norm(np.stack([e[:, 1], -e[:, 0]], 1)); ant = np.roll(en, 1, 0); bi = norm(en + ant)
+        co = np.clip((bi*en).sum(1), .35, 1); dentro = p - bi*(bisel/co)[:, None]
+        tri = triangular(dentro); V, Nn, F = [], [], []; k = 0; h = fondo/2; caras = {}
+        for sg, nm in ((-1, "-z"), (1, "+z")):
+            if nm in sin: continue
+            V.append(np.c_[dentro, np.full(n, sg*h)]); Nn.append(np.tile((0, 0, sg), (n, 1))); F += [tuple(k + np.array(t)) for t in tri]; caras[sg] = k; k += n
+        hb = h - bisel
+        for i in range(n):
+            j = (i + 1) % n; ni = bi[i] if (en[i]*ant[i]).sum() > math.cos(suave*RAD) else en[i]; nj = bi[j] if (en[i]*en[j]).sum() > math.cos(suave*RAD) else en[i]
+            V.append([(p[i, 0], p[i, 1], -hb), (p[j, 0], p[j, 1], -hb), (p[j, 0], p[j, 1], hb), (p[i, 0], p[i, 1], hb)]); Nn.append([(*ni, 0), (*nj, 0), (*nj, 0), (*ni, 0)])
+            F += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+            if bisel:
+                for sg, a, b in ((-1, k, k + 1), (1, k + 3, k + 2)):
+                    if sg in caras: F += [(a, b, caras[sg] + j), (a, caras[sg] + j, caras[sg] + i)]
+            k += 4
+        s._pon(grupo, mat, np.concatenate(V), np.concatenate(Nn), F, tras(*pos) @ giro(*rot), tono=tono)
 
-def exportar_glb(ruta, objetos):
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objetos:
-        o.select_set(True)
-        for c in o.children_recursive: c.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=ruta, export_format="GLB", use_selection=True, export_animations=True,
-                              export_animation_mode="ACTIONS", export_yup=True, export_apply=True)
+    def plano(s, grupo, mat, ancho, alto, pos, rot=(90, 0, 0), uv=(0, 0, 1, 1), tono=None, clave=None, n=1):
+        """Rectángulo de una cara. rot (90,0,0): parado mirando a -Y; (0,0,0): acostado mirando arriba."""
+        g = np.linspace(0, 1, n + 1); a, b = np.meshgrid(g, g, indexing="ij"); a, b = a.ravel(), b.ravel()
+        V = np.stack([(a - .5)*ancho, (b - .5)*alto, 0*a], 1); I = np.arange((n + 1)**2).reshape(n + 1, n + 1)
+        U = np.stack([uv[0] + a*(uv[2] - uv[0]), uv[1] + b*(uv[3] - uv[1])], 1)
+        if clave is not None: U = U*.996 + .002; U[:, 0] += 10*clave         # el entero dice qué imagen del atlas le toca (se acomoda al final)
+        s._pon(grupo, mat, V, np.tile((0., 0, 1), (len(V), 1)), cuadros(I), tras(*pos) @ giro(*rot), uv=U, tono=tono, uvtal=False)
 
+    def rotulo(s, grupo, imagen, clave, ancho, alto, pos, rot=(90, 0, 0), mat="rotulos", tono=1.0):
+        """Imagen (letrero, hoja, pantalla) sobre un plano; `imagen` es una PIL o una función que la dibuja."""
+        d = s.raiz.cal if mat in ("calcas", "sangre", "hojarasca") else s.raiz.rot
+        if clave not in d: d[clave] = (len(d), imagen() if callable(imagen) else imagen)
+        esp = np.linalg.det(s.T[:3, :3]) < 0
+        s.plano(grupo, mat, ancho, alto, pos, rot, uv=(1, 0, 0, 1) if esp and mat in ("rotulos", "pantallas") else (0, 0, 1, 1), tono=tono, clave=d[clave][0])
 
-LIMITE_ROBLOX = 18000   # Roblox acepta hasta 20 000 triángulos por MeshPart; dejamos margen
+    def sombra(s, x0, y0, x1, y1, z=0.0, px=640, dz=.004, hueco=None):
+        """Pide sombra de contacto horneada para un piso (rectángulo en coordenadas del escenario)."""
+        s.raiz.sombras.append((x0, y0, x1, y1, z + dz, px))
 
-
-def _tris(o):
-    return sum(len(p.vertices) - 2 for p in o.data.polygons)
-
-
-def partir_grandes(objetos, limite=LIMITE_ROBLOX):
-    """Parte en franjas (por la posición de cada cara a lo largo de su eje más largo) las mallas que pasan el
-    límite de Roblox. No separa pieza por pieza, para no crear miles de objetos. Devuelve la lista nueva."""
-    import math as _m
-    salida = []
-    for o in objetos:
-        if o.type != "MESH" or _tris(o) <= limite:
-            salida.append(o); continue
-        me = o.data
-        cs = [p.center for p in me.polygons]
-        eje = max(range(3), key=lambda k: max(c[k] for c in cs) - min(c[k] for c in cs))
-        orden = sorted(range(len(me.polygons)), key=lambda i: cs[i][eje])
-        n = _m.ceil(_tris(o) / limite) + 1
-        tam = _m.ceil(len(orden) / n)
-        nombre = o.name
-        trozos = [o]
-        for k in range(n - 1, 0, -1):
-            base_ob = trozos[0]
-            # marca las caras del último trozo en el objeto que queda y sepáralas
-            bpy.ops.object.select_all(action="DESELECT")
-            base_ob.select_set(True); bpy.context.view_layer.objects.active = base_ob
-            md = base_ob.data
-            centros = sorted(((p.center[eje], p.index) for p in md.polygons))
-            corte = set(i for _, i in centros[-tam:]) if k == n - 1 else set(i for _, i in centros[len(centros) - tam:])
-            for v in md.vertices: v.select = False
-            for e in md.edges: e.select = False
-            for p in md.polygons:
-                p.select = p.index in corte
-                if p.select:
-                    for vi in p.vertices: md.vertices[vi].select = True
-            bpy.context.tool_settings.mesh_select_mode = (False, False, True)
-            bpy.ops.object.mode_set(mode="EDIT")
-            bpy.ops.mesh.separate(type="SELECTED")
-            bpy.ops.object.mode_set(mode="OBJECT")
-            nuevos = [x for x in bpy.context.selected_objects if x is not base_ob]
-            trozos += nuevos
-        for i, x in enumerate(trozos):
-            x.name = f"{nombre}_{i + 1}"
-            salida.append(x)
-    return salida
+    # ---------------------------------------------------------------- cuentas
+    def triangulos(s):
+        return sum(m.t for m in s.M.values()) + sum(p.triangulos()*len(s.copias[k]) for k, p in s.protos.items()) + sum(e.triangulos() for _, e, _, _ in s.sueltos)
 
 
-def exportar_fbx(ruta, objetos):
-    """Para Roblox: sin animaciones, una malla por material (cada una sale como MeshPart).
-    Las que pasan de 18 000 triángulos se parten antes de exportar."""
-    objetos = partir_grandes(list(objetos))
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objetos:
-        o.select_set(True)
-        for c in o.children_recursive: c.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=ruta, use_selection=True, object_types={"MESH", "EMPTY"}, bake_anim=False,
-                             apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y")
+def cuadros(I):
+    a, b, c, d = I[:-1, :-1].ravel(), I[1:, :-1].ravel(), I[1:, 1:].ravel(), I[:-1, 1:].ravel()
+    return list(map(tuple, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])))
 
 
-def contar_caras(objetos):
-    n = 0
-    for o in objetos:
-        for x in [o] + list(o.children_recursive):
-            if x.type == "MESH": n += sum(len(p.vertices) - 2 for p in x.data.polygons)
-    return n
+def triangular(p):
+    """recorta orejas (polígonos simples, contrario al reloj)."""
+    idx = list(range(len(p))); T = []
+    cr = lambda a, b, c: (b[0] - a[0])*(c[1] - a[1]) - (b[1] - a[1])*(c[0] - a[0])
+    vueltas = 0
+    while len(idx) > 3 and vueltas < 4000:
+        for k in range(len(idx)):
+            vueltas += 1
+            i, j, l = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]; a, b, c = p[i], p[j], p[l]
+            if cr(a, b, c) <= 1e-12: continue
+            if any(cr(a, b, p[q]) > 1e-12 and cr(b, c, p[q]) > 1e-12 and cr(c, a, p[q]) > 1e-12 for q in idx if q not in (i, j, l)): continue
+            T.append((i, j, l)); idx.pop(k); break
+        else: break
+    if len(idx) >= 3: T += [(idx[0], idx[q], idx[q + 1]) for q in range(1, len(idx) - 1)]
+    return T
+
+
+def unir(e):
+    """junta mallas y copias de un Escenario suelto en {(grupo, mat): (V, N, UV, C, F)}"""
+    return {k: m.junta() for k, m in e.M.items()}
+
+
+def transformar(A, M, tono=None):
+    V, Nn, UV, C, F = A
+    V = V @ M[:3, :3].T + M[:3, 3]; Nn = norm(Nn @ np.linalg.inv(M[:3, :3]))
+    if np.linalg.det(M[:3, :3]) < 0: F = F[:, [0, 2, 1]]
+    if tono is not None: C = C*np.asarray(tono)
+    return V, Nn, UV, C, F
