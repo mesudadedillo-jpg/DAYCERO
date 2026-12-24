@@ -13,6 +13,8 @@ Requisitos: Python 3.13 con Blender como módulo (`pip install bpy numpy pillow`
 - `base.py`: materiales (`MATS`) y el lápiz: `caja` (con bisel), `bloque_redondo`, `cilindro`, `torno`, `tubo`, `hoja`,
   `extrusion`, `rotulo`, `sombra`; `pieza` dibuja una vez lo que se repite (butacas, casilleros, coches) y `suelto` hace lo
   que se mueve. Todo en metros, Z hacia arriba, el frente mira a -Y.
+  En los materiales, `brillo` es la luz propia tenue (plafón, vidrios de fachada, tragaluces) y `exterior` es el día nublado
+  con árboles que se ve por las ventanas; ese fondo solo va en la página, el FBX no lo lleva.
 - `rotulos.py`: letreros, hojas, pizarrones, pantallas, sangre (media, sin gore), mugre, grietas y hojarasca.
 - `kit.py`: muebles y piezas sueltas. `lugares.py`: salones, pasillo del quinto, cuarto de Zet y baño. `interiores.py`:
   laboratorios, vestíbulo, escaleras, biblioteca y cafetería. `exteriores.py`: edificio, quinto piso, explanada,

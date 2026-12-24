@@ -60,8 +60,8 @@ def sol(dir_, e, col=(1, 1, 1)):
     l = bpy.data.lights.new("s", "SUN"); l.energy = e; l.color = col; l.use_shadow = False
     o = bpy.data.objects.new("s", l); S.collection.objects.link(o)
     o.rotation_euler = Vector(dir_).to_track_quat("Z", "Y").to_euler()
-SOL = float(os.environ.get("SOL", 2.2)); CONTRA = float(os.environ.get("CONTRA", 1.1))
-sol((6, -5, 12), SOL); sol((-6, 5, 4), CONTRA, (0.35, 0.48, 1))
+SOL = float(os.environ.get("SOL", 2.0)); CONTRA = float(os.environ.get("CONTRA", 1.1))
+sol((6, -5, 12), SOL); sol((-6, 5, 4), CONTRA, (.79, .83, .87))
 for v, e in (((0, 0, 1), 1.1), ((1, 0, .2), .45), ((-1, 0, .2), .45), ((0, 1, .2), .45), ((0, -1, .2), .45), ((0, 0, -1), .35)): sol(v, e*1.5)
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True
 bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.6, .62, .65, 1); bg.inputs[1].default_value = .8

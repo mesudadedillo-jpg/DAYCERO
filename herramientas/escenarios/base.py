@@ -18,9 +18,9 @@ def hexa(h):
 
 class Mat:
     """color sRGB; rug = rugosidad media; tex = textura (None: sin imagen); neutra: la textura es casi blanca y pinta el color."""
-    def __init__(s, color="ffffff", rug=None, metal=0.0, alfa=1.0, emi=0.0, tex=None, veta=False, doble=False, mascara=False):
+    def __init__(s, color="ffffff", rug=None, metal=0.0, alfa=1.0, emi=0.0, tex=None, veta=False, doble=False, mascara=False, brillo=0.0):
         s.color = hexa(color) if isinstance(color, str) else color
-        s.rug, s.metal, s.alfa, s.emi, s.tex, s.veta, s.doble, s.mascara = rug, metal, alfa, emi, tex, veta, doble, mascara
+        s.rug, s.metal, s.alfa, s.emi, s.tex, s.veta, s.doble, s.mascara = rug, metal, alfa, emi, tex, veta, doble, mascara; s.brillo = brillo       # brillo: luz propia tenue con su misma textura (plafones)
 
 
 def P(c, rug=.45): return Mat(c, rug, tex="neutro_plastico")
@@ -33,11 +33,11 @@ MATS = {
     # pisos, muros y techos
     **{k: Mat(tex=k) for k in ("loseta", "loseta_oscura", "adoquin", "concreto", "concreto_oscuro", "asfalto", "duela", "madera_piso", "pared", "paneles",
                                 "ladrillo", "block_rojo", "azulejo", "plafon", "pasto", "tierra", "corteza", "corcho")},
-    "madera": Mat(tex="madera", veta=True), "madera_clara": Mat(tex="melamina", veta=True),
-    "lamina": Mat(tex="lamina", metal=.55), "lamina_oxido": Mat(tex="lamina_oxido", metal=.35),
-    "techo": Mat(tex="plafon"), "pared_gris": Mat(tex="paneles"), "pared_azul": Mat("9fb4c8", tex="pared"),
-    "fachada": Mat("fff8e2", tex="pared"), "pared_verde": Mat("cfdccb", tex="pared"),
-    "zoclo": P("4a5560", .55), "corte": Mat("2b3036", .9), "azotea": Mat("c9745c", tex="concreto"), "vidrio_oscuro": Mat("2a343b", .10, .0), "persiana": P("cfc8b6", .7), "malla": Mat("ffffff", .6, .3, .99, tex="malla", doble=True), "pared_talleres": Mat("d9a79a", tex="pared"),
+    "pared": Mat(tex="pared", brillo=.07), "madera": Mat(tex="madera", veta=True), "madera_clara": Mat(tex="melamina", veta=True),
+    "lamina": Mat(tex="lamina", metal=.22), "tragaluz": Mat("e3ecee", .5, 0, 1, 0, tex="lamina", brillo=.60), "lamina_oxido": Mat(tex="lamina_oxido", metal=.15),
+    "techo": Mat(tex="plafon", brillo=.20), "exterior": Mat(tex="exterior", emi=.92), "pared_gris": Mat(tex="paneles"), "pared_azul": Mat("9fb4c8", tex="pared"),
+    "fachada": Mat("fff9e6", tex="pared", brillo=.16), "pared_verde": Mat("cfdccb", tex="pared"), "pared_clinica": Mat("f8fdff", tex="pared", brillo=.17),
+    "zoclo": P("4a5560", .55), "corte": Mat("2b3036", .9), "azotea": Mat("c9745c", tex="concreto"), "vidrio_oscuro": Mat(tex="reflejo", rug=.14, brillo=.42), "persiana": P("cfc8b6", .7), "malla": Mat("ffffff", .6, .3, .99, tex="malla", doble=True), "pared_talleres": Mat("d9a79a", tex="pared"),
     "pintura_blanca": P("e9e8e2", .7), "pintura_amarilla": P("dca92a", .7), "pintura_roja": P("a8322a", .7),
     # metales
     "acero": ME("b9bdc1", .34), "aluminio": ME("c9ccce", .38), "cromo": ME("dfe2e5", .16), "fierro": Mat("2c2d30", .5, .5, tex="neutro_pintado"),
@@ -52,7 +52,7 @@ MATS = {
     # vidrio, luz y otros
     "vidrio": Mat("a9c3cc", .06, 0, .20), "vidrio_esmerilado": Mat("dfe8ea", .5, 0, .72), "vidrio_auto": Mat("23303a", .08, 0, .82), "espejo": Mat("c3cdd2", .06, .95),
     "luz": Mat("fff6e2", .5, 0, 1, 1.0), "luz_apagada": P("cfd2d0", .4), "verde_salida": Mat("38d66b", .4, 0, 1, .9), "rojo_luz": Mat("ff3a26", .4, 0, 1, .9), "azul_luz": Mat("4aa8ff", .4, 0, 1, .9),
-    "luz_verde": Mat("8dffb0", .5, 0, 1, .9), "oscuro": Mat("0a0b0d", 1.0), "follaje": Mat(tex="hojas", rug=.8, mascara=True, doble=True),
+    "luz_verde": Mat("8dffb0", .5, 0, 1, .9), "oscuro": Mat("0a0b0d", 1.0), "follaje": Mat(tex="hojas", rug=.85, mascara=True),
     "hojarasca": Mat(rug=.9, tex="@calcas", alfa=.99), "rotulos": Mat(rug=.6, tex="@rotulos"), "pantallas": Mat(rug=.25, tex="@rotulos", emi=.55),
     "calcas": Mat(rug=.95, tex="@calcas", alfa=.99), "sangre": Mat(rug=.6, tex="@calcas", alfa=.99), "sombra": Mat("000000", 1.0, tex="@sombra", alfa=.99),
     "liquido_verde": Mat("7fd08a", .1, 0, .7), "liquido_azul": Mat("4f9be0", .1, 0, .75), "liquido_ambar": Mat("d79a3a", .1, 0, .75),

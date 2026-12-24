@@ -8,5 +8,5 @@ await d.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: +r, e
 const rep = new Map(); for (const n of d.getRoot().listNodes()) { const x = n.getExtension("EXT_mesh_gpu_instancing"); if (x && n.getMesh()) rep.set(n.getMesh(), x.listAttributes()[0].getCount()); }
 for (const [m, c] of rep) { if (c < 4 || M <= 20) continue; for (const p of m.listPrimitives()) { const P = p.getAttribute("POSITION"), a = P.getMinNormalized([]), b = P.getMaxNormalized([]), L = Math.max(...[0, 1, 2].map((i) => b[i] - a[i]));
   simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: .3, error: Math.min(+ep, .02 / L), lockBorder: false }); } }
-await d.transform( prune({ keepLeaves: true, keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: M > 20 ? 16 : 14, quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 12 })); await io.write(sal, d);
+await d.transform( prune({ keepLeaves: true, keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: M > 20 ? 16 : 14, quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 16 })); await io.write(sal, d);
 console.log(sal.split("/").slice(-1)[0], (fs.statSync(ent).size / 1024).toFixed(0), "->", (fs.statSync(sal).size / 1024).toFixed(0), "KB");

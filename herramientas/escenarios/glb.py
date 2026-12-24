@@ -143,13 +143,14 @@ class Glb:
                     p["metallicRoughnessTexture"] = dict(index=s.textura(m.tex + "_brillo", Image.merge("RGB", (un, r8, un)), 60)); rug = min(1, rug/.7)
                     nz = 512 if m.tex in ("paneles", "ladrillo", "adoquin", "block_rojo", "lamina", "loseta", "azulejo") else 128 if m.tex in CHICAS else 256
                     d["normalTexture"] = dict(index=s.textura(m.tex + "_relieve", t["n"].resize((nz, nz), Image.LANCZOS), 68))
+            if m.emi or m.brillo: d["emissiveTexture"] = dict(index=s.textura(m.tex + "_color", None)); d["emissiveFactor"] = [m.emi or m.brillo]*3
         elif m.emi: d["emissiveFactor"] = [min(1, float(x)*m.emi) for x in c]
-        p["roughnessFactor"] = float(min(1, rug)); p["baseColorFactor"] = [float(min(1, x*k)) for x in c] + [1.0 if m.alfa == .99 else float(m.alfa)]
+        p["roughnessFactor"] = float(min(1, rug)); p["baseColorFactor"] = [0.0 if m.emi and m.tex and not m.tex.startswith("@") else float(min(1, x*k)) for x in c] + [1.0 if m.alfa == .99 else float(m.alfa)]
         if m.mascara: d["alphaMode"] = "MASK"; d["alphaCutoff"] = .45
         elif m.alfa < 1: d["alphaMode"] = "BLEND"
         if m.doble: d["doubleSided"] = True
         s.j["materials"].append(d)
-        if m.tex and not m.tex.startswith("@"): [tt(x) for x in (p.get("baseColorTexture"), p.get("metallicRoughnessTexture"), d.get("normalTexture")) if x]
+        if m.tex and not m.tex.startswith("@"): [tt(x) for x in (p.get("baseColorTexture"), p.get("metallicRoughnessTexture"), d.get("normalTexture"), d.get("emissiveTexture")) if x]
         s.mat[n] = len(s.j["materials"]) - 1; return s.mat[n]
     def prim(s, mat, A):
         V, Nn, UV, C, F = A; m = MATS[mat]; at = dict(POSITION=s.acc(yup(V), "VEC3", target=34962, mm=True), NORMAL=s.acc(yup(Nn), "VEC3", target=34962))
@@ -253,7 +254,7 @@ def partir(A, lim=LIMITE):
 
 def fbx(E, prep, ruta, carpeta_tex):
     import bpy, luz
-    fijas, piezas, sueltas, im = prep; T_ = {gm: [A] for gm, A in fijas.items()}
+    fijas, piezas, sueltas, im = prep; T_ = {gm: [A] for gm, A in fijas.items() if gm[1] != "exterior"}       # en el juego por las ventanas se ve el mapa de verdad
     for k, (D, cs) in piezas.items():
         for i, (M, t) in enumerate(cs):
             for gm, A in D.items():

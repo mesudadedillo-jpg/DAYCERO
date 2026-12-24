@@ -24,9 +24,9 @@ def _butaca(E, floja=False):
     for s in (-1, 1):
         a = .03 if floja and s > 0 else 0
         E.tubo(f, "fierro", [(s*p + a*2, -.20, q), (s*p + a, -.185, .43), (s*p, .17, .435), (s*(p + .012), .205, q)], .0115, dobla=.06)
-        if E.lejos: E.tubo(f, "fierro", [(s*.13, .10, .435), (s*.13, .25, .84)], .010); continue
+        if E.lejos: E.tubo(f, "fierro", [(s*.13, .24, .44), (s*.13, .318, .85)], .010); continue
         E.cilindro(f, "goma", .016, .022, (s*p + a*2, -.20, .011)); E.cilindro(f, "goma", .016, .022, (s*(p + .012), .205, .011))
-        E.tubo(f, "fierro", [(s*.13, .10, .435), (s*.13, .23, .47), (s*.13, .275, .84)], .010, dobla=.06)
+        E.tubo(f, "fierro", [(s*.13, .10, .432), (s*.13, .245, .462), (s*.13, .262, .60), (s*.13, .318, .85)], .010, dobla=.05)
     E.tubo(f, "fierro", [(-p, -.19, .15), (p, -.19, .15)], .008); E.tubo(f, "fierro", [(-p, .19, .15), (p, .19, .15)], .008)
     if not E.movil and E.fino:
         for k in range(5): E.tubo(f, "fierro", [(-.14 + k*.07, -.19, .15), (-.14 + k*.07, .19, .15)], .0035, lados=4, tapas=False)      # parrilla para libros
@@ -197,7 +197,7 @@ def puerta_lab(E, x, y, numero, rot=0):
         placa(E, .78, 1.72, numero, fondo="26313a"); E.rotulo("letreros", lambda: R.letrero("SOLO\nPERSONAL\nAUTORIZADO", 110, 80, "f0b51e", "1b1b1b", "negra"), "autorizado", .22, .16, (0, -.0265, 1.55))
 
 
-def ventanal(E, x0, x1, y, base=.95, alto=1.75, modulo=1.2, repisa=True, abiertas=(), persianas=0, sem=0, afuera=False):
+def ventanal(E, x0, x1, y, base=.95, alto=1.75, modulo=1.2, repisa=True, abiertas=(), persianas=0, sem=0, afuera=False, exterior=True):
     """Ventanal corrido: cancelería de aluminio con antepecho; las hojas proyectables solo abren 20 cm."""
     L = x1 - x0; k = max(1, round(L/modulo)); g = "ventanas"; w = L/k; t = alto*.62; r = random.Random(sem)
     for i in range(k + 1): E.caja(g, "aluminio", (.045, .08, alto), (x0 + L*i/k, y, base + alto/2), bisel=.004)
@@ -214,6 +214,7 @@ def ventanal(E, x0, x1, y, base=.95, alto=1.75, modulo=1.2, repisa=True, abierta
             b = r.uniform(.25, .8)*alto; n = int(b/(.05 if not E.movil else .09))
             for j in range(n): E.caja(g, "plastico_beige", (w - .06, .038, .0025), (xc, y - .075, base + alto - .06 - j*b/n), (28, 0, 0), bisel=0)
             E.caja(g, "plastico_beige", (w - .05, .045, .035), (xc, y - .075, base + alto - .03)); E.caja(g, "plastico_beige", (w - .06, .03, .018), (xc, y - .075, base + alto - .06 - b))
+    if exterior: E.caja("muros", "exterior", (L + .3, .004, alto + .10), ((x0 + x1)/2, y + .34, base + alto/2), sin="+y -x +x -z +z", bisel=0)       # el día nublado, solo visible desde adentro
     if repisa: E.caja(g, "concreto", (L + .05, .24, .035), ((x0 + x1)/2, y - .09, base - .012), bisel=.008)
 
 
@@ -237,6 +238,24 @@ def plafon(E, x0, x1, y0, y1, z, lamparas_cada=(3.0, 2.4), hueco=None, apagadas=
     nx, ny = max(1, round((x1 - x0)/lamparas_cada[0])), max(1, round((y1 - y0)/lamparas_cada[1]))
     for i in range(nx):
         for j in range(ny): lampara(E, x0 + (x1 - x0)*(i + .5)/nx, y0 + (y1 - y0)*(j + .5)/ny, z, prendida=(i, j) not in apagadas, rot=rot)
+    # lo que trae cualquier techo de escuela, acomodado a la retícula de 60 cm: difusores de aire, detectores de humo y una placa caída
+    r = random.Random(round((x1 - x0)*31 + (y1 - y0)*7)); W, F = x1 - x0, y1 - y0
+    if min(W, F) < 3 or not E.fino: return
+    lam = [(x0 + W*(i + .5)/nx, y0 + F*(j + .5)/ny) for i in range(nx) for j in range(ny)]
+    def lugar():
+        for _ in range(40):
+            x, y = (math.floor(r.uniform(x0 + .7, x1 - .7)/.6) + .5)*.6, (math.floor(r.uniform(y0 + .7, y1 - .7)/.6) + .5)*.6
+            if all(abs(x - a) > .95 or abs(y - b) > .62 for a, b in lam) and x0 + .4 < x < x1 - .4 and y0 + .4 < y < y1 - .4: lam.append((x, y)); return x, y
+    for _ in range(max(1, round(W*F/55))):
+        p = lugar()
+        if p:
+            for k in range(4): E.caja("techo", "metal_blanco", ((.56 - k*.13,)*2 + (.012,)), (*p, z - .004 - k*.007), (0, 0, 0), sin="+z", bisel=.004); E.caja("techo", "negro", ((.50 - k*.13,)*2 + (.002,)), (*p, z - .011 - k*.007), sin="+z", bisel=0) if k < 3 else None
+    for _ in range(max(1, round(W*F/80))):
+        p = lugar()
+        if p: E.torno("techo", "plastico_blanco", [(0, -.050), (.030, -.048), (.044, -.034), (.055, -.030), (.058, 0)], (*p, z), suave=60)
+    p = lugar()
+    if p and W*F > 60:
+        E.caja("techo", "oscuro", (.565, .565, .002), (*p, z - .003), sin="+z", bisel=0); E.caja("techo", "techo", (.58, .58, .016), (p[0] + .02, p[1] - .06, z - .17), (32, 6, 0)); [E.tubo("techo", "negro", [(p[0] - .1 + k*.1, p[1] + .1, z), (p[0] - .06 + k*.11, p[1] + .12, z - .18 - k*.07), (p[0] - .02 + k*.05, p[1] + .16, z - .30 - k*.10)], .004, lados=4, dobla=.05) for k in range(3)]
 
 
 # ================================================================ cosas de pared
@@ -396,13 +415,13 @@ def _arbol(E, sem, alto):
     E.torno(g, "corteza", [(.26, -.05), (.17, .12), (.13, .5), (.115, h0)], lados=9, suave=80); puntas = []
     for k in range(5):
         a = k*1.257 + r.uniform(-.3, .3); L = alto*r.uniform(.20, .28); p1 = (math.cos(a)*L*.5, math.sin(a)*L*.5, h0 + L*.75); p2 = (math.cos(a)*L*1.05, math.sin(a)*L*1.05, h0 + L*1.35); E.tubo(g, "corteza", [(0, 0, h0 - .15), p1, p2], .055, lados=5, dobla=.4, tapas=False); puntas += [p2, tuple(np.add(p1, (0, 0, L*.45)))]
-    puntas += [(0, 0, h0 + alto*.42), (.3, .1, h0 + alto*.30)]; V, Nn, UV, F, C, k0 = [], [], [], [], [], 0; c0 = np.array((0, 0, h0 + alto*.24)); n = 7 if E.movil or not E.fino else 13
+    puntas += [(0, 0, h0 + alto*.40), (.25, .1, h0 + alto*.29), (-.35, -.25, h0 + alto*.27)]; V, Nn, UV, F, C, k0 = [], [], [], [], [], 0; c0 = np.array((0, 0, h0 + alto*.24)); n = 7 if E.movil or not E.fino else 16
     for p in puntas:
         for j in range(n):
-            c = np.array(p) + np.array([r.gauss(0, 1) for _ in range(3)])*alto*np.array((.068, .068, .05)); t = alto*r.uniform(.085, .125); a = r.uniform(0, 6.3); b = r.uniform(-.7, .7); u = np.array((math.cos(a), math.sin(a), 0)); w = np.array((-math.sin(a)*math.sin(b), math.cos(a)*math.sin(b), math.cos(b))); q = r.randrange(4); u0, v0 = (q % 2)*.5, (q//2)*.5
-            d = (c - c0); d = d/max(np.linalg.norm(d), .01); luz = r.uniform(.50, .62) + .40*min(1, max(0, .45 + d[2]*.45 + np.linalg.norm(c - c0)/(alto*.6)*.35))
+            o = np.array([r.gauss(0, 1) for _ in range(3)]); lej = np.linalg.norm(o); o = o*min(1, 1.55/lej); c = np.array(p) + o*alto*np.array((.082, .082, .060)); t = alto*r.uniform(.078, .108)*(1.12 - .22*min(lej, 1.55)); a = r.uniform(0, 6.3); b = r.uniform(-1.1, 1.1); u = np.array((math.cos(a), math.sin(a), 0)); w = np.array((-math.sin(a)*math.sin(b), math.cos(a)*math.sin(b), math.cos(b))); q = r.randrange(4); u0, v0 = (q % 2)*.5, (q//2)*.5
+            d = (c - c0); d = d/max(np.linalg.norm(d), .01); luz = r.uniform(.30, .40) + .60*min(1, max(0, .25 + d[2]*.50 + np.linalg.norm(c - c0)/(alto*.5)*.45))
             for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)): V.append(c + u*t*su + w*t*sv); m = d*.7 + np.array((0, 0, 1.0)) + (u*su + w*sv)*.2; Nn.append(m); UV.append((u0 + .02 + .46*(su + 1)/2, v0 + .02 + .46*(sv + 1)/2)); C.append([luz]*3)
-            F += [(k0, k0 + 1, k0 + 2), (k0, k0 + 2, k0 + 3)]; k0 += 4
+            F += [(k0, k0 + 1, k0 + 2), (k0, k0 + 2, k0 + 3), (k0, k0 + 2, k0 + 1), (k0, k0 + 3, k0 + 2)]; k0 += 4       # las dos caras con la misma normal: si no, media copa sale negra
     import base; E.M.setdefault(("follaje", "follaje"), base.Malla()); viejo = np.array(Nn, float)
     T_ = E.T; W = np.array(V) @ T_[:3, :3].T + T_[:3, 3]; E.M[("follaje", "follaje")].mas(W, base.norm(viejo @ np.linalg.inv(T_[:3, :3])), np.array(UV), np.array(C), np.array(F))
 
@@ -417,8 +436,8 @@ def arbusto(E, x, y, z=0, r=.45, sem=0):
         q = random.Random(sem % 2 + 9); import base; V, Nn, UV, F, C, k0 = [], [], [], [], [], 0
         for j in range(12 if e.movil else 20):
             a, b = q.uniform(0, 6.3), q.uniform(.05, 1.2); d = np.array((math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b)*.9)); c = d*.30 + np.array((0, 0, .06)); t = .24; g = q.uniform(0, 6.3); u = np.array((math.cos(g), math.sin(g), 0)); w = np.array((-math.sin(g)*.4, math.cos(g)*.4, .9)); i = q.randrange(4)
-            for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)): V.append(c + u*t*su + w*t*sv); Nn.append(d + np.array((0, 0, .8))); UV.append(((i % 2)*.5 + .02 + .46*(su + 1)/2, (i//2)*.5 + .02 + .46*(sv + 1)/2)); C.append([.62 + .35*d[2]]*3)
-            F += [(k0, k0 + 1, k0 + 2), (k0, k0 + 2, k0 + 3)]; k0 += 4
+            for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)): V.append(c + u*t*su + w*t*sv); Nn.append(d + np.array((0, 0, .8))); UV.append(((i % 2)*.5 + .02 + .46*(su + 1)/2, (i//2)*.5 + .02 + .46*(sv + 1)/2)); C.append([.42 + .55*d[2]]*3)
+            F += [(k0, k0 + 1, k0 + 2), (k0, k0 + 2, k0 + 3), (k0, k0 + 2, k0 + 1), (k0, k0 + 3, k0 + 2)]; k0 += 4       # las dos caras con la misma normal: si no, media copa sale negra
         e.M.setdefault(("follaje", "follaje"), base.Malla()).mas(np.array(V), base.norm(np.array(Nn)), np.array(UV), np.array(C), np.array(F))
     with E.en(x, y, z, sem*50): E.pieza(f"arbusto{sem % 2}", f)
 

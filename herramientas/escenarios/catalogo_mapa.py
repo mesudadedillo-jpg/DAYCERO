@@ -34,8 +34,8 @@ def nublado(fn):
     return f
 
 
-def _talleres(E): E.luz = dict(X.NUBLADO, minimo=.30, lamparas=2.0, techo_pasa=.35); E.paso = 1.8; X.talleres(E)
-def _gimnasio(E): E.luz = dict(X.NUBLADO, lamparas=1.0, techo_pasa=.7, sol=.25); E.paso = 1.8; X.gimnasio(E)
+def _talleres(E): E.luz = dict(X.NUBLADO, minimo=.52, lamparas=3.2, techo_pasa=.45); E.paso = 1.8; X.talleres(E)
+def _gimnasio(E): E.luz = dict(X.NUBLADO, minimo=.36, lamparas=1.4, techo_pasa=.7, sol=.25); E.paso = 1.8; X.gimnasio(E)
 def _quinto(E): E.paso = 1.2; E.luz = dict(cielo=1.2, lamparas=4.0, sol=0.0, techo_pasa=.25, minimo=.34); X.quinto_piso(E)
 
 

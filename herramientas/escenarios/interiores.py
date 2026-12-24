@@ -87,7 +87,7 @@ def laboratorio(E, numero="203", suelto=True, simple=False, puerta_fria_fija=Fal
     """1.3: 14 x 10, blanco y clínico; dos mesas largas de cubierta negra, campana de extracción, tres refrigeradores con
     puerta de vidrio, cuarto frío al fondo (muro oriente) con la bata colgada y ventana a la explanada (norte local)."""
     W, F, H = 14.0, 10.0, ALTO_SALON; r = random.Random(3 + sem)
-    lugares.cascaron(E, W, F, H, pared="pared_verde", piso="loseta", puertas=[(-W/2 + 1.4, 1.1)], abiertas=(3,), persianas=.2, sombra=640 if suelto else 0, apagadas=((1, 1), (3, 0), (0, 3)))
+    lugares.cascaron(E, W, F, H, pared="pared_clinica", piso="loseta", puertas=[(-W/2 + 1.4, 1.1)], abiertas=(3,), persianas=.2, sombra=640 if suelto else 0, apagadas=((1, 1), (3, 0), (0, 3)))
     kit.puerta_lab(E, -W/2 + 1.4, -F/2 - GRUESO/2, numero, rot=180)
     for k, y in enumerate((-1.75, 1.55)):
         with E.en(-.9, y): E.pieza("mesa_lab", lambda e: mesa_lab(e)) if simple else mesa_lab(E, 6.4, k + sem)
@@ -219,6 +219,7 @@ def vestibulo(E, W=18.0, F=14.0, H=4.0, suelto=True):
     E.caja("piso", "loseta", (W + .3, F + .3, .12), (0, 0, -.06), sin="-z -x +x -y +y"); kit.plafon(E, -W/2, W/2, -F/2, F/2, H, (4.0, 3.5), apagadas=((0, 1), (3, 2), (2, 3)))
     with E.en(0, -F/2):
         fachada_vidrio(E, -W/2, -1.35, H); fachada_vidrio(E, 1.35, W/2, H); E.caja("fachada", "vidrio", (2.6, .012, H - 2.6), (0, 0, 2.5 + (H - 2.6)/2)); [E.caja("fachada", "metal_negro", (2.7, .13, .09), (0, 0, z), bisel=.006) for z in (2.42, H - .04)]
+        E.caja("muros", "exterior", (W + .4, .004, H - .4), (0, -.75, (H - .4)/2), sin="-y -x +x -z +z", bisel=0)       # la explanada nublada, solo visible desde adentro
         with E.en(-1.30): puerta_vidrio(E, rota=True)
         with E.en(1.30, 0, 0, 118): puerta_vidrio(E)
         E.caja("piso", "goma", (2.4, 1.5, .012), (0, 1.15, .006), bisel=.004); vidrios(E, -1.9, .6, -.2 + .3, 2.4, 60)
@@ -331,7 +332,7 @@ def biblioteca(E):
     for _ in range(46): kit.libro(E, r.uniform(-1.6, .9), r.uniform(-4.6, -.8), .004 + r.random()*.02, r.uniform(0, 360), r.randrange(7), (r.uniform(.13, .18), r.uniform(.19, .25), r.uniform(.02, .045)), abierto=r.random() < .22)
     for k, (x, y) in enumerate(((2.9, -2.9), (6.0, -2.9), (2.9, .9), (6.0, .9))):
         with E.en(x, y, 0, r.uniform(-3, 3)):
-            mesa(E, 2.4, 1.2, .75, "madera", "metal_negro", "mesas"); E.torno("mesas", "metal_amarillo", [(0, 0), (.085, 0), (.09, .012), (.02, .03), (.011, .05), (.011, .33)], (0, 0, .75)); E.extrusion("mesas", "metal_verde", [(-.20, 0), (.20, 0), (.16, .11), (-.16, .11)], .17, (0, 0, 1.07), (90, 0, 0), bisel=.012); E.caja("mesas", "luz", (.30, .10, .004), (0, 0, 1.068), bisel=0)
+            mesa(E, 2.4, 1.2, .75, "madera", "metal_negro", "mesas"); E.torno("mesas", "metal_amarillo", [(0, 0), (.085, 0), (.09, .012), (.02, .03), (.011, .05), (.011, .33)], (0, 0, .75)); E.extrusion("mesas", "metal_verde", [(-.15, 0), (.15, 0), (.115, .075), (-.115, .075)], .13, (0, 0, 1.07), (90, 0, 0), bisel=.012); E.caja("mesas", "luz", (.22, .08, .004), (0, 0, 1.068), bisel=0)
             for _ in range(5): kit.libro(E, r.uniform(-1.0, 1.0), r.choice((-1, 1))*r.uniform(.25, .42), .752, r.uniform(0, 360), r.randrange(7), abierto=r.random() < .3)
             E.rotulo("objetos", lambda k=k: R.hoja(k + 1), f"hoja{k + 1}", .21, .28, (.55, -.3, .7525), (0, 0, 15*k)); [kit.taza(E, -.6, .1, .752)] if k == 2 else None
             for dx in (-.6, .6):
@@ -391,7 +392,7 @@ def cafeteria(E):
         with E.en(x, y, 0, rz): muro(E, -L/2, L/2, H, "pared", hu); E.caja("muros", "azulejo", (L, .006, .90), (0, -.003, .55), sin="+y") if not hu else None; [kit.chorreo(E, -L/2 + 2 + k*4.5, H - .02, 2, 1.1, sem=k % 3, fuerza=.3) for k in range(3)]
     with E.en(0, -F/2, 0, 180):
         for x in (-5.2, 5.2): kit.ventanal(E, x - 2.1, x + 2.1, GRUESO/2, base=.9, alto=1.7, modulo=1.4, persianas=.3, sem=int(x))
-        kit.marco_puerta(E, 2.2, 2.27); [(lambda q: None)(0)]
+        kit.marco_puerta(E, 2.2, 2.27); E.caja("muros", "exterior", (3.0, .004, 2.25), (0, .62, 1.125), sin="+y -x +x -z +z", bisel=0)
         with E.en(-1.1, GRUESO/2, 0, -70): puerta_vidrio(E, 1.09, 2.25)
         with E.en(1.1, GRUESO/2, 0, 180): puerta_vidrio(E, 1.09, 2.25)
     with E.en(-W/2, -3.0 + 6.0, 0, 90): kit.puerta_salon(E, -3.0 - 3.0 + 6.0 - .0, GRUESO/2) if False else None

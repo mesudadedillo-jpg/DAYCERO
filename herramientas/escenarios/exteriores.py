@@ -6,7 +6,7 @@ import numpy as np
 import kit, rotulos as R, lugares, interiores
 from lugares import muro, GRUESO
 
-NUBLADO = dict(cielo=1.0, lamparas=.6, sol=.42, difuso=26, dir=(.45, -.62, .75), pct=80, minimo=.26)
+NUBLADO = dict(cielo=1.0, lamparas=.6, sol=.42, difuso=26, dir=(.45, -.62, .75), pct=80, minimo=.32, gama=.50)
 
 
 def suelo_calca(E, tipo, x, y, tam, rot=0, z=.012, sem=0):
@@ -317,7 +317,7 @@ def talleres(E, suelto=True, exterior=False):
         # techo a dos aguas, armaduras y respiradero
         pe = math.degrees(math.atan2(1.15, F/2))
         for s in (-1, 1):
-            with E.en(0, s*(F/4 + .25), H + .60 - .04, 0, rx=-s*pe): lamina_acanalada(E, "techo", "lamina", W + 1.0, F/2 + .9, .5, .05)
+            with E.en(0, s*(F/4 + .25), H + .60 - .04, 0, rx=-s*pe): lamina_acanalada(E, "techo", "lamina", W + 1.0, F/2 + .9, .5, .05); [E.caja("techo", "tragaluz", (.9, F/2 + .4, .075), (q, 0, 0), sin="-y +y", bisel=0) for q in (-6.2, -2.0, 2.0, 6.2)]
         for k in range(6):
             x = -W/2 + 1.6 + k*3.36
             for s in (-1, 1): E.entre("techo_armadura", "metal_negro", (x, s*F/2, H - .08), (x, 0, H + 1.0), .10); [E.entre("techo_armadura", "metal_negro", (x, s*F/2*t, H - .30), (x, s*F/2*(t - .22), H + 1.0*(1 - t + .22) - .08), .05) for t in (.25, .5, .75, .95)]
@@ -405,7 +405,7 @@ def gimnasio(E, exterior=False):
         with E.en(0, y): (exterior and k not in (0, 6)) or E.pieza("arco", f)
     for i in range(16):
         (xa, za), (xb, zb) = pt[i], pt[i + 1]; L = math.hypot(xb - xa, zb - za)
-        with E.en((xa + xb)/2, 0, (za + zb)/2 + .05, 0, ry=-math.degrees(math.atan2(zb - za, xb - xa))): lamina_acanalada(E, "techo", "lamina", L + .03, F + .8, .45, .05)
+        with E.en((xa + xb)/2, 0, (za + zb)/2 + .05, 0, ry=-math.degrees(math.atan2(zb - za, xb - xa))): lamina_acanalada(E, "techo", "lamina", L + .03, F + .8, .45, .05); [E.caja("techo", "tragaluz", (L + .04, 1.0, .075), (0, q, .0), sin="-x +x", bisel=0) for q in (-8.2, -2.8, 2.8, 8.2)]      # tiras de lámina translúcida
     # puertas
     with E.en(0, -F/2 - GRUESO/2):
         kit.marco_puerta(E, 3.9, 2.72)

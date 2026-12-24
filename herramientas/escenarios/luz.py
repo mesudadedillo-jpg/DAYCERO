@@ -44,7 +44,7 @@ def _multi(bpy, nombre, D, E, cache):
     """una malla de Blender con varios materiales"""
     V, F, I, ms, k = [], [], [], [], 0
     for (g, m), A in D.items():
-        if MATS[m].alfa == .99: continue            # calcas y sombras no tapan luz
+        if MATS[m].alfa == .99 or m == "exterior": continue            # calcas, sombras y el fondo de las ventanas no tapan luz
         pasa = E.luz.get("techo_pasa", 0) if g.startswith("techo") else 0          # láminas translúcidas: dejan pasar parte del cielo
         V.append(A[0]); F.append(A[4] + k); I.append(np.full(len(A[4]), len(ms))); ms.append(_deja_pasar(bpy, _material(bpy, m, E, cache), pasa, cache) if pasa else _material(bpy, m, E, cache)); k += len(A[0])
     if not V: return None
@@ -98,7 +98,7 @@ def _medir(bpy, S, so):
     return c.reshape(-1, 3, 4)[..., :3].mean(1).astype(float)[inv]
 
 
-def _tono(L, ref, g=.68, minimo=.2, tinte=.6, V=None):
+def _tono(L, ref, g=.60, minimo=.2, tinte=.6, V=None):
     """de luz medida a multiplicador de color 0..1; el tinte se promedia por zonas para que no salgan manchas de color"""
     lum = np.maximum(L @ np.array((.2126, .7152, .0722)), 1e-5); f = np.clip((lum/ref)**g, minimo, 1.0); t = L/lum[:, None]
     if V is not None and len(V):
@@ -164,7 +164,7 @@ def hornear(E):
     for gm, (a, b) in rf.items():
         V, Nn, UV, C, F = fijas[gm]; m = MATS[gm[1]]
         if gm[0] in base.MUNDO: L[a:b] = parejo(L[a:b], V, Nn)
-        f = np.ones((b - a, 3)) if m.emi or m.alfa < .5 or gm[1] == "sombra" else _tono(L[a:b], ref, minimo=mn, V=V)
+        f = np.ones((b - a, 3)) if m.emi or m.alfa < .5 or gm[1] == "sombra" else _tono(L[a:b], ref, g=E.luz.get("gama", .60), minimo=mn, V=V)
         fijas[gm] = (V, Nn, UV, np.clip(C*f, 0, 1), F)
     def propio(D, key):
         for gm, A in list(D.items()):
@@ -173,14 +173,19 @@ def hornear(E):
             D[gm] = (A[0], A[1], A[2], np.clip(A[3]*ao[:, None], 0, 1), A[4])
     for k, D in protos.items(): propio(D, ("p", k))
     for n, D in sueltos.items(): propio(D, ("s", n))
-    def tinte(r): (a, b), ao = r; q = np.median(L[a:b]/ao[:, None]*.92, axis=0)[None]; return _tono(q, ref, minimo=max(mn, .26))[0]
+    def tinte(r): (a, b), ao = r; q = np.median(L[a:b]/ao[:, None]*.92, axis=0)[None]; return _tono(q, ref, g=E.luz.get("gama", .60), minimo=max(mn, .26))[0]
     piezas = {k: (D, [(M, np.clip(tinte(rc[(k, i)])*(1 if t is None else np.asarray(t)), 0, 1)) for i, (M, t) in enumerate(copias[k])]) for k, D in protos.items()}
     sueltas = {n: (D, tinte(rs[n])) for n, D in sueltos.items()}
     som = [(E.sombras[i], np.clip((np.maximum(im, 1e-5)/ref)**.82, .12, 1)) for i, im in enumerate(imgs)]
     return fijas, piezas, sueltas, som
 
 
-def parejo(L, V, Nn, r=.95):
+def parejo(L, V, Nn):
+    """dos pasadas: la chica quita el grano y la grande deja el muro parejo, sin manchones"""
+    return _parejo(_parejo(L, V, Nn, .95), V, Nn, 2.4)
+
+
+def _parejo(L, V, Nn, r):
     """promedia la luz de muros y techos con sus vecinos del mismo plano (quita el grano del cálculo)"""
     S = np.zeros_like(L); q = np.round(Nn*2).astype(int)
     for d in ((0, 0, 0), (.33, .5, .67), (.67, .25, .33), (.5, .75, .1)):

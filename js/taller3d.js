@@ -113,6 +113,9 @@ export function montar(cont, op) {
       grande = Math.max(tamTotal.x, tamTotal.z) > 12;
       sol.castShadow = !grande;
       piso.visible = !grande;
+      // los escenarios llevan su luz de sábado nublado ya calculada: aquí solo se acompaña con luz pareja y sin tinte azul
+      sol.intensity = grande ? 2.0 : 2.2;
+      contra.color.set(grande ? 0xe6ebf0 : 0x9fb8ff);
       r.setPixelRatio(Math.min(devicePixelRatio, grande ? (movil ? 1 : 1.25) : (movil ? 1.25 : 2)));
       ajustar();
       m.traverse((x) => {
