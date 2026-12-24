@@ -22,6 +22,7 @@ python comprueba.py salida/web/*.glb       # que no haya piezas sueltas ni núme
 bash a_web.sh josh_1 eco_antes eco         # los aligera y los pone en modelos/
 python a_roblox.py salida/web/josh_1.glb   # deja salida/roblox/josh_1/ con el modelo completo y una animación por archivo (FBX)
 bash a_roblox.sh josh_1=josh comun=comun   # la versión para jugar: unos 24 000 triángulos en vez de 95 000
+MODERADO=1 python hacer.py comun gancho   # los de Roblox, clasificación Moderada (13+): sin sangre roja, heridas ni mordidas; biomasa morada (moderado.py)
 python unir_roblox.py DiaCero_Personajes.rbxmx   # la carpeta AnimacionesPersonajes para ReplicatedStorage
 python practica.py salida.glb               # los movimientos que comparten todos al jugar (rodar, agarrar, caerse…); con --fbx, uno por archivo para Roblox
 python biblioteca.py                       # deja salida/peinados/ con todos los peinados en un .blend, .glb y .fbx
@@ -94,6 +95,7 @@ Hombre: `TaperOndas`, `LadoMechon`, `HighFade`, `LowTaper`, `SkinFadeRaya`, `Qui
 - Metros; el personaje mira a −Y en Blender y a +Z en el GLB. Esqueleto R15 con los nombres de Roblox.
 - Ninguna malla pasa de 20 000 triángulos (el cuerpo y la ropa van en varias). `a_roblox.py` lo revisa, aligera lo que se pase y avisa.
 - Los efectos (`fx…`) no van a Roblox.
+- A Roblox solo van los Moderados. Los de la página se quedan como están.
 - Para jugar no se suben animaciones: `unir_roblox.py` las escribe dentro de `DiaCero_Personajes.rbxmx` junto con las reglas de `juego/reglas.json`, y el
   script `roblox/Reproductor.lua` mueve los huesos. Cada animación se guarda como el giro de cada hueso respecto a su padre en los ejes del modelo, así
   que sirve sin importar cómo quede girado o a qué escala lo deje el importador, y también en un R15 normal.

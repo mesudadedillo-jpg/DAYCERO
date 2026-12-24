@@ -149,7 +149,7 @@ def todo():
     B = {h: [round(float(x), 4) for x in eje(h)] for h in base.huesos if "Arm" in h or "Hand" in h}
     pose = "-- Hacia dónde apunta cada parte del brazo en la pose de descanso de los modelos (ejes del modelo, el frente a -z). Lo escribió unir_roblox.py.\nreturn " + lua(B, 0) + "\n"
     return Cosa("Folder", "AnimacionesPersonajes", hijos=[
-        Cosa("Script", "LEEME", fuente("LEEME"), Disabled=("bool", "true")), Cosa("ModuleScript", "Reproductor", fuente("Reproductor")), Cosa("ModuleScript", "Habilidades", fuente("Habilidades")), Cosa("ModuleScript", "Reglas", reglas()),
+        Cosa("Script", "LEEME", fuente("LEEME"), Disabled=("bool", "true")), Cosa("ModuleScript", "Reproductor", fuente("Reproductor")), Cosa("ModuleScript", "Habilidades", fuente("Habilidades")), Cosa("ModuleScript", "Muneco", fuente("Muneco")), Cosa("ModuleScript", "Vivos", fuente("Vivos")), Cosa("ModuleScript", "Reglas", reglas()),
         Cosa("Script", "Cliente", fuente("Cliente"), RunContext=("token", "2")), Cosa("BoolValue", "Muestrario", Value=("bool", "false")), Cosa("Script", "Probador", fuente("Probador"), RunContext=("token", "2")), Cosa("StringValue", "ProbarA", Value=("string", "")),
         Cosa("Folder", "Datos", hijos=[Cosa("ModuleScript", "Descanso", pose)] + [Cosa("ModuleScript", k, s) for k, s in D.items()])])
 

@@ -2,6 +2,11 @@
 DÍA CERO: CARNE Y ACERO · PERSONAJES E INFECTADOS PARA ROBLOX
 =============================================================
 
+Esta versión es para la clasificación Moderada (Moderate): sin sangre roja, sin heridas abiertas y sin mordidas a la vista; lo de los infectados es una biomasa
+morada, casi negra. Los de tu página no cambian. Para subirlos a Roblox usa SIEMPRE estos.
+
+¿SOLO QUIERES JUGAR? Abre DiaCero_Supervivencia.rbxl: ya trae esta carpeta puesta. Importa ahí los modelos (pasos 1 a 3) y listo.
+
 CÓMO PONERLOS
 1. Descomprime los .zip de modelos en tu computadora.
 2. En Studio: Archivo > Importar (File > Import) y escoge todos los .fbx de una vez: se forman en una lista.
@@ -17,7 +22,8 @@ CÓMO PONERLOS
    Z X C habilidades, Q rodar, Shift correr y N el siguiente personaje. No hace daño y solo tú te ves así. Déjalo vacío antes de publicar.
 
 No hay que subir animaciones: vienen escritas en la carpeta Datos. El tamaño se ajusta solo (3.3 studs por metro; se cambia arriba de Cliente).
-Si todavía no importas algún modelo, sus movimientos los hace el R15 que haya, así que puedes programar desde antes.
+Si todavía no importas algún modelo, en su lugar sale un muñeco de bloques con sus colores y sus mismos movimientos: puedes jugar y programar desde antes.
+Los que terminan en _ligero (zip 4) son para los bots, que son muchos: con la mitad de triángulos. Si los importas, los bots los usan solos.
 
 PARA QUE UN JUGADOR O UN BOT SEA UN PERSONAJE (script del servidor)
 	local CollectionService = game:GetService("CollectionService")
@@ -32,7 +38,7 @@ PARA QUE UN JUGADOR O UN BOT SEA UN PERSONAJE (script del servidor)
 Camina, trota y corre solo, según qué tan rápido se mueva; también de lado y para atrás. El modelo es visual: los choques, la vida y el daño siguen en tu servidor.
 
 LO QUE SABEN HACER TODOS (Datos > comunes)
-	alerta rodar tocado derribado pararse agarrado zafarse arrastrado usar armar rociar toser inyectarse lanzar cubrirse estocar
+	saltar barrida girar esconderse alerta rodar tocado derribado pararse agarrado zafarse arrastrado usar armar rociar toser inyectarse lanzar cubrirse estocar
 	abalanzarse tomar_vuelo agarrar gritar aturdido empujado atrapado toser_gas inflarse embestir
 Y cada quien las suyas: reposo, caminar, trotar, correr, ataque, ataque_2, especial… Los infectados traen además golpe, morir, contagio (cómo se infecta
 la persona que era) y despertar. Todas salen en el Muestrario con su nombre.

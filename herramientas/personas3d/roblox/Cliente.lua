@@ -2,7 +2,7 @@
 -- Día Cero: Carne y Acero · AnimacionesPersonajes > Cliente  (corre solo en la pantalla de cada jugador)
 --
 -- QUÉ HACE: a todo lo que tenga la etiqueta PersonajeDiaCero le pone encima el modelo de ese personaje y lo anima. No cambia choques, vida ni daño:
--- eso sigue en tu servidor. Si todavía no importas el modelo, anima al R15 normal que haya, así puedes probar desde ya.
+-- eso sigue en tu servidor. Si todavía no importas el modelo, anima al R15 que haya o pone un muñeco de bloques: así puedes probar desde ya.
 --
 -- PARA PONERLE UN PERSONAJE A ALGUIEN (desde un script del servidor):
 --   game:GetService("CollectionService"):AddTag(personaje, "PersonajeDiaCero")
@@ -29,14 +29,16 @@ local ETIQUETA = "PersonajeDiaCero"
 
 local carpeta = script.Parent :: Instance
 local R = (require :: any)(carpeta:WaitForChild("Reproductor"))
+local Muneco = (require :: any)(carpeta:WaitForChild("Muneco"))
 
 local FUNDE = 0.45 -- segundos que tarda en cambiar de cuerpo al convertirse
 
 type Vivo = {
 	copia: Model?, rel: CFrame, p: any, antes: Vector3, velocidad: number, lado: number, junto: number, aparece: number,
-	cambios: { RBXScriptConnection }, tapadas: { [Instance]: number }, telas: { [MeshPart]: number }, manos: { MeshPart }, conMano: boolean?,
+	cambios: { RBXScriptConnection }, tapadas: { [Instance]: number }, telas: { [BasePart]: number }, manos: { BasePart }, conMano: boolean?,
+	vista: CFrame, desde: CFrame, hasta: CFrame, tramo: number, cuando: number, pausa: number,
 }
-local vivos: { [Instance]: Vivo } = {}
+local vivos: { [Instance]: Vivo } = (require :: any)(carpeta:WaitForChild("Vivos"))
 local saliendo: { { v: Vivo, i: Instance, t: number } } = {} -- los cuerpos de antes, mientras se desvanecen
 
 local visibles = Instance.new("Folder")
@@ -63,9 +65,14 @@ local function hastaElPiso(i: Instance, c: BasePart): number
 	return c.Size.Y / 2 + (if h then h.HipHeight else 0)
 end
 
-local function molde(quien: string): Model?
+-- los bots son muchos: si está importado su modelo ligero (comun_ligero, estudiante_ligero…), llevan ese para que corra bien en un celular
+local function molde(quien: string, bot: boolean?): Model?
 	local f = ReplicatedStorage:FindFirstChild(CARPETA_MODELOS)
-	local m = f and f:FindFirstChild(quien)
+	if not f then
+		return nil
+	end
+	local normal, ligero = f:FindFirstChild(quien), f:FindFirstChild(quien .. "_ligero")
+	local m = if bot then ligero or normal else normal or ligero
 	return if m and m:IsA("Model") then m else nil
 end
 
@@ -119,9 +126,9 @@ local function unir(m: Model)
 end
 
 -- que no estorbe ni choque, y cómo se ve cada malla. Regresa qué tan transparente es cada una
-local function preparar(m: Model, quien: string): ({ [MeshPart]: number }, { MeshPart })
-	local telas: { [MeshPart]: number } = {}
-	local manos: { MeshPart } = {}
+local function preparar(m: Model, quien: string): ({ [BasePart]: number }, { BasePart })
+	local telas: { [BasePart]: number } = {}
+	local manos: { BasePart } = {}
 	local color, claro = R.vidrio(quien)
 	for _, x in m:GetDescendants() do
 		if x:IsA("Humanoid") then
@@ -161,6 +168,29 @@ local function preparar(m: Model, quien: string): ({ [MeshPart]: number }, { Mes
 		end
 	end
 	return telas, manos
+end
+
+-- el muñeco de bloques: solo la raíz va fija; lo demás cuelga de sus Motor6D
+local function deBloques(quien: string): (Model, { [BasePart]: number }, CFrame)
+	local q = Muneco.hacer(quien)
+	local telas: { [BasePart]: number } = {}
+	for _, x in q:GetDescendants() do
+		if x:IsA("BasePart") then
+			x.Anchored = x == q.PrimaryPart
+			x.CanCollide, x.CanQuery, x.CanTouch = false, false, false
+			if x ~= q.PrimaryPart then
+				telas[x] = x.Transparency
+			end
+		end
+	end
+	if ESCALA ~= 3.3 then
+		q:ScaleTo(ESCALA / 3.3)
+	end
+	return q, telas, CFrame.new(0, Muneco.piso(quien) * ESCALA / 3.3, 0)
+end
+-- ¿trae su propio cuerpo R15 (el avatar de alguien)? Ese se anima tal cual
+local function conCuerpo(i: Instance): boolean
+	return i:IsA("Model") and i:GetAttribute("Cadera") == nil and i:FindFirstChildWhichIsA("Motor6D", true) ~= nil
 end
 
 local function esconder(v: Vivo, i: Instance)
@@ -216,8 +246,8 @@ local function poner(i: Instance)
 	end
 	local copia: Model? = nil
 	local rel = CFrame.identity
-	local telas: { [MeshPart]: number }, manos: { MeshPart } = {}, {}
-	local m = molde(quien)
+	local telas: { [BasePart]: number }, manos: { BasePart } = {}, {}
+	local m = molde(quien, i:GetAttribute("Bot") == true)
 	if m then
 		local q = m:Clone()
 		telas, manos = preparar(q, quien)
@@ -232,16 +262,22 @@ local function poner(i: Instance)
 			warn(`[Día Cero] El modelo «{quien}» no trae los huesos con sus nombres. Impórtalo otra vez con Rig Type en Custom.`)
 		end
 	end
-	if not copia and not i:IsA("Model") then
-		return
+	if not copia and not conCuerpo(i) then
+		local q
+		q, telas, rel = deBloques(quien)
+		q.Parent = visibles
+		copia = q
 	end
 	local v: Vivo = {
 		copia = copia, rel = rel, p = R.montar(copia or i, quien), antes = c.Position, velocidad = 0, lado = 0, junto = 0, aparece = if otro then 0 else 1,
 		cambios = {}, tapadas = {}, telas = telas, manos = manos, conMano = nil,
+		vista = c.CFrame, desde = c.CFrame, hasta = c.CFrame, tramo = 0.1, cuando = os.clock(), pausa = 0,
 	}
 	if otro then
 		v.p:retomar(otro.p)
 		v.velocidad = otro.velocidad
+		v.vista, v.desde, v.hasta, v.tramo, v.cuando = otro.vista, otro.desde, otro.hasta, otro.tramo, otro.cuando
+		v.antes = otro.antes
 	end
 	if copia then
 		if i:IsA("BasePart") then
@@ -256,6 +292,10 @@ local function poner(i: Instance)
 	end
 	local function accion()
 		local n = i:GetAttribute("Accion")
+		local filtro: any = R.filtro
+		if filtro ~= nil and (filtro :: (Instance, string) -> boolean)(i, if type(n) == "string" then n else "") then
+			return -- quien juega ya hizo ese movimiento en su pantalla, sin esperar al servidor
+		end
 		if type(n) ~= "string" or n == "" then
 			v.p:corta()
 			return
@@ -292,9 +332,26 @@ CollectionService:GetInstanceRemovedSignal(ETIQUETA):Connect(function(i)
 	quitar(i)
 end)
 
+-- dónde se dibuja. El servidor mueve a los bots (Parts ancladas) unas diez veces por segundo: aquí van parejos de un lugar al siguiente
+local function mirar(v: Vivo, i: Instance, c: BasePart)
+	if not i:IsA("BasePart") then
+		v.vista = c.CFrame
+		return
+	end
+	local ahora = os.clock()
+	if c.CFrame ~= v.hasta then
+		if (c.CFrame.Position - v.vista.Position).Magnitude > 14 then -- lo cambiaron de lugar
+			v.vista, v.antes = c.CFrame, c.Position
+		end
+		v.tramo = math.clamp(ahora - v.cuando, 0.06, 0.25)
+		v.desde, v.hasta, v.cuando = v.vista, c.CFrame, ahora
+	end
+	v.vista = v.desde:Lerp(v.hasta, math.min((ahora - v.cuando) / v.tramo, 1))
+end
+
 local function colocar(v: Vivo, i: Instance, c: BasePart)
 	if v.copia then
-		v.copia:PivotTo(c.CFrame * CFrame.new(0, -hastaElPiso(i, c), 0) * v.rel)
+		v.copia:PivotTo(v.vista * CFrame.new(0, -hastaElPiso(i, c), 0) * v.rel)
 	end
 end
 
@@ -312,16 +369,19 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 		local paso = v.junto
 		v.junto = 0
-		local d = (c.Position - v.antes) * Vector3.new(1, 0, 1)
-		v.antes = c.Position
+		mirar(v, i, c)
+		local d = (v.vista.Position - v.antes) * Vector3.new(1, 0, 1)
+		v.antes = v.vista.Position
 		v.velocidad += (d.Magnitude / math.max(paso, 1e-3) - v.velocidad) * math.min(1, paso * 12)
 		if d.Magnitude > 0.004 then -- hacia dónde va respecto a donde mira: así las piernas no caminan de frente cuando se mueve de lado
-			local r = c.CFrame:VectorToObjectSpace(d)
+			local r = v.vista:VectorToObjectSpace(d)
 			v.lado = math.atan2(-r.X, -r.Z)
 		end
 		local quieto = i:GetAttribute("Quieto")
 		v.p:seguir(v.velocidad, ESCALA, if type(quieto) == "string" then quieto else nil, v.lado)
-		v.p:avanzar(paso)
+		if os.clock() >= v.pausa then -- la pausa de un golpe fuerte (0.05 s): la pone quien haga los efectos
+			v.p:avanzar(paso)
+		end
 		if v.copia then
 			local a = v.aparece
 			v.aparece = math.min(1, a + paso / FUNDE)
@@ -349,12 +409,15 @@ RunService.PreRender:Connect(function()
 	for i, v in vivos do
 		local c = cuerpoDe(i)
 		if c and c.Parent then
+			mirar(v, i, c)
 			colocar(v, i, c)
 		end
 	end
 	for _, s in saliendo do
 		local c = cuerpoDe(s.i)
 		if c and c.Parent then
+			local w = vivos[s.i]
+			s.v.vista = if w then w.vista else c.CFrame
 			colocar(s.v, s.i, c)
 		end
 	end

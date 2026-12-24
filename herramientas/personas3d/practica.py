@@ -92,6 +92,31 @@ class Estocar(Momento):
     dura, ciclo, entra, sale = .85, False, .05, .26
     def claves(e, Es): return [(0., {}), (.20, dict(tor=6., tor_g=-34., cab_g=28., h=.91, y=.06, ry=.24, L=("frente", -.10), R=("empuja", .16, -.10, -.16))), (.34, dict(tor=26., pel=10., tor_g=34., cab_g=-22., cab=-10., h=.80, y=-.22, ly=-.72, ry=.52, rp=44., L=("abre", -.30), R=("frente", .0))), (.52, dict(tor=28., h=.80)), (e.dura, dict(e.DE_PIE))]
 
+class Saltar(Momento):
+    """brinca: se estira, recoge las piernas y las baja buscando el piso"""
+    dura, ciclo, entra = .80, False, .05
+    def claves(e, Es): return [(0., {}), (.08, dict(tor=16., h=.93, **manos("busca", .36, -.70))), (.22, dict(tor=6., cab=-10., h=1.0, ly=-.18, lz=.26, lp=24., ry=.16, rz=.12, rp=46., L=("abre", -.20), R=("empuja", .14, -.40, .10))), (.46, dict(tor=12., cab=6., h=.98, ly=-.24, lz=.34, lp=10., ry=.06, rz=.26, rp=30., **manos("abre", -.24))), (e.dura, dict(tor=16., cab=12., h=.97, ly=-.20, lz=.16, lp=-4., ry=.10, rz=.10, rp=10., **manos("abre", -.38)))]
+class Barrida(Momento):
+    """se barre: una pierna estirada por delante, la otra doblada y una mano rozando el piso"""
+    dura, ciclo, entra, sale = .68, False, .03, .16
+    def claves(e, Es):
+        f = dict(h=.36, y=.06, pel=-34., tor=16., cab=20., ly=-.86, lz=.05, lp=-24., lg=-6., ry=-.02, rz=.06, rp=30., rg=24., L=("frente", -.30), R=("piso", .34, .34)); return [(0., {}), (.12, dict(tor=20., h=.70, ly=-.40, ry=.16, rp=20., **manos("busca", .42, -.56))), (.22, dict(f)), (.44, dict(f, tor=20., h=.35)), (e.dura, dict(e.DE_PIE, tor=16., h=.90))]
+class Girar:
+    """da vueltas con el arma por fuera: una vuelta completa por ciclo"""
+    dura, ciclo = .42, True
+    def __call__(e, Es, rig):
+        h0 = rig.cab["LeftUpperLeg"].z
+        def fn(u):
+            C = mv.Cuerpo(rig, Es); C.gira("LowerTorso", ax=9); C.gira("UpperTorso", ax=17); C.cabeza(adelante=-8); C.brazo("R", adelante=22, abrir=80, codo=12); C.brazo("L", adelante=10, abrir=62, codo=34); G = R(0, 0, 360.*u); H = Vector((0, 0, h0*.93)); C.raiz = Vector((0, 0, h0*(.93 - 1)))
+            for l, f in (("L", 0.), ("R", .5)):
+                B = rig.tobillo[l]; sube = max(0., math.sin(2*math.pi*(u*2 + f)))*.07; C.pies[l] = (H + G @ Vector((B.x*1.35, B.y + (-.10 if l == "L" else .12), B.z - h0*.93 + sube)), G @ R(8 if l == "L" else -10, 0, 0))
+            C.rot["HumanoidRootPart"] = G @ C.rot.get("HumanoidRootPart", Matrix.Identity(3)); return C.pose()
+        return fn, round(e.dura*30)
+class Esconderse(MO.EnLaEsquina):
+    """hecho bolita en el piso, con la cara entre las rodillas; de repente se asoma"""
+    dura = 4.6
+    def claves(e, Es): return [(0., {}), (.40, dict(tor=51., cab=42.)), (.80, dict(tor=46.)), (1.50, dict(tor=50., tiembla=.3)), (2.10, dict(tor=34., cab=-20., cab_g=14., tiembla=.1)), (2.80, dict(cab=-22., cab_g=-16.)), (3.40, dict(tor=50., cab=42., cab_g=0., tiembla=.4)), (e.dura, dict(e.base))]
+
 # =========================================================================== de los infectados
 class Abalanzarse(Momento):
     """en el aire, con los brazos por delante y las piernas atrás"""
@@ -134,7 +159,7 @@ class Embestir(Momento):
     dura = .62; base = dict(tor=44., tor_g=-30., pel=16., cab=-34., cab_g=24., h=.88, y=-.05, ly=-.42, lz=.04, lp=-16., ry=.46, rz=.12, rp=54., L=("empuja", -.20, -.46, .06), R=("empuja", .16, -.10, -.22), tiembla=.3)
     def claves(e, Es): return [(0., {}), (.155, dict(ly=.02, lz=0., lp=8., ry=.22, rz=.34, rp=62., h=.86)), (.31, dict(ly=.46, lz=.12, lp=54., ry=-.42, rz=.04, rp=-16., h=.88)), (.465, dict(ly=.22, lz=.34, lp=62., ry=.02, rz=0., rp=8., h=.86)), (e.dura, dict(e.base))]
 
-MOVIMIENTOS = dict(alerta=Alerta, rodar=Rodar, tocado=Tocado, derribado=Derribado, pararse=Pararse, agarrado=Agarrado, zafarse=Zafarse, arrastrado=Arrastrado, usar=Usar, armar=Armar, rociar=Rociar, toser=Toser, inyectarse=Inyectarse, lanzar=Lanzar, cubrirse=Cubrirse, estocar=Estocar,
+MOVIMIENTOS = dict(alerta=Alerta, rodar=Rodar, tocado=Tocado, derribado=Derribado, pararse=Pararse, agarrado=Agarrado, zafarse=Zafarse, arrastrado=Arrastrado, usar=Usar, armar=Armar, rociar=Rociar, toser=Toser, inyectarse=Inyectarse, lanzar=Lanzar, cubrirse=Cubrirse, estocar=Estocar, saltar=Saltar, barrida=Barrida, girar=Girar, esconderse=Esconderse,
                    abalanzarse=Abalanzarse, tomar_vuelo=TomarVuelo, agarrar=Agarrar, gritar=Gritar, aturdido=Aturdido, empujado=Empujado, atrapado=Atrapado, toser_gas=ToserGas, inflarse=Inflarse, embestir=Embestir)
 
 def esqueleto(sexo="hombre"):

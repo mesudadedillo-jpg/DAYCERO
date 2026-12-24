@@ -33,6 +33,8 @@ local MARCHAS: { [string]: boolean } = { caminar = true, trotar = true, correr =
 
 local Reproductor = {}
 Reproductor.__index = Reproductor
+-- un juego que mueva a su propio jugador al instante puede poner aquí una función (cuerpo, movimiento): si regresa true, el Cliente no lo repite
+Reproductor.filtro = nil :: ((Instance, string) -> boolean)?
 
 export type Personaje = typeof(setmetatable({} :: {
 	modelo: Model,
@@ -262,6 +264,10 @@ local function deMotores(modelo: Model): { Junta }
 	local alto = 2
 	if raiz and raiz:IsA("BasePart") then
 		alto = raiz.Size.Y / 2 + (if hum then hum.HipHeight else 2)
+	end
+	local suya = modelo:GetAttribute("Cadera") -- el muñeco de bloques dice a qué altura tiene la cadera
+	if type(suya) == "number" then
+		alto = suya
 	end
 	for _, m in modelo:GetDescendants() do
 		local parte = if m:IsA("Motor6D") then m.Part1 else nil

@@ -47,6 +47,14 @@ local function golpeFuerte(quien: string, dura: number): ({ Paso }, number)
 	return { { clip = g[1], desde = g[2] * d, ritmo = (g[3] - g[2]) * d / dura, dura = dura } }, (g[4] - g[2]) / (g[3] - g[2]) * dura
 end
 
+-- uno de sus golpes normales, apretado para que quepa en ese tiempo
+local function tajo(quien: string, cual: number, dura: number): Paso
+	local h = Reglas.humanos[quien] or Reglas.humanos.estudiante
+	local g = h.golpes[(cual - 1) % #h.golpes + 1]
+	local d = largo(quien, g[1])
+	return { clip = g[1], desde = g[2] * d, ritmo = (g[3] - g[2]) * d / dura, dura = dura }
+end
+
 local COMO: { [string]: Como } = {
 	-- las cepas comunes
 	embestida = function(h, quien)
@@ -102,6 +110,15 @@ local COMO: { [string]: Como } = {
 	golpe_aturdidor = function(_, quien) return golpeFuerte(quien, Reglas.humano.golpe_fuerte.dura / 1.15) end,
 	voltear_pupitre = uno("armar", 0.7, 0.35),
 	carga_de_hombro = avance("embestir", 0, 1.2, true, 0.25),
+	corte_en_cadena = function(h, quien) return { tajo(quien, 1, h.cada + 0.06), tajo(quien, 2, h.cada), tajo(quien, 1, h.cada + 0.14) }, h.primero end,
+	esquive_cortante = function(h)
+		local t = h.alcance / h.velocidad
+		return { { clip = "barrida", dura = t + 0.14, avanza = h.velocidad, por = t } }, 0
+	end,
+	tormenta_de_cortes = function(h) return { { clip = "girar", repite = true, ritmo = 1.25, dura = h.dura } }, 0.1 end,
+	chorro_de_extintor = function(h) return { { clip = "rociar", repite = true, dura = h.dura } }, 0.12 end,
+	cortina_de_polvo = function() return { { clip = "rociar", repite = true, ritmo = 1.6, dura = 0.6 } }, 0.3 end,
+	manguera_presurizada = function(h) return { { clip = "rociar", repite = true, dura = h.dura } }, 0.2 end,
 }
 
 local Habilidades = {}

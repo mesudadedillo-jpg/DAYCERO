@@ -1,7 +1,7 @@
 """python hacer.py cid [cid…]  -> modelo con texturas y animaciones en SALIDA_PJ/web/cid.glb (y .blend y FBX con --todo)"""
 import sys, os, time, json, traceback; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-import elenco, persona, pintura
+import elenco, persona, pintura, moderado      # moderado: con MODERADO=1 salen los de Roblox (13+)
 pintura.Lienzo.muestras = int(os.environ.get("MUESTRAS", 4))      # rayos de sombra por punto (la imagen se suaviza después)
 def uno(cid, todo=False):
     t = time.time(); q = elenco.ELENCO[cid](); q.ensamblar(); q.animar(); os.makedirs(persona.SALIDA + "/web", exist_ok=True); r = f"{persona.SALIDA}/web/{cid}.glb"; q.glb(r)

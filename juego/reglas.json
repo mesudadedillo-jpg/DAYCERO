@@ -664,6 +664,64 @@
    "dano": 22,
    "derriba": 1.2,
    "que_hace": "Arrolla y tumba a una fila de infectados comunes."
+  },
+  "corte_en_cadena": {
+   "nombre": "Corte en Cadena",
+   "enfria": 5,
+   "alcance": 2.0,
+   "dano": 12,
+   "cortes": 3,
+   "primero": 0.12,
+   "cada": 0.22,
+   "que_hace": "Tres tajos rápidos seguidos. Cada uno corta lenguas."
+  },
+  "esquive_cortante": {
+   "nombre": "Esquive Cortante",
+   "enfria": 7,
+   "alcance": 3.6,
+   "velocidad": 8,
+   "dano": 16,
+   "invulnerable": 0.4,
+   "gasta": 15,
+   "que_hace": "Se desliza entre los infectados y los corta al pasar. Gasta estamina."
+  },
+  "tormenta_de_cortes": {
+   "nombre": "Tormenta de Cortes",
+   "enfria": 35,
+   "dura": 1.6,
+   "vueltas": 5,
+   "radio": 2.4,
+   "dano": 13,
+   "que_hace": "Gira cortando todo alrededor: suelta a los que tengan agarrados."
+  },
+  "chorro_de_extintor": {
+   "nombre": "Chorro de Extintor",
+   "enfria": 8,
+   "alcance": 5,
+   "angulo": 42,
+   "empuja": 4,
+   "dano_por_segundo": 4,
+   "dura": 1.2,
+   "empuja_especiales": 0.4,
+   "que_hace": "Empuja infectados y limpia el gas. Al Guardia no lo mueve."
+  },
+  "cortina_de_polvo": {
+   "nombre": "Cortina de Polvo",
+   "enfria": 20,
+   "radio": 4,
+   "dura": 7,
+   "que_hace": "Una nube que tapa la vista de la Colmena y suelta a los aliados agarrados."
+  },
+  "manguera_presurizada": {
+   "nombre": "Manguera Presurizada",
+   "enfria": 40,
+   "alcance": 8,
+   "angulo": 28,
+   "empuja": 6,
+   "dano_por_segundo": 10,
+   "dura": 3,
+   "empuja_especiales": 0.5,
+   "que_hace": "Tres segundos de chorro a toda presión: limpia un pasillo entero."
   }
  },
  "entorno": {
