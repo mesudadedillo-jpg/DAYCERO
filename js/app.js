@@ -492,13 +492,29 @@
       const inicial = m.nombres && m.nombres.reposo ? "reposo" : m.nombres && m.nombres.motor_apagado ? "motor_apagado" : m.inicial;
       const op = {
         archivo, inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
-        avance: m.avance || (m.grupo === "maquinas" ? "x" : "z"),
+        avance: m.avance || (m.grupo === "maquinas" ? "x" : "z"), escenario: m.grupo === "mapa",
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
         listo: (anims) => {
           const caja = $("#visor-anims");
           if (!caja) return;
+          // los botones salen en el orden en que están escritos los nombres
+          const orden = Object.keys(m.nombres), lugar = (a) => (orden.includes(a) ? orden.indexOf(a) : 99);
+          anims = anims.slice().sort((a, b) => lugar(a) - lugar(b));
           caja.innerHTML = anims.map((a) => `<button class="chip ${a === inicial ? "activo" : ""}" data-anim="${esc(a)}">${esc(m.nombres[a] || a)}</button>`).join("");
+          // en los escenarios con «gente» se pueden poner infectados adentro (solo los que ya se leyeron, o todos si se pidió ver el spoiler)
+          const quienes = (m.gente || []).filter(([q]) => MODELOS[q] && (verClasificado[id] || desbloqueado(MODELOS[q].aparece)));
+          if (quienes.length) caja.insertAdjacentHTML("beforeend", `<button class="chip" data-gente>Poner infectados</button>`);
           caja.onclick = (ev) => {
+            const g = ev.target.closest("[data-gente]");
+            if (g && visorTaller) {
+              const poner = !g.classList.contains("activo");
+              g.classList.toggle("activo", poner);
+              g.textContent = poner ? "Llegando…" : "Poner infectados";
+              visorTaller.poblar(poner ? quienes.map(([q, anim, x, y, z, gira, sombra]) => ({ archivo: MODELOS[q].archivo, anim, en: [x, y, z], gira, sombra: sombra !== 0 })) : [])
+                .then(() => { if (g.classList.contains("activo")) g.textContent = "Quitar infectados"; })
+                .catch(() => { g.classList.remove("activo"); g.textContent = "Poner infectados"; });
+              return;
+            }
             const b = ev.target.closest("[data-anim]");
             if (!b) return;
             visorTaller && visorTaller.animar(b.dataset.anim);

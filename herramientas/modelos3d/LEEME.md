@@ -1,4 +1,6 @@
-# Generador de personajes 3D
+# Generador de personajes 3D (el anterior)
+
+> Los personajes que hoy están en la página salen de [`../personas3d`](../personas3d/LEEME.md). Esta carpeta se queda como referencia.
 
 Los 32 personajes del Taller 3D (todo menos las dos versiones selladas del Archivo 12:58) salen de estos scripts.
 Corren con Blender como módulo de Python (`pip install bpy` en Python 3.13) más `numpy` y `scikit-image`.

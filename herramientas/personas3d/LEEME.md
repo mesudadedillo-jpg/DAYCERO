@@ -1,0 +1,86 @@
+# Personas e infectados en 3D
+
+Los 45 personajes de `modelos/personajes/`, la armadura de `modelos/objetos/` y las texturas de `modelos/contagio/` salen de aquí. Todo es código: cada personaje es una clase de Python que hereda de otra y solo escribe lo que cambia.
+
+```
+Persona
+ ├─ Hombre / Mujer            maniquí aprobado, cabeza y medidas
+ │    ├─ Josh1 → Josh2 → Josh3
+ │    ├─ Vale1 → Vale2, Elena1 → Elena2 → Elena3, Ivan0 → Ivan1 → Ivan2, …
+ │    └─ ComunAntes, EcoAntes…            la persona antes del contagio (mezcla `Antes`)
+ └─ Infectado (mezcla)        piel, venas, ojos, garras, mugre y movimientos: Eco(Infectado, EcoAntes)
+```
+
+## Usarlo
+
+```
+pip install bpy numpy scipy scikit-image opencv-python-headless pillow xatlas pyvista pyacvd      # Python 3.13; además gcc (compila solo los .c)
+python hacer.py josh_1 eco_antes eco       # deja salida/web/<id>.glb y salida/contagio/<infectado>.webp
+python armadura.py                         # deja salida/objetos/armadura.glb
+python comprueba.py salida/web/*.glb       # que no haya piezas sueltas ni números rotos
+bash a_web.sh josh_1 eco_antes eco         # los aligera y los pone en modelos/
+python a_roblox.py salida/web/josh_1.glb   # deja salida/roblox/josh_1/ con el modelo y una animación por archivo (FBX)
+python biblioteca.py                       # deja salida/peinados/ con todos los peinados en un .blend, .glb y .fbx
+```
+
+Cada uno tarda de 1 a 4 minutos. La ropa que ya cayó y los peinados ya calculados se guardan en `memoria/`: si no cambian, no se repiten.
+
+## Qué hay en cada archivo
+
+| Archivo | Qué trae |
+|---|---|
+| `elenco.py` | los humanos: estatura, cuerpo, cara, cabello, ropa, objetos y animaciones de cada versión |
+| `infectados.py` | los infectados y su versión de antes; `mutaciones.py`: sacos, púas, garras, lengua, careta |
+| `rostros.py` | las caras. Son la cara promedio con dosis chicas de cada rasgo: así se ven naturales |
+| `peinados.py` | la biblioteca de peinados (abajo); `mechones.py`, `manto.py`, `cabello.py` los construyen |
+| `maniqui.py`, `maniqui_datos.json` | los dos maniquíes base, vértice por vértice, y sus perillas por zona |
+| `prendas.py`, `calzado.py`, `tela.py` | la ropa se corta como patrón y cae de verdad sobre el cuerpo |
+| `capas.py` | que la ropa de encima y la de abajo se muevan juntas y nada asome |
+| `objetos.py`, `solidos.py`, `props.py` | mochilas, lentes, credenciales, armas de mano, placas |
+| `pintura.py`, `pintores.py` | texturas: color, relieve, aspereza, luz propia y sombra |
+| `movimientos.py`, `gestos.py`, `anim.py`, `cuadrupedo.py` | caminar, correr, atacar, gestos; el Cazador de Gancho anda en cuatro patas |
+| `momentos.py` | lo que cada quien hace además (abajo): golpear la puerta, trepar, recargar, caer… |
+| `contagio.py` | cómo se infecta cada quien (abajo) y el motor que usan las dos |
+| `fx.py` | efectos de los ataques |
+
+## Cómo se infecta cada quien
+
+`contagio.py` tiene una `Escena` base (mordida, mareo, fiebre, caída, convulsiones, muerte) y una hija por persona que reescribe lo suyo: a Daniela la agarran de la pantorrilla, la doctora se rasguña la cara, a Don Ramiro le truena la pierna, el Alfa se sienta y deja de respirar. Saúl, Camila y el profesor Ortega siguen lo que cuenta el libro.
+
+Son dos animaciones que se tocan seguidas: `contagio` (la persona) termina en la misma postura en que empieza `despertar` (el infectado).
+
+`modelos/contagio/<infectado>.webp` es la piel de esa persona ya infectada, sobre los mismos recortes de su textura. La transparencia dice cuándo le llega la infección a cada punto: el visor (`js/transformacion3d.js`) la va mezclando y las venas suben desde la herida.
+
+En `datos/modelos3d.js`, quien tiene `"infectado"` aparece en Transformaciones. Con `"fases"` se le ponen sus propios letreros.
+
+## Momentos
+
+`momentos.py` trae las animaciones que pide la guía. Cada una es una clase corta: una lista de claves `(segundo, lo que cambia)`; las manos se piden por lugar («puerta», «rodilla», «vientre»…) y se calculan solas, así que sirven en cualquier estatura.
+
+```python
+anims = {"morir": (MO.MorirDeFrente(),), "agazapado": (MO.Agazapado(),)}      # en la clase del personaje
+```
+
+Todos los infectados traen `golpe` (recibir un golpe) y `morir`. `morir`, `contagio` y `despertar` se ven una sola vez; las demás se repiten.
+
+## Peinados
+
+Los 19 salen de las fotos de referencia y de la guía. Se usan así, y se les cambia color, largo y volumen:
+
+```python
+peinado = PN.TaperOndas(color=(.20, .13, .09), volumen=1.1)
+peinado = PN.LargoOndulado(color=(.30, .20, .14), punta=(.80, .62, .40))      # dos tonos
+```
+
+Hombre: `TaperOndas`, `LadoMechon`, `HighFade`, `LowTaper`, `SkinFadeRaya`, `QuiffTexturizado`, `FlecoLadeado`, `Mullet`, `Cortinas`. Mujer: `LargoOndulado`, `LargoLacio`, `BobOndulado`, `MelenaOndulada`, `MelenaLacia`, `Semirrecogido`, `BobFleco`, `BobLado`, `ColaLacia`, `ColaChina`. También hay `Rizado`, `TapaCara`, `Militar`, `Herradura`, `BajoGorra`, `BajoCapucha`, barba y bigote.
+
+## Medidas y Roblox
+
+- Metros; el personaje mira a −Y en Blender y a +Z en el GLB. Esqueleto R15 con los nombres de Roblox.
+- Ninguna malla pasa de 20 000 triángulos (el cuerpo y la ropa van en varias). `a_roblox.py` lo revisa, aligera lo que se pase y avisa.
+- Los efectos (`fx…`) no van a Roblox.
+- En Studio: Import con el `.fbx` del modelo y luego, en el editor de animaciones, Import > From FBX Animation con cada `anim_….fbx`.
+
+## Créditos
+
+La forma de las cabezas parte de la malla base y los controles de [MakeHuman](http://www.makehumancommunity.org), que son CC0 (dominio público). `makehuman.npz` trae solo los que se usan; con la variable `MAKEHUMAN` apuntando a su carpeta `data` se puede usar cualquier otro. Los rostros son propios.

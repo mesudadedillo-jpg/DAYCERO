@@ -170,7 +170,9 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Golpe con el tubo",
 "ataque_2": "Revés",
-"especial": "Tocar el auricular"
+"especial": "Tocar el auricular",
+"contar": "Contar con la mirada",
+"respirar": "Respirar contando cuatro"
 },
 "ficha": [
 [
@@ -216,7 +218,9 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Tajo de guillotina",
 "ataque_2": "Empujón y remate",
-"especial": "Tocar el auricular"
+"especial": "Tocar el auricular",
+"contar": "Contar con la mirada",
+"respirar": "Respirar contando cuatro"
 },
 "ficha": [
 [
@@ -262,7 +266,9 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Tajo de guillotina",
 "ataque_2": "Empujón y remate",
-"especial": "Tocar el auricular"
+"especial": "Tocar el auricular",
+"contar": "Contar con la mirada",
+"respirar": "Respirar contando cuatro"
 },
 "ficha": [
 [
@@ -307,7 +313,9 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Patada frontal",
-"ataque_2": "Patada lateral"
+"ataque_2": "Patada lateral",
+"saltar": "Brincar la banca",
+"cansada": "Cansada"
 },
 "ficha": [
 [
@@ -352,7 +360,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Disparar la ballesta",
-"ataque_2": "Patada lateral"
+"ataque_2": "Patada lateral",
+"recargar": "Recargar la ballesta"
 },
 "ficha": [
 [
@@ -397,7 +406,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
-"ataque_2": "Golpe con el extintor"
+"ataque_2": "Golpe con el extintor",
+"llaves": "Probar llaves"
 },
 "ficha": [
 [
@@ -442,7 +452,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Chorro de extintor",
-"ataque_2": "Golpe con el extintor"
+"ataque_2": "Golpe con el extintor",
+"llaves": "Probar llaves"
 },
 "ficha": [
 [
@@ -487,7 +498,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Tajo de machete",
-"ataque_2": "Revés con el machete"
+"ataque_2": "Revés con el machete",
+"llaves": "Probar llaves"
 },
 "ficha": [
 [
@@ -532,7 +544,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Jab, recto y gancho",
-"ataque_2": "Embestida con el hombro"
+"ataque_2": "Embestida con el hombro",
+"agitado": "Agitado"
 },
 "ficha": [
 [
@@ -577,7 +590,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Jab, recto y gancho",
-"ataque_2": "Embestida con el hombro"
+"ataque_2": "Embestida con el hombro",
+"agitado": "Agitado"
 },
 "ficha": [
 [
@@ -622,7 +636,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Barretazo a dos manos",
-"ataque_2": "Embestida con el hombro"
+"ataque_2": "Embestida con el hombro",
+"agitado": "Agitado"
 },
 "ficha": [
 [
@@ -691,7 +706,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Golpe con el botiquín",
 "ataque_2": "Revés",
-"especial": "Mirar el reloj"
+"especial": "Mirar el reloj",
+"atender": "Atender a un herido"
 },
 "ficha": [
 [
@@ -737,7 +753,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Jeringa",
 "ataque_2": "Golpe con el botiquín",
-"especial": "Mirar el reloj"
+"especial": "Mirar el reloj",
+"atender": "Atender a un herido"
 },
 "ficha": [
 [
@@ -787,6 +804,52 @@ window.DC_MODELOS3D = [
 "texto": ""
 },
 {
+"id": "ivan_0",
+"familia": "ivan",
+"grupo": "humanos",
+"nombre": "Iván",
+"version": "1.1 · El que nunca hablaba",
+"aparece": "1.1",
+"archivo": "modelos/personajes/ivan_0.glb",
+"inicial": "reposo",
+"zoom": 1.12,
+"velocidades": {
+"caminar": 1.3,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Reposo",
+"caminar": "Caminar",
+"correr": "Correr",
+"ataque": "Empujón",
+"ataque_2": "Embestida",
+"aguantar": "Aguantar la puerta"
+},
+"ficha": [
+[
+"Momento",
+"1.1 · El que nunca hablaba"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.76 m"
+],
+[
+"Arma",
+"Sus manos"
+],
+[
+"Habilidad en el juego",
+"Callado: se acerca sin que lo oigan"
+]
+],
+"texto": "El de la primera fila. Seis sábados y nadie le había oído la voz, hasta que gritó que cerraran la puerta."
+},
+{
 "id": "ivan_1",
 "familia": "ivan",
 "grupo": "humanos",
@@ -805,7 +868,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Empujón",
-"ataque_2": "Embestida"
+"ataque_2": "Embestida",
+"fiebre": "Fiebre"
 },
 "ficha": [
 [
@@ -895,7 +959,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Picar",
-"ataque_2": "Empujón"
+"ataque_2": "Empujón",
+"esquina": "Encogida en la esquina"
 },
 "ficha": [
 [
@@ -967,6 +1032,48 @@ window.DC_MODELOS3D = [
 "texto": "Arremangada, con el cuchillo cebollero que Josh le dio con el mango por delante. Le tiembla, pero no lo baja."
 },
 {
+"id": "mauricio",
+"familia": "mauricio",
+"grupo": "humanos",
+"nombre": "Mauricio",
+"version": "1.1 · La gorra hecha bolita",
+"aparece": "1.1",
+"archivo": "modelos/personajes/mauricio.glb",
+"inicial": "reposo",
+"zoom": 1.12,
+"velocidades": {
+"caminar": 1.3,
+"correr": 3.3
+},
+"nombres": {
+"reposo": "Estrujar la gorra",
+"caminar": "Caminar",
+"correr": "Correr",
+"ataque": "Empujón",
+"ataque_2": "Gorrazo",
+"hablar": "Hablar rápido"
+},
+"ficha": [
+[
+"Momento",
+"1.1 · La gorra hecha bolita"
+],
+[
+"Edad",
+"19 años"
+],
+[
+"Estatura",
+"1.80 m"
+],
+[
+"Arma",
+"Sus manos"
+]
+],
+"texto": "Hermano de Fernanda. La gorra que siempre trae al revés la tiene hecha bolita en la mano, y habla rápido, como si mientras más se supiera de ella, más segura fuera a estar."
+},
+{
 "id": "zet",
 "familia": "zet",
 "grupo": "humanos",
@@ -1023,7 +1130,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Empujón",
-"ataque_2": "Embestida"
+"ataque_2": "Embestida",
+"hombro": "Taparse el hombro"
 },
 "ficha": [
 [
@@ -1047,8 +1155,51 @@ window.DC_MODELOS3D = [
 "infectado": "saul_2",
 "contagio": "No lo mordieron: lo arañaron en el baño del tercer piso. Sofía le puso la dosis «1». Durante un minuto respiró mejor, y con él todo el laboratorio. Al segundo minuto empezó a temblar.",
 "fases": {
-"contagio": [[0, "Un arañazo"], [0.13, "La dosis «1»"], [0.215, "Un minuto de alivio"], [0.42, "Al segundo minuto", 1], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
-"avance": [[0, 0.04], [0.17, 0.2], [0.42, 0.22], [0.9, 1.12]]
+"contagio": [
+[
+0,
+"Un arañazo"
+],
+[
+0.13,
+"La dosis «1»"
+],
+[
+0.215,
+"Un minuto de alivio"
+],
+[
+0.42,
+"Al segundo minuto",
+1
+],
+[
+0.76,
+"Convulsiones"
+],
+[
+0.925,
+"Muerte clínica"
+]
+],
+"avance": [
+[
+0,
+0.04
+],
+[
+0.17,
+0.2
+],
+[
+0.42,
+0.22
+],
+[
+0.9,
+1.12
+]
+]
 }
 },
 {
@@ -1070,7 +1221,9 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Zarpazo",
-"ataque_2": "Mordida"
+"ataque_2": "Mordida",
+"golpe": "Recibir un golpe",
+"morir": "Caer"
 },
 "ficha": [
 [
@@ -1112,7 +1265,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Empujón",
-"ataque_2": "Manotazo"
+"ataque_2": "Manotazo",
+"lentes": "Acomodarse los lentes"
 },
 "ficha": [
 [
@@ -1136,8 +1290,58 @@ window.DC_MODELOS3D = [
 "infectado": "camila_2",
 "contagio": "La última en salir del 503. Estaba en el marco de la puerta, con el celular en la mano, cuando adentro se cayó una silla.",
 "fases": {
-"contagio": [[0, "La última en salir"], [0.065, "Se cae una silla"], [0.122, "La mordida"], [0.42, "Mareo"], [0.54, "Fiebre"], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
-"despertar": [[0, "Muerte clínica"], [0.12, "Algo se mueve"], [0.31, "Se levanta"], [0.66, "¿Quién llama?"], [0.82, "Despierta"]]
+"contagio": [
+[
+0,
+"La última en salir"
+],
+[
+0.065,
+"Se cae una silla"
+],
+[
+0.122,
+"La mordida"
+],
+[
+0.42,
+"Mareo"
+],
+[
+0.54,
+"Fiebre"
+],
+[
+0.76,
+"Convulsiones"
+],
+[
+0.925,
+"Muerte clínica"
+]
+],
+"despertar": [
+[
+0,
+"Muerte clínica"
+],
+[
+0.12,
+"Algo se mueve"
+],
+[
+0.31,
+"Se levanta"
+],
+[
+0.66,
+"¿Quién llama?"
+],
+[
+0.82,
+"Despierta"
+]
+]
 }
 },
 {
@@ -1159,7 +1363,9 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Zarpazo",
-"ataque_2": "Mordida"
+"ataque_2": "Mordida",
+"golpe": "Recibir un golpe",
+"morir": "Caer"
 },
 "ficha": [
 [
@@ -1201,7 +1407,8 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Empujón",
-"ataque_2": "Manotazo"
+"ataque_2": "Manotazo",
+"pizarron": "Escribir en el pizarrón"
 },
 "ficha": [
 [
@@ -1221,8 +1428,58 @@ window.DC_MODELOS3D = [
 "infectado": "ortega_2",
 "contagio": "Le abrió la puerta a un alumno suyo y alcanzó a decir su nombre. Lo primero que volvió a moverse fueron los dedos de su mano derecha, abriéndose y cerrándose despacio.",
 "fases": {
-"contagio": [[0, "Abre la puerta"], [0.06, "Lo reconoce"], [0.115, "La mordida"], [0.42, "Mareo"], [0.54, "Fiebre"], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
-"despertar": [[0, "Muerte clínica"], [0.03, "Se mueven los dedos"], [0.36, "Se levanta"], [0.70, "La última flecha"], [0.82, "Despierta"]]
+"contagio": [
+[
+0,
+"Abre la puerta"
+],
+[
+0.06,
+"Lo reconoce"
+],
+[
+0.115,
+"La mordida"
+],
+[
+0.42,
+"Mareo"
+],
+[
+0.54,
+"Fiebre"
+],
+[
+0.76,
+"Convulsiones"
+],
+[
+0.925,
+"Muerte clínica"
+]
+],
+"despertar": [
+[
+0,
+"Muerte clínica"
+],
+[
+0.03,
+"Se mueven los dedos"
+],
+[
+0.36,
+"Se levanta"
+],
+[
+0.7,
+"La última flecha"
+],
+[
+0.82,
+"Despierta"
+]
+]
 }
 },
 {
@@ -1244,7 +1501,9 @@ window.DC_MODELOS3D = [
 "caminar": "Caminar",
 "correr": "Correr",
 "ataque": "Zarpazo",
-"ataque_2": "Mordida"
+"ataque_2": "Mordida",
+"golpe": "Recibir un golpe",
+"morir": "Caer"
 },
 "ficha": [
 [
@@ -1315,6 +1574,11 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Zarpazo",
 "ataque_2": "Mordida",
+"golpear_puerta": "Golpear la puerta con todo el cuerpo",
+"agazapado": "Agazapado",
+"levantarse": "Caerse y levantarse",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1353,6 +1617,10 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Embestida",
 "ataque_2": "Zarpazo",
+"trepar": "Trepar la reja",
+"desorientado": "Desorientada",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1391,6 +1659,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Desgarrar",
 "ataque_2": "Embestida",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1429,6 +1699,9 @@ window.DC_MODELOS3D = [
 "correr": "Correr cojeando",
 "ataque": "Embestida con el hombro",
 "ataque_2": "Mordida",
+"escalones": "Subir escalones",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1468,6 +1741,8 @@ window.DC_MODELOS3D = [
 "ataque": "Grito",
 "ataque_2": "Mordida",
 "especial": "Llamar «¡ayuda!»",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1507,6 +1782,8 @@ window.DC_MODELOS3D = [
 "ataque": "Soltar humo amarillo",
 "ataque_2": "Mordida",
 "especial": "Nube amarilla",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1546,6 +1823,9 @@ window.DC_MODELOS3D = [
 "ataque": "Lanzar la lengua",
 "ataque_2": "Zarpazo",
 "especial": "Sacar la lengua",
+"colgado": "Colgado del techo",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1584,6 +1864,8 @@ window.DC_MODELOS3D = [
 "correr": "Correr",
 "ataque": "Escupir ácido",
 "ataque_2": "Embestida",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -1623,6 +1905,8 @@ window.DC_MODELOS3D = [
 "ataque": "Ordenar",
 "ataque_2": "Contar hasta cinco",
 "especial": "Señalar",
+"golpe": "Recibir un golpe",
+"morir": "Caer",
 "despertar": "Despertar"
 },
 "ficha": [
@@ -2366,7 +2650,74 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Frente al edificio: la fuente seca, el asta sin bandera a sesenta metros, el kiosco de dulces con su techo de lámina, las jardineras, las bancas y el carro rojo subido al pasto con las puertas abiertas."
+"texto": "Frente al edificio: la fuente seca, el asta sin bandera a sesenta metros, el kiosco de dulces con su techo de lámina, las jardineras, las bancas y el carro rojo subido al pasto con las puertas abiertas.",
+"gente": [
+[
+"alfa",
+"reposo",
+0,
+0.02,
+29,
+180
+],
+[
+"comun",
+"reposo",
+-2.6,
+0.02,
+33.5,
+165
+],
+[
+"comun",
+"reposo",
+2.9,
+0.02,
+34.2,
+195
+],
+[
+"comun",
+"agazapado",
+-1.0,
+0.02,
+36.0,
+180
+],
+[
+"corredor",
+"reposo",
+1.1,
+0.02,
+32.4,
+185
+],
+[
+"corredor",
+"reposo",
+-3.9,
+0.02,
+37.0,
+170
+],
+[
+"corredor",
+"trepar",
+-7.6,
+0,
+72.12,
+180,
+0
+],
+[
+"guardia",
+"reposo",
+4.2,
+0.02,
+38.0,
+190
+]
+]
 },
 {
 "id": "vestibulo",
@@ -2395,7 +2746,41 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Planta baja. La caseta uno con la taza de café de don Ramiro, la ventanilla de servicios escolares, la coordinación con el teléfono descolgado, el corcho con la feria de proyectos, el elevador «fuera de servicio» y la puerta de vidrio rota."
+"texto": "Planta baja. La caseta uno con la taza de café de don Ramiro, la ventanilla de servicios escolares, la coordinación con el teléfono descolgado, el corcho con la feria de proyectos, el elevador «fuera de servicio» y la puerta de vidrio rota.",
+"gente": [
+[
+"guardia",
+"reposo",
+0.2,
+0,
+2.0,
+15
+],
+[
+"comun",
+"agazapado",
+-5.6,
+0,
+3.2,
+70
+],
+[
+"comun",
+"agazapado",
+-4.7,
+0,
+4.1,
+150
+],
+[
+"corredor",
+"desorientado",
+-2.3,
+0,
+4.3,
+-30
+]
+]
 },
 {
 "id": "escaleras",
@@ -2423,7 +2808,25 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Olían a cloro y a café de máquina. En la esquina de arriba, la puerta que se abrió de golpe y el polvo blanco del extintor de Elena todavía en el piso."
+"texto": "Olían a cloro y a café de máquina. En la esquina de arriba, la puerta que se abrió de golpe y el polvo blanco del extintor de Elena todavía en el piso.",
+"gente": [
+[
+"guardia",
+"escalones",
+1.6,
+0.728,
+0.34,
+180
+],
+[
+"comun",
+"reposo",
+-1.4,
+0,
+1.9,
+60
+]
+]
 },
 {
 "id": "pasillo_labs",
@@ -2452,7 +2855,50 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Segundo piso. Huele a alcohol, la mitad de las lámparas apagadas y las de emergencia pintando todo de verde. Puertas sin ventanilla, con lector de tarjeta y la lucecita en rojo."
+"texto": "Segundo piso. Huele a alcohol, la mitad de las lámparas apagadas y las de emergencia pintando todo de verde. Puertas sin ventanilla, con lector de tarjeta y la lucecita en rojo.",
+"gente": [
+[
+"bata",
+"reposo",
+2.0,
+0,
+0.9,
+0
+],
+[
+"comun",
+"golpear_puerta",
+-6.0,
+0,
+-0.88,
+180
+],
+[
+"gancho",
+"colgado",
+4.2,
+1.12,
+0,
+-90,
+0
+],
+[
+"comun",
+"agazapado",
+-10.9,
+0,
+-0.25,
+80
+],
+[
+"eco",
+"reposo",
+8.2,
+0,
+0,
+-80
+]
+]
 },
 {
 "id": "laboratorio",
@@ -2483,7 +2929,33 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Segundo piso, catorce por diez. Dos mesas largas de cubierta negra, la campana de extracción, tres refrigeradores con puerta de vidrio y, al fondo, el cuarto frío con la bata colgada en la ventanita."
+"texto": "Segundo piso, catorce por diez. Dos mesas largas de cubierta negra, la campana de extracción, tres refrigeradores con puerta de vidrio y, al fondo, el cuarto frío con la bata colgada en la ventanita.",
+"gente": [
+[
+"bata",
+"reposo",
+-5.6,
+0,
+4.42,
+0
+],
+[
+"comun",
+"agazapado",
+0.3,
+0,
+-3.6,
+20
+],
+[
+"comun",
+"reposo",
+3.6,
+0,
+-3.0,
+-40
+]
+]
 },
 {
 "id": "bano_tercero",
@@ -2512,7 +2984,25 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Azulejo blanco, lavabos, el espejo largo y los cubículos. Aquí arañaron a Saúl."
+"texto": "Azulejo blanco, lavabos, el espejo largo y los cubículos. Aquí arañaron a Saúl.",
+"gente": [
+[
+"comun",
+"reposo",
+-0.8,
+0,
+-0.1,
+150
+],
+[
+"corredor",
+"desorientado",
+-1.5,
+0,
+1.1,
+40
+]
+]
 },
 {
 "id": "salon_407",
@@ -2541,7 +3031,33 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "«Igual que el 503, nada más que al revés.» La puerta atrancada con el archivero de cuatro cajones lleno de exámenes viejos y, al fondo, el estante con los libros de Cálculo."
+"texto": "«Igual que el 503, nada más que al revés.» La puerta atrancada con el archivero de cuatro cajones lleno de exámenes viejos y, al fondo, el estante con los libros de Cálculo.",
+"gente": [
+[
+"comun",
+"agazapado",
+-4.4,
+0,
+1.5,
+60
+],
+[
+"corredor",
+"desorientado",
+0.6,
+0,
+-0.1,
+30
+],
+[
+"comun",
+"reposo",
+-3.9,
+0,
+-0.6,
+-20
+]
+]
 },
 {
 "id": "quinto_piso",
@@ -2599,7 +3115,41 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Sesenta y cuatro metros de casilleros azules, del 501 al 508. La máquina de café, la ventana del extremo sur y el 504 atrancado con un casillero atravesado, dos butacas y un bote de basura."
+"texto": "Sesenta y cuatro metros de casilleros azules, del 501 al 508. La máquina de café, la ventana del extremo sur y el 504 atrancado con un casillero atravesado, dos butacas y un bote de basura.",
+"gente": [
+[
+"comun",
+"golpear_puerta",
+-10.0,
+0,
+-1.18,
+180
+],
+[
+"comun",
+"golpear_puerta",
+6.0,
+0,
+1.18,
+0
+],
+[
+"corredor",
+"desorientado",
+-3.5,
+0,
+0.3,
+90
+],
+[
+"guardia",
+"reposo",
+12.0,
+0,
+0.3,
+-90
+]
+]
 },
 {
 "id": "salon_503",
@@ -2630,7 +3180,33 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Catorce por diez, paneles grises, 34 butacas de paleta que bailan, el minisplit que nadie sabía prender, la guillotina en la mesa de la esquina y las flechas de Ortega en el pizarrón."
+"texto": "Catorce por diez, paneles grises, 34 butacas de paleta que bailan, el minisplit que nadie sabía prender, la guillotina en la mesa de la esquina y las flechas de Ortega en el pizarrón.",
+"gente": [
+[
+"ortega_2",
+"reposo",
+-5.4,
+0,
+-0.8,
+75
+],
+[
+"comun",
+"golpear_puerta",
+-5.6,
+0,
+-4.42,
+180
+],
+[
+"camila_2",
+"reposo",
+0.1,
+0,
+-0.3,
+-70
+]
+]
 },
 {
 "id": "cuarto_zet",
@@ -2688,7 +3264,41 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Donde se escondieron los que no alcanzaron la biblioteca. Mesas volteadas, charolas en el piso y, en el techo, la rejilla arrancada por donde salió el Cazador."
+"texto": "Donde se escondieron los que no alcanzaron la biblioteca. Mesas volteadas, charolas en el piso y, en el techo, la rejilla arrancada por donde salió el Cazador.",
+"gente": [
+[
+"comun",
+"agazapado",
+0.1,
+0,
+-1.1,
+-40
+],
+[
+"comun",
+"agazapado",
+1.0,
+0,
+-0.4,
+120
+],
+[
+"corredor",
+"desorientado",
+-2.9,
+0,
+-2.1,
+20
+],
+[
+"caminante",
+"reposo",
+0.1,
+0,
+3.6,
+10
+]
+]
 },
 {
 "id": "biblioteca",
@@ -2717,7 +3327,33 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Donde se escondieron los sobrevivientes de la planta baja. Libreros con huecos, sillas tiradas y la barricada en la puerta. De aquí salió Pablo con un libro abrazado contra el pecho."
+"texto": "Donde se escondieron los sobrevivientes de la planta baja. Libreros con huecos, sillas tiradas y la barricada en la puerta. De aquí salió Pablo con un libro abrazado contra el pecho.",
+"gente": [
+[
+"comun",
+"reposo",
+0.6,
+0,
+1.9,
+-50
+],
+[
+"eco",
+"reposo",
+0.2,
+0,
+-2.1,
+20
+],
+[
+"corredor",
+"desorientado",
+-0.6,
+0,
+4.0,
+80
+]
+]
 },
 {
 "id": "gimnasio",
@@ -2746,7 +3382,57 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "La cancha de duela bajo los arcos de acero, las gradas de concreto y la puerta lateral entreabierta por donde entraron los de intercambio."
+"texto": "La cancha de duela bajo los arcos de acero, las gradas de concreto y la puerta lateral entreabierta por donde entraron los de intercambio.",
+"gente": [
+[
+"corredor",
+"reposo",
+-10.0,
+0.07,
+3.0,
+40
+],
+[
+"corredor",
+"desorientado",
+-5.0,
+0.07,
+1.0,
+-60
+],
+[
+"comun",
+"agazapado",
+-1.5,
+0.07,
+4.0,
+20
+],
+[
+"comun",
+"agazapado",
+-0.4,
+0.07,
+4.9,
+160
+],
+[
+"comun",
+"reposo",
+3.0,
+0.07,
+-0.0,
+-30
+],
+[
+"alfa",
+"reposo",
+-2.0,
+0.07,
+-2.5,
+0
+]
+]
 },
 {
 "id": "talleres",
@@ -2777,7 +3463,49 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Tres metros más abajo que todo lo demás. La rampa, la cortina metálica medio abierta, el respiradero del techo, tornos, fresadora y la fosa; afuera el contenedor verde donde se escondía el Alfa y el poste con la cámara doblada."
+"texto": "Tres metros más abajo que todo lo demás. La rampa, la cortina metálica medio abierta, el respiradero del techo, tornos, fresadora y la fosa; afuera el contenedor verde donde se escondía el Alfa y el poste con la cámara doblada.",
+"gente": [
+[
+"crisol",
+"reposo",
+-1.6,
+-2.94,
+4.2,
+0
+],
+[
+"eco",
+"reposo",
+-3.6,
+-3.0,
+13.5,
+170
+],
+[
+"comun",
+"golpear_puerta",
+1.3,
+-3.0,
+7.98,
+180
+],
+[
+"comun",
+"golpear_puerta",
+-1.4,
+-3.0,
+7.98,
+180
+],
+[
+"caminante",
+"reposo",
+3.0,
+-3.0,
+12.5,
+150
+]
+]
 },
 {
 "id": "estacionamiento",
@@ -2803,7 +3531,49 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Zona baja. Coches abandonados con las puertas abiertas, la caseta con la pluma, la reja de la avenida doblada y el camión azul de transporte de 42 asientos."
+"texto": "Zona baja. Coches abandonados con las puertas abiertas, la caseta con la pluma, la reja de la avenida doblada y el camión azul de transporte de 42 asientos.",
+"gente": [
+[
+"comun",
+"reposo",
+0.6,
+0,
+-4.2,
+30
+],
+[
+"comun",
+"agazapado",
+-2.8,
+0,
+16.9,
+120
+],
+[
+"corredor",
+"desorientado",
+-20.0,
+0,
+9.5,
+60
+],
+[
+"corredor",
+"desorientado",
+3.2,
+0,
+-16.4,
+0
+],
+[
+"eco",
+"reposo",
+-14.6,
+0,
+9.4,
+80
+]
+]
 },
 {
 "id": "entrada_estadio",
@@ -2827,6 +3597,48 @@ window.DC_MODELOS3D = [
 "Pieza del mapa"
 ]
 ],
-"texto": "El día de la inauguración de los Juegos Interuniversitarios: el arco azul, las taquillas, los torniquetes y el confeti todavía en el piso."
+"texto": "El día de la inauguración de los Juegos Interuniversitarios: el arco azul, las taquillas, los torniquetes y el confeti todavía en el piso.",
+"gente": [
+[
+"comun",
+"reposo",
+-2.6,
+0.01,
+12.2,
+20
+],
+[
+"corredor",
+"desorientado",
+0.7,
+0.01,
+15.0,
+-20
+],
+[
+"comun",
+"agazapado",
+8.6,
+0.02,
+10.4,
+-50
+],
+[
+"comun",
+"agazapado",
+-11.4,
+0.02,
+13.2,
+40
+],
+[
+"caminante",
+"reposo",
+-3.4,
+0.02,
+1.6,
+10
+]
+]
 }
 ];
