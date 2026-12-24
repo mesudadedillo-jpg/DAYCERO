@@ -1,17 +1,43 @@
 """Pasa modelos ya hechos (.glb) a FBX para Roblox Studio:  python a_roblox.py salida/web/josh_1.glb …
-   -> salida/roblox/<id>/<id>.fbx            el modelo en pose A, con esqueleto y texturas adentro
+   -> salida/roblox/<id>/<id>.fbx            el modelo en pose A, con esqueleto y texturas adentro (color, normales, aspereza y metal, cada una aparte, a 1024)
       salida/roblox/<id>/anim_<nombre>.fbx   una animación por archivo (nada más el esqueleto)
 Revisa lo que pide Roblox: máximo 20 000 triángulos por malla, un material por malla y hasta 4 huesos por vértice."""
-import json, os, sys
-import bpy
-AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(os.environ.get("SALIDA_PJ", os.path.join(AQUI, "salida")), "roblox"); TOPE = 20000
+import json, os, sys, shutil
+import numpy as np, bpy
+AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(os.environ.get("SALIDA_PJ", os.path.join(AQUI, "salida")), "roblox"); TOPE, TEX = 20000, 1024
 FBX = dict(use_selection=True, apply_scale_options="FBX_SCALE_UNITS", add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X", mesh_smooth_type="FACE", use_tspace=False, axis_forward="-Z", axis_up="Y")
+
+def mapas(T):
+    """Roblox quiere cada mapa en su archivo: del ORM salen aspereza y metal en gris, y todo baja a 1024"""
+    os.makedirs(T, exist_ok=True); H = {}
+    def saca(im, canal=None):
+        k = (im.name, canal)
+        if k in H: return H[k]
+        n = im.name.rsplit("_orm", 1)[0] + dict([(1, "_aspereza"), (2, "_metal")])[canal] if canal else im.name; w, h = im.size; a = np.empty(w*h*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        while a.shape[0] > TEX: a = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2])/4
+        if canal: a = np.dstack([a[..., canal]]*3 + [np.ones(a.shape[:2], np.float32)])
+        q = bpy.data.images.new("r_" + n, a.shape[1], a.shape[0]); q.colorspace_settings.name = im.colorspace_settings.name; q.pixels.foreach_set(a.astype(np.float32).ravel()); q.filepath_raw = f"{T}/{n}.jpg"; q.file_format = "JPEG"; q.save(quality=92); z = bpy.data.images.load(f"{T}/{n}.jpg"); z.colorspace_settings.name = im.colorspace_settings.name; bpy.data.images.remove(q); H[k] = z; return z
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.users == 0: continue
+        nt = m.node_tree; b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not b: continue
+        for nombre, canal in (("Roughness", 1), ("Metallic", 2)):
+            e = b.inputs[nombre]
+            if e.is_linked and e.links[0].from_node.type == "SEPARATE_COLOR": t = e.links[0].from_node.inputs[0].links[0].from_node; q = nt.nodes.new("ShaderNodeTexImage"); q.image = saca(t.image, canal); nt.links.new(q.outputs["Color"], e)
+        if m.name.endswith("_vidrio"):                    # vidrio: sin texturas; en Studio se le pone Transparency
+            for n in ("Base Color", "Roughness", "Metallic", "Normal", "Alpha", "Emission Color"): [nt.links.remove(l) for l in list(b.inputs[n].links)]
+            b.inputs["Base Color"].default_value = (.72, .84, .90, 1); b.inputs["Roughness"].default_value = .12; b.inputs["Metallic"].default_value = 0; b.inputs["Alpha"].default_value = .28; b.inputs["Emission Strength"].default_value = 0; [nt.nodes.remove(n) for n in list(nt.nodes) if n.type not in ("BSDF_PRINCIPLED", "OUTPUT_MATERIAL")]; continue
+        [nt.nodes.remove(n) for n in list(nt.nodes) if n.type == "SEPARATE_COLOR"]; [nt.nodes.remove(n) for n in list(nt.nodes) if n.type == "TEX_IMAGE" and not any(o.is_linked for o in n.outputs)]
+        if "_pelo" in m.name:                             # en la página el pelo usa el metal para teñir su brillo; en Roblox se vería de lámina
+            [nt.links.remove(l) for l in list(b.inputs["Metallic"].links)]; b.inputs["Metallic"].default_value = 0; [nt.links.remove(l) for l in list(b.inputs["Roughness"].links)]; b.inputs["Roughness"].default_value = .62; [nt.nodes.remove(n) for n in list(nt.nodes) if n.type == "TEX_IMAGE" and not any(o.is_linked for o in n.outputs)]
+        for n in nt.nodes:
+            if n.type == "TEX_IMAGE" and n.image and not n.image.filepath.startswith(T): n.image = saca(n.image)
 
 def uno(glb):
     cid = os.path.basename(glb)[:-4]; D = os.path.join(SAL, cid); os.makedirs(D, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
     bpy.ops.import_scene.gltf(filepath=glb, disable_bone_shape=True); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE"); arm.name = cid; av = []
     for o in [o for o in bpy.data.objects if o.type == "MESH" and (o.name.startswith("fx") or o.parent is None)]: bpy.data.objects.remove(o)      # los efectos de los ataques no van
-    F = [b.name for b in arm.data.bones if b.name.startswith("FX_")]
+    bpy.data.orphans_purge(do_recursive=True); mapas(os.path.join(D, "texturas")); F = [b.name for b in arm.data.bones if b.name.startswith("FX_")]
     M = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in M:
         n = sum(len(p.vertices) - 2 for p in o.data.polygons)

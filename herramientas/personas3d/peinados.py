@@ -114,10 +114,19 @@ class FlecoLadeado(Corto):
     def capas(s):
         pe = s.peina(); de = lambda q: s01(-q[:, 0], -.045, .045); fle = lambda az, al, q: (al < .073)*(np.abs(az) < 1.0)*(q[:, 0] < .045)*1.
         return [s.tejas(pe, 1.1, 0., (.0022, .085, .08), sl=.30), s.centro(), s.sueltos(pe, 46, 1.2, 0., (.0024, .08, .15)), Capa(**{**s.K, **dict(n=60, teja=(.62, .5), zona=fle, largo=lambda q, az, al: .034 + .018*de(q), ancho=.0125, alto=.010, arranca=.3, nace=1.1, peina=pe, gravedad=.30, tuerce=2, parejo=.14)})]
+class LacioCorto(FlecoLadeado):
+    """lacio, corto y despeinado: baja a los lados para que se vea la oreja; el fleco cae en picos hacia su derecha hasta las cejas (Josh)"""
+    nombre = "Lacio corto"; frente = ([60, 66, 74, 84, 108], [10, 18, 24, 27, 27]); lado = ([13, 22, 32, 44, 56, 70, 90, 108], [1., 5, 10, 16, 21, 24, 26, 27]); atras = ([-24, -10, 6, 22, 40, 58, 78, 108], [1., 4, 8, 14, 20, 24, 26, 27])
+    cero = ([0, 45, 68, 82, 98, 112, 130, 150, 180], [-60, -60, -14, -8, -2, -10, -28, -44, -50]); wm, wM = .0070, .0150
+    def capas(s):
+        pe = s.peina(); de = lambda q: s01(-q[:, 0], -.045, .045); fle = lambda az, al, q: (al < .076)*(np.abs(az) < 1.02)*(q[:, 0] < .050)*1.; sie = lambda az, al, q: banda(np.abs(az), .92, 1.38, .05)*(al < .050)*(al > .018)*1.
+        return [s.tejas(pe, 1.12, .002, (.0034, .080, .12), sl=.29, despeina=.016, abre=.12), s.centro(10, .050, .0150), s.sueltos(pe, 84, 1.15, .004, (.0036, .070, .22), punta=.005, tuerce=5, teja=(1.7, .8)),
+                Capa(**{**s.K, **dict(n=64, libre=True, teja=(.58, .5), zona=fle, largo=lambda q, az, al: .042 + .013*de(q), ancho=.0108, alto=.011, arranca=.3, nace=1.1, peina=pe, gravedad=.34, tuerce=5, despeina=.02, onda=(.0024, .07, .25), parejo=.20, forma=(.5, .95, 1., .82, .5, 0))}),
+                Capa(**{**s.K, **dict(n=22, libre=True, teja=(.7, .6), zona=sie, largo=.034, ancho=.0092, alto=.008, arranca=.35, nace=1., peina=lambda q, n, az, al: V3(q, 0, -.25, -1.), gravedad=.3, tuerce=4, parejo=.22, forma=(.5, .95, 1., .8, .5, 0))})]
 class Mullet(Corto):
     """desgreñado: fleco en picos hasta las cejas, orejas a medio tapar y largo en la nuca"""
     nombre, color, linea, vuela, largo_nuca = "Mullet desgreñado", (.215, .160, .135), "natural_h", .2, True; frente = ([60, 68, 78, 108], [9, 16, 19, 19]); lado = ([6, 16, 30, 45, 60, 75, 90, 108], [6, 16, 22, 25, 24, 22, 20, 19]); atras = ([-34, -20, -4, 14, 34, 54, 74, 108], [1.5, 4, 8, 15, 21, 23, 22, 19])
-    cero = ([0, 45, 68, 82, 98, 112, 130, 150, 180], [-60, -60, -10, -2, 2, -10, -30, -44, -50]); kL = 2.6
+    cero = ([0, 45, 68, 82, 98, 112, 130, 150, 180], [-60, -60, -10, -2, 2, -10, -30, -44, -50]); kL = 2.6; wm, wM = .0068, .0138; K = dict(Corto.K, tramos=7)
     @property
     def tope(s): return None
     def borde(s, az): g = G(np.abs(az)); b = np.interp(g, [60, 78, 92, 112, 140, 180], [30, 10, 14, 6, -20, -36])*.001; return np.where(g < 60, s.nace(az), np.maximum(s.nace(az), b))
@@ -309,11 +318,11 @@ class ColaChina(ColaLacia):
 
 class ColaConMechones(ColaLacia):
     """la coleta lacia con dos mechones delgados sueltos que enmarcan la cara (Vale)"""
-    nombre = "Coleta con mechones"; esp = .0085
+    nombre = "Coleta con mechones"; esp, casco_tono, claro = .0085, .84, 1.16      # el casco pescaba toda la luz y se veía de otro color que la coleta
     mechon = ((25, -66, 84), (33, -82, 70), (47, -95, 52), (61, -95, 24), (68, -88, -12), (66, -82, -50), (60, -81, -84), (56, -84, -106)); ancho_mechon = 13
     def cuelgan(s, cr, pe):
-        import manto as M; L = super().cuelgan(cr, pe)
-        for l in (-1, 1): L.append((M.Banda(cr, pe, eje=[(l*x*(1 if l > 0 else .985), y, z*(1 if z > -40 or l > 0 else .93)) for x, y, z in s.mechon], ancho=s.ancho_mechon, mira=(l*.55, -.83, 0), despega=3.5), dict(cuantos=(1, 2, 2, 1), traslape=1.15, sueltos=(.4,))))
+        import manto as M; L = [(a, dict(b, claro=s.claro)) for a, b in super().cuelgan(cr, pe)]
+        for l in (-1, 1): L.append((M.Banda(cr, pe, eje=[(l*x*(1 if l > 0 else .985), y, z*(1 if z > -40 or l > 0 else .93)) for x, y, z in s.mechon], ancho=s.ancho_mechon, mira=(l*.55, -.83, 0), despega=3.5), dict(cuantos=(1, 2, 2, 1), traslape=1.15, sueltos=(.4,), claro=s.claro)))
         return L
 class ColaChinaConRizos(ColaChina):
     """la coleta china con rizos sueltos en las sienes (Elena)"""

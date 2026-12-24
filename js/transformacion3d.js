@@ -10,7 +10,7 @@
    ========================================================== */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { conVersion, descargarModelo, ponerVista } from "./rutas3d.js";
+import { conVersion, descargarModelo, nitidez, ponerVista, soltar, suavizar } from "./rutas3d.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -41,8 +41,8 @@ function ultima(fases, t) {
 export function montar(cont, op) {
   const lienzo = cont.querySelector("canvas");
   const movil = Math.min(screen.width, screen.height) < 700;
-  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil, alpha: true, powerPreference: "high-performance" });
-  r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.25 : 2));
+  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: suavizar, alpha: true, powerPreference: "high-performance" });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.shadowMap.enabled = true;
@@ -85,12 +85,13 @@ export function montar(cont, op) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   }
-  let enPantalla = true, acumulado = 0;
+  let enPantalla = true;
   const vista = new IntersectionObserver((e) => { enPantalla = e[0].isIntersecting; });
   vista.observe(cont);
   const obs = new ResizeObserver(ajustar);
   obs.observe(cont);
-  ajustar();
+  const nitido = nitidez(r, movil, ajustar);
+  nitido.aplica(false);
 
   const cargador = new GLTFLoader();
   cargador.setMeshoptDecoder(MeshoptDecoder);
@@ -99,7 +100,7 @@ export function montar(cont, op) {
     const p = descargarModelo(cargador, url, prog);
     cache.set(url, p);
     p.catch(() => cache.delete(url));
-    if (cache.size > 6) cache.delete(cache.keys().next().value);
+    if (cache.size > 6) { const [vieja, q] = cache.entries().next().value; cache.delete(vieja); q.then(soltar).catch(() => {}); }
     return p;
   }
 
@@ -248,6 +249,7 @@ export function montar(cont, op) {
       escena.add(H.m, I.m);
       encuadrar(H.m);
       cont.classList.add("cargado");
+      nitido.espera(1500);
       empezar();
     }).catch(() => { if (mio === turno) cont.classList.add("error"); });
   }
@@ -256,9 +258,8 @@ export function montar(cont, op) {
     const dt0 = reloj.getDelta();
     if (!enPantalla || document.hidden) return;
     // en celular, 30 cuadros por segundo
-    if (movil) { acumulado += dt0; if (acumulado < 1 / 30) return; }
-    const dt = Math.min(movil ? acumulado : dt0, 0.1);
-    acumulado = 0;
+    const dt = nitido.toca(dt0);
+    if (!dt) return;
     if (H) H.mix.update(dt);
     if (I) I.mix.update(dt);
     seguir(dt);

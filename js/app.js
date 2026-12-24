@@ -493,6 +493,7 @@
       const op = {
         archivo, inicial, velocidades: m.velocidades, zoom: m.zoom, ocultar: m.ocultar, alto: m.alto,
         avance: m.avance || (m.grupo === "maquinas" ? "x" : "z"), escenario: m.grupo === "mapa",
+        persona: ["humanos", "infectados", "antes"].includes(m.grupo) && !m.alto && m.id !== "gancho",      // Tomás anda en cuatro patas: de lado se entiende mejor
         progreso: (f) => { const el = $("#visor-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
         listo: (anims) => {
           const caja = $("#visor-anims");
@@ -504,13 +505,36 @@
           // en los escenarios con «gente» se pueden poner infectados adentro (solo los que ya se leyeron, o todos si se pidió ver el spoiler)
           const quienes = (m.gente || []).filter(([q]) => MODELOS[q] && (verClasificado[id] || desbloqueado(MODELOS[q].aparece)));
           if (quienes.length) caja.insertAdjacentHTML("beforeend", `<button class="chip" data-gente>Poner infectados</button>`);
+          // y en casi todos se puede entrar: la cámara se para adentro, cambia de punto y se puede ir la luz
+          const puntos = m.dentro || [], pista = $(".visor-ayuda", cont) || {}, pistaDeAfuera = pista.textContent;
+          let punto = -1;
+          if (puntos.length) caja.insertAdjacentHTML("afterbegin", `<button class="chip entrar" data-entrar>Entrar</button><button class="chip" data-punto hidden>Otro lugar</button><button class="chip" data-luz hidden>Apagar la luz</button>`);
           caja.onclick = (ev) => {
+            const e = ev.target.closest("[data-entrar], [data-punto], [data-luz]");
+            if (e && visorTaller) {
+              const luz = $("[data-luz]", caja), otro = $("[data-punto]", caja), puerta = $("[data-entrar]", caja);
+              if (e === luz) {
+                const oscuro = luz.classList.toggle("activo");
+                luz.textContent = oscuro ? "Prender la luz" : "Apagar la luz";
+                visorTaller.apagar(oscuro);
+                return;
+              }
+              punto = e === otro ? (punto + 1) % puntos.length : punto < 0 ? 0 : -1;
+              const adentro = punto >= 0;
+              if (adentro) visorTaller.entrar(puntos[punto]); else visorTaller.salir();
+              puerta.textContent = adentro ? "Salir" : "Entrar";
+              puerta.classList.toggle("activo", adentro);
+              luz.hidden = !adentro; otro.hidden = !adentro || puntos.length < 2;
+              if (!adentro) { luz.classList.remove("activo"); luz.textContent = "Apagar la luz"; }
+              pista.textContent = adentro ? "Arrastra para voltear · toca el piso para caminar" : pistaDeAfuera;
+              return;
+            }
             const g = ev.target.closest("[data-gente]");
             if (g && visorTaller) {
               const poner = !g.classList.contains("activo");
               g.classList.toggle("activo", poner);
               g.textContent = poner ? "Llegando…" : "Poner infectados";
-              visorTaller.poblar(poner ? quienes.map(([q, anim, x, y, z, gira, sombra]) => ({ archivo: MODELOS[q].archivo, anim, en: [x, y, z], gira, sombra: sombra !== 0 })) : [])
+              visorTaller.poblar(poner ? quienes.map(([q, anim, x, y, z, gira, sombra]) => ({ archivo: MODELOS[q].archivo, anim, en: [x, y, z], gira, sombra: sombra !== 0, rapidez: (MODELOS[q].velocidades || {}).caminar })) : [])
                 .then(() => { if (g.classList.contains("activo")) g.textContent = "Quitar infectados"; })
                 .catch(() => { g.classList.remove("activo"); g.textContent = "Poner infectados"; });
               return;

@@ -343,6 +343,8 @@ body.tema-claro .mini-apoyo, body.tema-claro .fin-registro { color: #5c636c; bor
   font-size: .85rem; color: var(--suave);
 }
 .chip.activo { color: var(--texto); border-color: var(--carne); background: rgba(208,31,55,.15); }
+.chip[hidden] { display: none; }
+.chip.entrar { color: var(--texto); border-color: var(--bark); }
 .filtros .interruptor { margin-left: auto; font-size: .85rem; color: var(--suave); }
 .personajes { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: 1rem; }
 .ficha {
@@ -493,6 +495,14 @@ a.chip { text-decoration: none; }
 .visor-carga { grid-auto-flow: column; gap: .6rem; place-content: center; }
 .visor-error { display: none; color: var(--carne); }
 .visor3d.cargado .visor-carga { display: none; }
+/* por dentro de un escenario: el golpe de un infectado y cuando te alcanzan */
+.visor3d::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s ease-out;
+  display: grid; place-items: center; font-family: var(--f-mono); font-size: .95rem; letter-spacing: .12em; color: #b7bdc4;
+  background: radial-gradient(ellipse at center, rgba(120,0,10,.15) 25%, rgba(170,8,20,.85) 100%);
+}
+.visor3d.golpe::after { opacity: 1; transition: none; }
+.visor3d.negro::after { content: "Te alcanzaron"; opacity: 1; background: #000; transition: opacity .3s; }
 /* imagen fija del modelo mientras el 3D descarga */
 .visor3d.con-vista::before {
   content: ""; position: absolute; inset: 6% 8% 14%; pointer-events: none;

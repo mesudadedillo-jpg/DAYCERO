@@ -2624,7 +2624,15 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Cinco plantas de cuatro metros, amarillo hueso con pilares negros, ventanas corridas y la entrada de vidrio rota. A un lado, la torre de ladrillo de la escalera de emergencia; arriba, la azotea con los tinacos, los equipos y los ductos."
+"texto": "Cinco plantas de cuatro metros, amarillo hueso con pilares negros, ventanas corridas y la entrada de vidrio rota. A un lado, la torre de ladrillo de la escalera de emergencia; arriba, la azotea con los tinacos, los equipos y los ductos.",
+"dentro": [
+[
+5.0,
+1.6,
+7.0,
+-25
+]
+]
 },
 {
 "id": "fuente_asta",
@@ -2717,6 +2725,20 @@ window.DC_MODELOS3D = [
 38.0,
 190
 ]
+],
+"dentro": [
+[
+1.2,
+1.62,
+24.4,
+-165
+],
+[
+-5.8,
+1.62,
+68.6,
+-153
+]
 ]
 },
 {
@@ -2780,6 +2802,20 @@ window.DC_MODELOS3D = [
 4.3,
 -30
 ]
+],
+"dentro": [
+[
+0.9,
+1.6,
+5.9,
+-9
+],
+[
+4.2,
+1.6,
+-1.2,
+-125
+]
 ]
 },
 {
@@ -2825,6 +2861,14 @@ window.DC_MODELOS3D = [
 0,
 1.9,
 60
+]
+],
+"dentro": [
+[
+2.35,
+1.6,
+2.4,
+-48
 ]
 ]
 },
@@ -2898,6 +2942,20 @@ window.DC_MODELOS3D = [
 0,
 -80
 ]
+],
+"dentro": [
+[
+-3.2,
+1.6,
+0.35,
+90
+],
+[
+11.6,
+1.6,
+0.1,
+-90
+]
 ]
 },
 {
@@ -2955,6 +3013,26 @@ window.DC_MODELOS3D = [
 -3.0,
 -40
 ]
+],
+"dentro": [
+[
+6.2,
+1.6,
+-4.5,
+-106
+],
+[
+-6.2,
+1.6,
+0.9,
+170
+],
+[
+0.2,
+1.6,
+0,
+90
+]
 ]
 },
 {
@@ -3001,6 +3079,20 @@ window.DC_MODELOS3D = [
 0,
 1.1,
 40
+]
+],
+"dentro": [
+[
+1.0,
+1.6,
+1.95,
+-56
+],
+[
+0.9,
+1.6,
+-2.2,
+-143
 ]
 ]
 },
@@ -3057,6 +3149,20 @@ window.DC_MODELOS3D = [
 -0.6,
 -20
 ]
+],
+"dentro": [
+[
+5.6,
+1.6,
+3.6,
+-55
+],
+[
+-6.4,
+1.6,
+3.2,
+59
+]
 ]
 },
 {
@@ -3086,7 +3192,63 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "El piso de Josh entero: los ocho salones (503 y 504 incluidos), el pasillo de casilleros, el cuarto de limpieza de Zet, la escalera principal y la de emergencia."
+"texto": "El piso de Josh entero: los ocho salones (503 y 504 incluidos), el pasillo de casilleros, el cuarto de limpieza de Zet, la escalera principal y la de emergencia.",
+"gente": [
+[
+"corredor",
+"desorientado",
+7.6,
+0,
+-11.7,
+-80
+],
+[
+"guardia",
+"reposo",
+15.5,
+0,
+-12.2,
+-90
+],
+[
+"comun",
+"agazapado",
+-2.4,
+0,
+-12.6,
+60
+],
+[
+"comun",
+"reposo",
+9.8,
+0,
+-4.6,
+-40
+],
+[
+"comun",
+"agazapado",
+23.0,
+0,
+-11.6,
+-90
+]
+],
+"dentro": [
+[
+2.0,
+1.6,
+-12.0,
+90
+],
+[
+16.4,
+1.6,
+-1.6,
+-52
+]
+]
 },
 {
 "id": "pasillo",
@@ -3149,6 +3311,20 @@ window.DC_MODELOS3D = [
 0.3,
 -90
 ]
+],
+"dentro": [
+[
+2.4,
+1.6,
+0,
+-90
+],
+[
+2.4,
+1.6,
+0,
+90
+]
 ]
 },
 {
@@ -3206,6 +3382,20 @@ window.DC_MODELOS3D = [
 -0.3,
 -70
 ]
+],
+"dentro": [
+[
+4.9,
+1.6,
+4.0,
+-53
+],
+[
+-4.3,
+1.6,
+3.4,
+-15
+]
 ]
 },
 {
@@ -3235,7 +3425,15 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Donde se escondió Zet: repisas con cloro y trapeadores, el carrito amarillo, una silla y la rejilla de ventilación desde la que «se ve todo el taller». Desde aquí oía a los infectados en los ductos."
+"texto": "Donde se escondió Zet: repisas con cloro y trapeadores, el carrito amarillo, una silla y la rejilla de ventilación desde la que «se ve todo el taller». Desde aquí oía a los infectados en los ductos.",
+"dentro": [
+[
+-1.2,
+1.6,
+0.95,
+52
+]
+]
 },
 {
 "id": "cafeteria",
@@ -3298,6 +3496,20 @@ window.DC_MODELOS3D = [
 3.6,
 10
 ]
+],
+"dentro": [
+[
+2.6,
+1.6,
+5.2,
+-27
+],
+[
+3.0,
+1.6,
+-3.2,
+-135
+]
 ]
 },
 {
@@ -3352,6 +3564,20 @@ window.DC_MODELOS3D = [
 0,
 4.0,
 80
+]
+],
+"dentro": [
+[
+1.6,
+1.6,
+5.2,
+-13
+],
+[
+-0.9,
+1.6,
+-4.9,
+166
 ]
 ]
 },
@@ -3432,6 +3658,20 @@ window.DC_MODELOS3D = [
 -2.5,
 0
 ]
+],
+"dentro": [
+[
+1.5,
+1.67,
+9.4,
+-17
+],
+[
+6.5,
+1.67,
+-4.5,
+-118
+]
 ]
 },
 {
@@ -3505,6 +3745,20 @@ window.DC_MODELOS3D = [
 12.5,
 150
 ]
+],
+"dentro": [
+[
+-0.2,
+-1.34,
+-1.6,
+-166
+],
+[
+0.4,
+-1.4,
+16.8,
+0
+]
 ]
 },
 {
@@ -3573,6 +3827,20 @@ window.DC_MODELOS3D = [
 9.4,
 80
 ]
+],
+"dentro": [
+[
+-9.4,
+1.6,
+10.7,
+-81
+],
+[
+5.2,
+1.6,
+-7.8,
+-128
+]
 ]
 },
 {
@@ -3638,6 +3906,20 @@ window.DC_MODELOS3D = [
 0.02,
 1.6,
 10
+]
+],
+"dentro": [
+[
+2.2,
+1.6,
+13.2,
+-14
+],
+[
+1.4,
+1.6,
+2.6,
+190
 ]
 ]
 }

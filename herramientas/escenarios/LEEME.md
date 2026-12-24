@@ -34,12 +34,17 @@ Requisitos: Python 3.13 con Blender como módulo (`pip install bpy numpy pillow`
     TRANSP=1 python foto.py … img.png techo,lamparas .85 840 680 .62     # imagen de 420 x 340 (se reduce a la mitad)
 
 `desarmar.mjs entrada.glb salida.glb` quita meshopt y las copias de GPU para abrir el modelo en Blender.
-Al terminar: pasar `vistas.py` a `datos/modelos3d.js` (`python catalogo.py`), volver a poner a los infectados (`python gente.py`), subir `VERSION` en `js/rutas3d.js` y correr
+Al terminar: pasar `vistas.py` a `datos/modelos3d.js` (`python catalogo.py`), volver a poner a los infectados y los puntos de entrada (`python gente.py` y `python dentro.py`), subir `VERSION` en `js/rutas3d.js` y correr
 `herramientas/web/empaquetar_visores.sh`.
 
 ## Infectados adentro
 `gente.py` dice quién está parado en cada lugar, con qué animación y hacia dónde voltea. En la página salen con el botón «Poner infectados»
 (el visor baja sus modelos solo si lo tocan). Quien no se ha desbloqueado en la lectura no aparece.
+
+## Entrar a pie
+`dentro.py` dice desde qué puntos se puede entrar (x, altura de los ojos, z y hacia dónde se mira); se corre después de `gente.py`.
+En la página salen con el botón «Entrar». Caminar, la linterna y que te sigan está en `js/paseo3d.js`: al entrar dibuja el lugar visto desde
+arriba en cuadritos de 25 cm y con eso sabe por dónde se puede pasar, así que un escenario nuevo funciona sin preparar nada más.
 
 ## Reglas que la página necesita
 - Las mallas se llaman `grupo_material`. El visor esconde por el principio del nombre: `techo…` y `lamparas…`.

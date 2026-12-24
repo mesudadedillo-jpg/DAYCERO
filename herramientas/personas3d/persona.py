@@ -218,6 +218,7 @@ class Persona:
 
     mordidas_en = ()                           # ((lugar, lado, radio en m), …): "cuello", "antebrazo", "hombro", "mejilla", "pantorrilla"
     guante = None                              # dict(color, desde (1 = codo, 2 = muñeca), roto 0..1)
+    calcetin = dict(color=(.87, .87, .85), alto=.26)      # pintado en la piel: se asoma al doblar la rodilla; None = sin calcetín
     def marcas(self, pieles, seguro=False):
         """mordidas (se buscan sobre la piel con un rayo) y guantes pintados"""
         J = self.J; tel = [q for q in pieles if q["mat"] == "piel"]; k = np.cumsum([0] + [len(q["V"]) for q in tel]); A = BVHTree.FromPolygons([Vector(v) for v in np.vstack([q["V"] for q in tel])], np.vstack([q["F"] + a for q, a in zip(tel, k)]).tolist()); L = []
@@ -230,6 +231,7 @@ class Persona:
             n = np.array(h[1]); n = n if n @ d > 0 else -n; u = np.array([0, 0, 1.]) - n*n[2]; u /= max(np.linalg.norm(u), 1e-6); L.append(dict(p=np.array(h[0]), n=n, u=u, r=r))
         for q in tel:
             if L: q["mordidas"] = L
+            if self.calcetin and q["n"] == "piel": q["calcetin"] = self.calcetin
             if self.guante and q["n"] == "piel": z = self.ctx.zona(q["V"]); q["guante"] = self.guante; q["tb"] = np.where(np.isin(z, (1, 2, 6)), self.ctx.tb(q["V"]), 0.)
         self.heridas = L
     def piel_cuerpo(self):

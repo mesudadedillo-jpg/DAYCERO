@@ -22,7 +22,7 @@ class RostroHombre(Cabeza):
     """mandíbula firme pero con carne, ceja recta, nariz recta mediana"""
     genero, etnia, peso, musculo, ancho, alto_cabeza = "male", mezcla(.60, .30, .10), .51, .54, 1., .224
     redondea = .030
-    rasgos = {"eyebrows/eyebrows-trans-backward": .10, "eyes/#-eye-scale-incr": .26, "eyes/#-eye-bag-decr": .45,
+    rasgos = {"head/head-square": -.12, "eyebrows/eyebrows-trans-backward": .10, "eyes/#-eye-scale-incr": .28, "eyes/#-eye-bag-decr": .45,
               "nose/nose-scale-horiz-decr": .28, "nose/nose-volume-decr": .25, "nose/nose-scale-vert-decr": .13,
               "mouth/mouth-angles-up": .22, "mouth/mouth-lowerlip-volume-incr": .12, "chin/chin-bones-incr": .20, "chin/chin-prominent-incr": .10}
 
@@ -41,8 +41,8 @@ class CaraSofia(RostroMujer):
     rasgos = {"head/head-invertedtriangular": .14, "head/head-oval": .26, "eyes/#-eye-scale-incr": .54, "eyes/#-eye-height2-incr": .15, "nose/nose-scale-horiz-decr": .44, "nose/nose-scale-vert-decr": .32, "nose/nose-volume-decr": .36, "nose/nose-point-up": .24, "mouth/mouth-scale-horiz-decr": .15, "mouth/mouth-upperlip-volume-incr": .30, "mouth/mouth-lowerlip-volume-incr": .24, "chin/chin-triangle": .30, "chin/chin-width-decr": .32, "chin/chin-height-decr": .24, "cheek/#-cheek-volume-incr": .16}
 class CaraJosh(RostroHombre):
     """joven: quijada definida pero fina, nariz recta, ojos grandes y mirada tranquila"""
-    etnia, alto_cabeza, peso, musculo, suave, ancho = mezcla(.72, .22, .06), .221, .43, .56, .32, .968
-    rasgos = {"head/head-oval": .22, "chin/chin-bones-incr": .28, "chin/chin-prominent-incr": .14, "eyes/#-eye-scale-incr": .46, "eyes/#-eye-height2-incr": .10, "nose/nose-scale-horiz-decr": .38, "nose/nose-volume-decr": .32, "nose/nose-scale-vert-decr": .16, "mouth/mouth-scale-horiz-decr": .20, "mouth/mouth-angles-up": .28, "mouth/mouth-upperlip-volume-incr": .20, "mouth/mouth-lowerlip-volume-incr": .22, "neck/neck-scale-horiz-decr": .15}
+    etnia, alto_cabeza, peso, musculo, suave, ancho = mezcla(.72, .22, .06), .220, .42, .56, .34, .946
+    rasgos = {"head/head-oval": .48, "head/head-square": -.22, "chin/chin-bones-incr": .16, "chin/chin-prominent-incr": .12, "chin/chin-width-decr": .20, "chin/chin-height-decr": .25, "eyes/#-eye-scale-incr": .56, "eyes/#-eye-height2-incr": .14, "nose/nose-scale-horiz-decr": .40, "nose/nose-volume-decr": .34, "nose/nose-scale-vert-decr": .18, "mouth/mouth-scale-horiz-decr": .24, "mouth/mouth-angles-up": .28, "mouth/mouth-upperlip-volume-incr": .24, "mouth/mouth-lowerlip-volume-incr": .24, "neck/neck-scale-horiz-decr": .22}
 class CaraMateo(RostroHombre):
     """grandote: quijada ancha, cuello grueso, nariz que ya se rompió una vez"""
     etnia, peso, musculo, alto_cabeza = mezcla(.45, .30, .25), .53, .80, .228

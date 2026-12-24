@@ -141,7 +141,7 @@ class Short(R.Pantalon):
     """short deportivo: medio muslo, tela lisa y resorte"""
     pierna, suelta, tela, mat, vaquero, encoge, tiro = .52, .014, "algodon", "lisa", False, -.02, .035; ajuste = ((0, 1.), (.3, 1.4), (.6, 1.9), (1.6, 1.9), (2.1, 2.))
 class CorredorAntes(Antes, P.Mujer):
-    cid = "corredor_antes"; alto = 1.72; Cara = CaraDaniela; tono = "morena"; zonas = {"piernas": 1.04, "brazos": 1.05}
+    cid = "corredor_antes"; alto = 1.72; Cara = CaraDaniela; tono = "morena"; zonas = {"piernas": 1.04, "brazos": 1.05}; calcetin = dict(color=(.86, .86, .84), alto=.148)
     peinado = PN.Desgreñado(largo=.86, semilla=9); pinta_cara = dict(cejas=dict(grueso=.0040)); estilo = dict(v_caminar=1.4, v_correr=4.2, braceo=1.3)
     def camiseta(self, **k): n = numero("214"); return R.Playera(color=E.Vale1.NAR, mat="lisa", manga=.42, suelta=.012, largo=.045, estampado=((n, -.015, .235, "frente"), (n, -.02, .255, "atras")), **k)
     def short(self, **k): return Short(color=(.055, .055, .062), franja=E.Vale1.NAR, **k)
@@ -155,7 +155,7 @@ class Corredor(Infectado, CorredorAntes):
 
 # =========================================================================== la doctora PAREDES
 class BataAntes(Antes, P.Mujer):
-    cid = "bata_antes"; alto = 1.69; Cara = CaraParedes; tono = "clara"; peinado = PN.MelenaLacia(color=(.235, .165, .125), punta=(.33, .235, .165)); guante = dict(color=(.17, .40, .80), desde=1.74); sucia = {}
+    cid = "bata_antes"; alto = 1.69; Cara = CaraParedes; tono = "clara"; peinado = PN.MelenaLacia(color=(.235, .165, .125), punta=(.33, .235, .165)); guante = dict(color=(.17, .40, .80), desde=1.74); calcetin = None; sucia = {}
     pinta_cara = dict(cejas=dict(color=(.17, .12, .09)), labios=(.74, .34, .34))
     def deforma(self, V, J, W, n): V, J = alza_talon(self, V, J, W); return V, J, W
     def bata(self, **k): return R.Bata(color=(.93, .93, .92), largo=-.34, **k)
@@ -193,7 +193,7 @@ class Guardia(Infectado, GuardiaAntes):
 # =========================================================================== ECO
 class Capri(R.Pantalon): pierna, suelta, mat, vaquero, tela = 1.50, .012, "lisa", False, "algodon"; ajuste = ((0, 1.), (.5, 1.1), (1, 1.3), (1.6, 1.7), (2.1, 1.8))
 class EcoAntes(Antes, P.Mujer):
-    cid = "eco_antes"; alto = 1.54; Cara = CaraEco; tono = "media"; zonas = {"brazos": .88, "piernas": .90, "pecho": .92, "cintura": .92}
+    cid = "eco_antes"; alto = 1.54; Cara = CaraEco; tono = "media"; zonas = {"brazos": .88, "piernas": .90, "pecho": .92, "cintura": .92}; calcetin = dict(color=(.84, .80, .70), alto=.150)
     peinado = PN.BobOndulado(color=(.165, .120, .095), punta=(.21, .155, .12))
     def ropa(self): return [Z.Tenis(color=(.72, .64, .50), color_suela=(.84, .80, .72), sucio=max(.15, self.mugre)), Capri(color=(.56, .43, .29)), self.camiseta()]
     def camiseta(self, **k): return R.Playera(color=(.90, .84, .52), mat="punto", suelta=.017, largo=.07, **k)

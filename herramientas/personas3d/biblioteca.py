@@ -11,7 +11,7 @@ from lienzo_pelo import LienzoPelo
 from pintura import fbm, lin, srgb, rasteriza, rellena
 
 SAL = os.path.join(P.SALIDA, "peinados"); TRI = 19900
-HOMBRE = ["TaperOndas", "LadoMechon", "HighFade", "LowTaper", "SkinFadeRaya", "QuiffTexturizado", "FlecoLadeado", "Mullet", "Cortinas", "Militar", "Rizado", "TapaCara", "Herradura"]
+HOMBRE = ["TaperOndas", "LadoMechon", "HighFade", "LowTaper", "SkinFadeRaya", "QuiffTexturizado", "FlecoLadeado", "LacioCorto", "Mullet", "Cortinas", "Militar", "Rizado", "TapaCara", "Herradura"]
 MUJER = ["LargoOndulado", "LargoLacio", "BobOndulado", "MelenaOndulada", "MelenaLacia", "Semirrecogido", "BobFleco", "BobLado", "ColaLacia", "ColaChina"]
 
 def limpio(s): return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).replace(" ", "_").lower()
@@ -52,7 +52,7 @@ def main(cl):
     os.makedirs(os.path.join(SAL, "texturas"), exist_ok=True); [os.makedirs(os.path.join(SAL, k), exist_ok=True) for k in ("glb", "fbx")]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; B = {}; ficha = []
     gris = bpy.data.materials.new("busto"); gris.use_nodes = True; gris.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*lin((.80, .79, .78)), 1); gris.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .75
     for sexo, Base in (("hombre", P.Hombre), ("mujer", P.Mujer)):
-        d = busto(Base); z = d["B"][d["BF"]][:, :, 2].mean(1); f = d["BF"][z > d["ez"] - .36]; K = [(d["V"], d["F"]), (d["B"], f)]
+        d = busto(Base); z = d["B"][d["BF"]][:, :, 2].mean(1); f = d["BF"][z > d["ez"] - (.36 if sexo == "hombre" else .262)]; K = [(d["V"], d["F"]), (d["B"], f)]
         for l in "lr":
             c, r = d["ojos"][l]; th, ph = np.meshgrid(np.linspace(0, np.pi, 13), np.linspace(0, 2*np.pi, 21), indexing="ij"); S = np.stack([np.sin(th)*np.cos(ph), np.sin(th)*np.sin(ph), np.cos(th)], -1).reshape(-1, 3); i = (np.arange(12)[:, None]*21 + np.arange(20)[None]).ravel(); K.append((c + S*r*1.02, np.vstack([np.stack([i, i + 21, i + 22], 1), np.stack([i, i + 22, i + 1], 1)])))
         V = np.vstack([a for a, _ in K]); o = np.cumsum([0] + [len(a) for a, _ in K]); F = np.vstack([b + j for (_, b), j in zip(K, o)]); u = np.unique(F); inv = np.zeros(len(V), int); inv[u] = np.arange(len(u)); m = malla(f"busto {sexo}", V[u] - d["c"], inv[F], None, gris); B[sexo] = (d, m.data)

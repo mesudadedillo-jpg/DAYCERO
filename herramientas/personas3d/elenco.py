@@ -12,7 +12,7 @@ import momentos as MO
 class Josh1(P.Hombre):
     cid = "josh_1"; alto = 1.78; Cara = CaraJosh; tono = "clara"; zonas = {"brazos": .97, "pecho": .98}
     pinta_cara = dict(lunares=[(9, -27, 1.5)], cejas=dict(grueso=.0060, alto=.0158, base=.68, color=(.070, .055, .050)), labios=(.78, .50, .46))
-    peinado = PN.Desgreñado()
+    peinado = PN.LacioCorto()
     mano_R = "agarre"
     estilo = dict(agarre_R=True, agarre_L=False, guardar=("PropArma", "PropFunda"))
     anims = {"ataque": ("golpe_arriba",), "ataque_2": ("tajo_reves",), "especial": ("gesto", g_auricular, 2.6), "contar": (MO.Contar(),), "respirar": (MO.RespirarContando(),)}
