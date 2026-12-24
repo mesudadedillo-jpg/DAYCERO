@@ -226,14 +226,16 @@ export class Juego {
     }
     const alto = dentro ? 1.52 : a.id === "gancho" ? 1.15 : a.vivo ? 1.5 : 1.0, k = Math.min(1, dt * 14); v1.set(a.p.x, this.y0 + alto + a.alto * 0.75, a.p.z); this.piv.lerp(v1, this.piv.distanceTo(v1) > 3 ? 1 : k);
     const cy = Math.cos(this.pitch), dx = Math.sin(this.yaw) * cy, dy = -Math.sin(this.pitch), dz = Math.cos(this.yaw) * cy, rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
-    let h = dentro ? 0 : alta ? 0.52 : 0.62; h = Math.min(h, Math.max(0, M.hastaMuro(this.piv.x, this.piv.z, this.piv.x + rx * (h + 0.3), this.piv.z + rz * (h + 0.3)) - 0.25));
+    let h = dentro ? 0 : (alta ? 0.52 : 0.62) * entre((this.dist - 0.5) / 2, 0.15, 1); h = Math.min(h, Math.max(0, M.hastaMuro(this.piv.x, this.piv.z, this.piv.x + rx * (h + 0.3), this.piv.z + rz * (h + 0.3)) - 0.25));
     const sx = this.piv.x + rx * h, sz = this.piv.z + rz * h, quiere = dentro ? 0.02 : (alta ? 3.7 : 3.1) + (a.colgado ? 0.8 : 0) + (a.agarres && a.agarres.length ? 0.4 : 0), libre = Math.max(0.35, (M.hastaMuro(sx, sz, sx - dx * (quiere + 0.3), sz - dz * (quiere + 0.3)) - 0.24) / Math.max(0.2, cy));
     const D = Math.min(quiere, libre); this.dist = D < this.dist ? D : this.dist + (D - this.dist) * Math.min(1, dt * 3.5);
-    // si una pared la pega a la espalda, sube y se asoma por encima; y quien estorba se ve a medias
-    const pegada = dentro ? 0 : 1 - this.dist / quiere; let y = this.piv.y - dy * this.dist + pegada * 0.62; y = Math.max(this.y0 + 0.22, y); if (this.techo) y = Math.min(this.techo - 0.14, y);
-    c.position.set(sx - dx * this.dist, y, sz - dz * this.dist); v1.set(sx + dx * 6, this.piv.y + dy * 6 - pegada * 0.6, sz + dz * 6);
+    // si una pared la pega a la espalda, sube y mira desde arriba: así en un pasillo angosto se sigue viendo quién viene y a ti
+    const pegada = entre((quiere - this.dist) / (quiere - 0.4) * 1.15 - 0.15, 0, 1), cabe = (this.techo ? this.techo - 0.16 : this.y0 + 4) - this.piv.y;
+    let y = this.piv.y - dy * this.dist + pegada * entre(cabe, 0.3, 1.3); y = Math.max(this.y0 + 0.22, y); if (this.techo) y = Math.min(this.techo - 0.14, y);
+    c.position.set(sx - dx * this.dist, y, sz - dz * this.dist);
+    const L = 6 - pegada * 4.7; v1.set(sx + dx * L, this.piv.y + dy * L - pegada * 0.75, sz + dz * L);
     if (this.tem > 0) { this.tem -= dt; const f = this.fTem * Math.min(1, this.tem * 5); c.position.x += azar(-f, f); c.position.y += azar(-f, f); v1.x += azar(-f, f) * 2; v1.y += azar(-f, f) * 2; if (this.tem <= 0) this.fTem = 0; }
-    c.lookAt(v1); c.updateMatrixWorld(); a.cuerpo.caja.visible = !dentro && this.dist > 0.5; if (a.vivo) a.cuerpo.u.uVa.value = entre((this.dist - 0.35) / 1.1, 0.3, 1);
+    c.lookAt(v1); c.updateMatrixWorld(); a.cuerpo.caja.visible = !dentro; if (a.vivo) a.cuerpo.u.uVa.value = entre((this.dist - 0.3) / 0.8, 0.45, 1);
   }
   /* la linterna va en la mano del jugador y apunta a donde mira la cámara; un infectado ve en la oscuridad */
   linternaEn(l, l0) {
