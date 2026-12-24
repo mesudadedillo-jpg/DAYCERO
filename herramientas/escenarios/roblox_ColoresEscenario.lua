@@ -193,6 +193,18 @@ function ColoresEscenario.aplicar(raiz: Instance): number
 			-- el primer pedazo del nombre es el grupo (mesas, lockers, techo…)
 			local primero = string.match(grupo, "^[^_]+") or grupo
 			local calca = material ~= nil and CALCAS[material] == true
+			-- manchas, sombras del piso, hojas y malla ciclónica son imágenes con partes transparentes
+			if calca or material == "malla" or material == "follaje" then
+				local cara = d:FindFirstChildOfClass("SurfaceAppearance")
+				if cara then
+					pcall(function() -- en Studio (barra de comandos) sí deja; en juego Roblox puede no permitirlo
+						(cara :: any).AlphaMode = Enum.AlphaMode.Transparency
+					end)
+				end
+				if calca then
+					d.Transparency = 0.02 -- con esto Roblox suaviza las orillas de la mancha
+				end
+			end
 			if SIN_CHOQUE[primero] or calca then
 				d.CanCollide = false
 				d.CanQuery = false
