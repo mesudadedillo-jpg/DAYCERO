@@ -462,7 +462,7 @@
       </div>
       <div class="visor-anims" id="visor-anims"></div>
       <div class="taller-info">
-        ${m.grupo === "antes" ? `<div class="creemos"><span class="etiqueta">Así creemos que era</span><p>${esc(m.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta. <a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se transforma →</a></small></div>` : `<p>${esc(m.texto)}</p>`}
+        ${m.grupo === "antes" ? `<div class="creemos"><span class="etiqueta">Así creemos que era</span><p>${esc(m.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta. <a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se transforma →</a></small></div>` : `<p>${esc(m.texto)}</p>${MODELOS[m.infectado] && desbloqueado(MODELOS[m.infectado].aparece) ? `<p><a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se infecta →</a></p>` : ""}`}
         <dl>${m.version ? `<dt>Versión</dt><dd>${esc(m.version)}</dd>` : ""}${m.ficha.filter(([a]) => !(a === "Momento" && m.version)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
       </div>` : `
       ${m.secreto ? `<div class="visor3d clasificado sellado">
@@ -541,9 +541,9 @@
   }
 
   /* ---------- Transformaciones ---------- */
-  // pares persona → infectado: cada versión humana (grupo «antes») apunta a su infectado
+  // pares persona → infectado: cada versión humana apunta a su infectado (los del grupo «antes» son reconstrucción; Saúl, Camila y Ortega sí salen en el libro)
   const ORDEN_IDS = Object.keys(MODELOS);
-  const PARES = Object.values(MODELOS).filter((m) => m.grupo === "antes" && MODELOS[m.infectado])
+  const PARES = Object.values(MODELOS).filter((m) => MODELOS[m.infectado])
     .sort((a, b) => ORDEN_IDS.indexOf(a.infectado) - ORDEN_IDS.indexOf(b.infectado));
   let limpiarTransf = null, visorTransf = null;
 
@@ -566,13 +566,13 @@
         <canvas aria-label="Transformación de ${esc(par.nombre)} en ${esc(inf.nombre)}"></canvas>
         <div class="visor-carga"><span class="led"></span> BARK está cargando los dos modelos… <b id="transf-pct"></b></div>
         <div class="visor-error"><div>No pude abrir los modelos. Revisa tu conexión.<br><button class="boton" id="transf-reintentar" style="margin-top:.8rem">Reintentar</button></div></div>
-        <div class="transf-fase"><span class="led"></span><b id="transf-fase">Sano</b></div>
+        <div class="transf-fase"><span class="led"></span><b id="transf-fase">${esc(par.fases ? par.fases.contagio[0][1] : "Sano")}</b></div>
         <span class="visor-ayuda">Arrastra para girar · pellizca para acercar</span>
       </div>
       <div class="visor-anims"><button class="chip" id="transf-repetir">↻ Repetir la transformación</button>
         <a class="chip" href="#/taller/${esc(par.id)}">Ver a la persona en el Taller</a><a class="chip" href="#/taller/${esc(inf.id)}">Ver al infectado en el Taller</a></div>
       <div class="transf-fichas">
-        <div class="creemos"><span class="etiqueta">Antes · Así creemos que era</span><h3>${esc(par.nombre)}</h3><p>${esc(par.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta.</small></div>
+        <div class="creemos"><span class="etiqueta">${par.grupo === "antes" ? "Antes · Así creemos que era" : "Antes · " + esc(par.version || "")}</span><h3>${esc(par.nombre)}</h3><p>${esc(par.contagio || par.texto)}</p>${par.grupo === "antes" ? "<small>Reconstrucción de BARK: el libro no lo cuenta.</small>" : ""}</div>
         <div><span class="etiqueta">Después · ${esc(inf.version || "Infectado")}</span><h3>${esc(inf.nombre)}</h3><p>${esc(inf.texto)}</p></div>
       </div>` : `
       <div class="visor3d clasificado">
@@ -590,9 +590,9 @@
     const re = $("#transf-reintentar");
     if (re) re.onclick = () => { cont.classList.remove("error"); visorTransf && visorTransf.cargar(op); };
     const op = {
-      humano: par.archivo, infectado: inf.archivo,
+      humano: par.archivo, infectado: inf.archivo, piel: `modelos/contagio/${inf.id}.webp`, fases: par.fases,
       progreso: (f) => { const el = $("#transf-pct"); if (el) el.textContent = Math.round(f * 100) + " %"; },
-      fase: (txt) => { const el = $("#transf-fase"); if (el) { el.textContent = txt; el.parentNode.classList.toggle("roja", txt !== "Sano" && txt !== "La mordida" && txt !== "Mareo"); } }
+      fase: (txt, grave) => { const el = $("#transf-fase"); if (el) { el.textContent = txt; el.parentNode.classList.toggle("roja", grave); } }
     };
     import("./rutas3d.js").then((r) => { r.ponerVista(cont, op.humano); r.precargar(op.humano); r.precargar(op.infectado); }).catch(() => {});
     import("./dist/transformacion3d.js").then((mod) => {
