@@ -414,7 +414,7 @@ def _arbol(E, sem, alto):
     r = random.Random(sem); g = "arboles"; h0 = alto*.38
     E.torno(g, "corteza", [(.26, -.05), (.17, .12), (.13, .5), (.115, h0)], lados=9, suave=80); puntas = []
     for k in range(5):
-        a = k*1.257 + r.uniform(-.3, .3); L = alto*r.uniform(.20, .28); p1 = (math.cos(a)*L*.5, math.sin(a)*L*.5, h0 + L*.75); p2 = (math.cos(a)*L*1.05, math.sin(a)*L*1.05, h0 + L*1.35); E.tubo(g, "corteza", [(0, 0, h0 - .15), p1, p2], .055, lados=5, dobla=.4, tapas=False); puntas += [p2, tuple(np.add(p1, (0, 0, L*.45)))]
+        a = k*1.257 + r.uniform(-.3, .3); L = alto*r.uniform(.20, .28); p1 = (math.cos(a)*L*.5, math.sin(a)*L*.5, h0 + L*.75); p2 = (math.cos(a)*L*.98, math.sin(a)*L*.98, h0 + L*1.22); E.tubo(g, "corteza", [(0, 0, h0 - .15), p1, p2], .055, lados=5, dobla=.4, tapas=False); puntas += [p2, tuple(np.add(p1, (0, 0, L*.45)))]
     puntas += [(0, 0, h0 + alto*.40), (.25, .1, h0 + alto*.29), (-.35, -.25, h0 + alto*.27)]; V, Nn, UV, F, C, k0 = [], [], [], [], [], 0; c0 = np.array((0, 0, h0 + alto*.24)); n = 7 if E.movil or not E.fino else 16
     for p in puntas:
         for j in range(n):

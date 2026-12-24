@@ -69,7 +69,7 @@ for k in ("diffuse", "camera", "transmission", "scatter"):
     try: setattr(w.cycles_visibility, k, k == "transmission")
     except Exception: pass
 S.render.film_transparent = True
-S.render.engine = "CYCLES"; y = S.cycles; y.samples = spp; y.device = "CPU"; y.use_denoising = False; y.max_bounces = 2; y.diffuse_bounces = 0; y.transparent_max_bounces = 40
+S.render.engine = "CYCLES"; y = S.cycles; y.samples = spp; y.device = "CPU"; y.use_denoising = not os.environ.get("GRANO"); y.max_bounces = 2; y.diffuse_bounces = 0; y.transparent_max_bounces = 40
 S.render.threads_mode = "FIXED"; S.render.threads = int(os.environ.get("HILOS", 4))
 S.render.resolution_x, S.render.resolution_y = W, H; S.render.resolution_percentage = 100
 S.render.image_settings.file_format = "OPEN_EXR"; S.render.image_settings.color_depth = "16"; S.render.image_settings.color_mode = "RGBA"

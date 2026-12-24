@@ -154,8 +154,9 @@ def hornear(E):
         im = bpy.data.images.new("calca", w, h, float_buffer=True); m = bpy.data.materials.new("calca"); m.use_nodes = True; nt = m.node_tree
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = im; nt.nodes.active = t; me.materials.append(m); o = bpy.data.objects.new("calca", me); S.collection.objects.link(o); _invisible(o)
         bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-        S.cycles.samples = max(8, int(MUEST*.8)); bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES", margin=2)
-        a = np.empty(w*h*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1, :, :3].mean(-1); imgs.append(suave(a, 1.35)); bpy.data.objects.remove(o)
+        mp = (x1 - x0)/w; S.cycles.samples = int(max(MUEST*1.2, min(320, MUEST*1.2*max(1, (mp/.03)**2), 2.0e7/(w*h))));     # píxeles grandes: más muestras o el piso sale manchado
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES", margin=2)
+        a = np.empty(w*h*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1, :, :3].mean(-1); imgs.append(limpia(a)); bpy.data.objects.remove(o)
     S.cycles.samples = MUEST; L = _medir(bpy, S, so); lum = L @ np.array((.2126, .7152, .0722))
     if imgs: ref = np.percentile(np.concatenate([i.ravel()[::7] for i in imgs]), E.luz.get("pct", 88))
     else:
@@ -173,11 +174,20 @@ def hornear(E):
             D[gm] = (A[0], A[1], A[2], np.clip(A[3]*ao[:, None], 0, 1), A[4])
     for k, D in protos.items(): propio(D, ("p", k))
     for n, D in sueltos.items(): propio(D, ("s", n))
-    def tinte(r): (a, b), ao = r; q = np.median(L[a:b]/ao[:, None]*.92, axis=0)[None]; return _tono(q, ref, g=E.luz.get("gama", .60), minimo=max(mn, .26))[0]
+    def tinte(r): (a, b), ao = r; q = np.median(L[a:b]/ao[:, None]*.92, axis=0)[None]; return _tono(q, ref, g=E.luz.get("gama", .60), minimo=max(mn, .26), tinte=.25)[0]
     piezas = {k: (D, [(M, np.clip(tinte(rc[(k, i)])*(1 if t is None else np.asarray(t)), 0, 1)) for i, (M, t) in enumerate(copias[k])]) for k, D in protos.items()}
     sueltas = {n: (D, tinte(rs[n])) for n, D in sueltos.items()}
     som = [(E.sombras[i], np.clip((np.maximum(im, 1e-5)/ref)**.82, .12, 1)) for i, im in enumerate(imgs)]
     return fijas, piezas, sueltas, som
+
+
+def limpia(a, R=6, sd=3.2):
+    """quita el moteado del cálculo sin borrar el filo de las sombras (filtro bilateral guiado por la imagen ya suavizada)"""
+    g = suave(a, 2.0); s2 = 2*(.09*max(float(np.median(g)), 1e-4))**2; S = np.zeros_like(a, dtype=np.float32); W = np.zeros_like(S); p = np.pad(a, R, mode="edge").astype(np.float32); q = np.pad(g, R, mode="edge").astype(np.float32); h, w = a.shape
+    for dy in range(-R, R + 1):
+        for dx in range(-R, R + 1):
+            v = (slice(R + dy, R + dy + h), slice(R + dx, R + dx + w)); k = np.exp(-(dx*dx + dy*dy)/(2*sd*sd) - (q[v] - g)**2/s2); S += k*p[v]; W += k
+    return S/W
 
 
 def parejo(L, V, Nn):
