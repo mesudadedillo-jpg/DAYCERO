@@ -464,6 +464,7 @@
       <div class="taller-info">
         ${m.grupo === "antes" ? `<div class="creemos"><span class="etiqueta">Así creemos que era</span><p>${esc(m.texto)}</p><small>Reconstrucción de BARK: el libro no lo cuenta. <a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se transforma →</a></small></div>` : `<p>${esc(m.texto)}</p>${MODELOS[m.infectado] && desbloqueado(MODELOS[m.infectado].aparece) ? `<p><a href="#/transformaciones/${esc(m.infectado)}">Ver cómo se infecta →</a></p>` : ""}`}
         <dl>${m.version ? `<dt>Versión</dt><dd>${esc(m.version)}</dd>` : ""}${m.ficha.filter(([a]) => !(a === "Momento" && m.version)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+        ${m.grupo === "infectados" || m.grupo === "humanos" ? `<div id="como-ataca" hidden></div>` : ""}
       </div>` : `
       ${m.secreto ? `<div class="visor3d clasificado sellado">
         <div class="candado"><div><span>🔒</span>Archivo sellado.<br>Esta versión solo se ve con la llave del <b>Archivo 12:58</b>.
@@ -482,6 +483,7 @@
     const cont = $("#visor3d");
     if (!cont) return;
     const pedido = (montarTaller.n = (montarTaller.n || 0) + 1);
+    comoAtaca(id);
     const re = $("#visor-reintentar");
     if (re) re.onclick = () => { cont.classList.remove("error"); montarTaller(id); };
     // imagen fija y descarga del modelo desde ya, sin esperar al código 3D
@@ -503,12 +505,13 @@
           anims = anims.slice().sort((a, b) => lugar(a) - lugar(b));
           caja.innerHTML = anims.map((a) => `<button class="chip ${a === inicial ? "activo" : ""}" data-anim="${esc(a)}">${esc(m.nombres[a] || a)}</button>`).join("");
           // en los escenarios con «gente» se pueden poner infectados adentro (solo los que ya se leyeron, o todos si se pidió ver el spoiler)
+          if (pedidoPractica && (m.dentro || []).length) { const p = pedidoPractica; pedidoPractica = null; practicar(id, m.dentro[0], p); }
           const quienes = (m.gente || []).filter(([q]) => MODELOS[q] && (verClasificado[id] || desbloqueado(MODELOS[q].aparece)));
           if (quienes.length) caja.insertAdjacentHTML("beforeend", `<button class="chip" data-gente>Poner infectados</button>`);
           // y en casi todos se puede entrar: la cámara se para adentro, cambia de punto y se puede ir la luz
           const puntos = m.dentro || [], pista = $(".visor-ayuda", cont) || {}, pistaDeAfuera = pista.textContent;
           let punto = -1;
-          if (puntos.length) caja.insertAdjacentHTML("afterbegin", `<button class="chip entrar" data-entrar>Entrar</button><button class="chip" data-punto hidden>Otro lugar</button><button class="chip" data-luz hidden>Apagar la luz</button>`);
+          if (puntos.length) caja.insertAdjacentHTML("afterbegin", `<button class="chip entrar" data-entrar>Entrar</button>${m.practica === false ? "" : '<button class="chip entrar" data-practicar>Practicar</button>'}<button class="chip" data-punto hidden>Otro lugar</button><button class="chip" data-luz hidden>Apagar la luz</button>`);
           caja.onclick = (ev) => {
             const e = ev.target.closest("[data-entrar], [data-punto], [data-luz]");
             if (e && visorTaller) {
@@ -527,6 +530,12 @@
               luz.hidden = !adentro; otro.hidden = !adentro || puntos.length < 2;
               if (!adentro) { luz.classList.remove("activo"); luz.textContent = "Apagar la luz"; }
               pista.textContent = adentro ? "Arrastra para voltear · toca el piso para caminar" : pistaDeAfuera;
+              return;
+            }
+            if (ev.target.closest("[data-practicar]") && visorTaller) {
+              if (punto >= 0) $("[data-entrar]", caja).click();
+              const g = $("[data-gente]", caja); if (g) { g.classList.remove("activo"); g.textContent = "Poner infectados"; }
+              practicar(id, puntos[0]);
               return;
             }
             const g = ev.target.closest("[data-gente]");
@@ -554,6 +563,41 @@
       };
       limpiarTaller = () => { if (visorTaller) visorTaller.limpiar(); visorTaller = null; };
     }).catch(() => cont.classList.add("error"));
+  }
+
+  /* Cómo ataca cada quien en el juego: Z, X y C con sus números, y dónde practicarlo. Todo sale de juego/reglas.json */
+  const DONDE = { comun: "vestibulo", corredor: "gimnasio", bata: "laboratorio", guardia: "vestibulo", gancho: "pasillo_labs", caminante: "cafeteria", crisol: "talleres", eco: "biblioteca", alfa: "fuente_asta" };
+  let reglas = null, pedidoPractica = null;
+  function comoAtaca(id) {
+    const caja = $("#como-ataca"), m = MODELOS[id];
+    if (!caja) return;
+    (reglas || (reglas = fetch("juego/reglas.json").then((r) => r.json()))).then((R) => {
+      const inf = m.grupo === "infectados", T = inf ? R.infectados : R.humanos, k = Object.keys(T).find((i) => T[i].modelo && (T[i].modelo === id || (!inf && MODELOS[T[i].modelo] && MODELOS[T[i].modelo].familia === m.familia)));
+      if (!k || !document.body.contains(caja)) return;
+      const q = T[k];
+      caja.innerHTML = `<h2>${inf ? "Cómo ataca" : "En el juego"}</h2>
+        <p class="ataca-datos"><b>${q.vida}</b> de vida${inf ? "" : ` · ${esc(q.titulo)}`}${q.pasiva ? `. ${esc(q.pasiva[0].toUpperCase() + q.pasiva.slice(1))}` : ""}.</p>
+        <ul class="ataca">${["z", "x", "c"].map((l) => { const h = R.habilidades[q[l]]; return `<li><kbd>${l.toUpperCase()}</kbd><div><b>${esc(h.nombre)}</b> <small>cada ${h.enfria} s</small><span>${esc(h.que_hace)}</span>${h.contra ? `<em>Cómo se contesta: ${esc(h.contra)}</em>` : ""}</div></li>`; }).join("")}</ul>
+        <button type="button" class="boton primario">Practicar ${inf ? "contra" : "con"} ${esc(q.nombre.replace(/^El /, "el "))}</button>`;
+      caja.hidden = false;
+      caja.querySelector("button").onclick = () => {
+        const l = inf ? DONDE[k] : "vestibulo";
+        pedidoPractica = inf ? { bando: "humano", contra: [k] } : { bando: "humano", yo: k };
+        if (!desbloqueado(m.aparece)) practicar.todos = true;           // ya pidió verlo aunque fuera spoiler
+        verClasificado[l] = true;
+        location.hash = "#/taller/" + l;
+      };
+    }).catch(() => { reglas = null; });
+  }
+
+  /* Practicar: el juego dentro del escenario (js/juego/). Solo salen los personajes que ya se leyeron, o todos si se pide ver el spoiler */
+  function practicar(id, punto, pedido) {
+    const m = MODELOS[id];
+    visorTaller.practicar({
+      punto, pedido, lugar: id, nombreLugar: m.nombre, modelos: MODELOS,
+      abiertos: (i) => MODELOS[i] && (practicar.todos || desbloqueado(MODELOS[i].aparece)),
+      verTodos: () => { practicar.todos = true; }
+    });
   }
 
   /* Cambiar de modelo dentro del Taller sin recargar la página: se cambia el contenido alrededor del visor,

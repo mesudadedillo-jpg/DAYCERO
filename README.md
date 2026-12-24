@@ -36,6 +36,7 @@ Todo lo que vas a cambiar seguido está en la carpeta `datos/`. Son archivos de 
 | Agregar o cambiar canciones | `datos/musica.js` (y los .mp3 en `musica/`) |
 | Agregar retratos o modelos 3D de personajes | `datos/personajes.js` (y las imágenes en `img/personajes/`) |
 | Cambiar el fondo, las imágenes o la canción de una escena | `datos/escenas.js` (y las imágenes en `img/escenas/`) |
+| Cambiar vida, daño y ataques de la práctica 3D | `juego/reglas.json` (ver `juego/LEEME.md`) |
 | Poner a quienes donaron en Créditos | `agradecimientos` en `datos/config.js` |
 
 ### Subir un capítulo nuevo
@@ -56,6 +57,7 @@ js/app.js                   el lector, las secciones y el reproductor
 datos/                      configuración, historia, personajes, música y escenas
 contenido/capitulo-1/       el texto original de cada parte (.md)
 herramientas/               script que convierte /contenido en datos/historia.js
+js/juego/  juego/           la práctica dentro de los escenarios: el programa y sus reglas
 img/  musica/  modelos/     imágenes, canciones y modelos 3D
 ```
 

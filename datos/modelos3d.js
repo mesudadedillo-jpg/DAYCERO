@@ -2870,7 +2870,8 @@ window.DC_MODELOS3D = [
 2.4,
 -48
 ]
-]
+],
+"practica": false
 },
 {
 "id": "pasillo_labs",
@@ -3094,7 +3095,8 @@ window.DC_MODELOS3D = [
 -2.2,
 -143
 ]
-]
+],
+"practica": false
 },
 {
 "id": "salon_407",
@@ -3433,7 +3435,8 @@ window.DC_MODELOS3D = [
 0.95,
 52
 ]
-]
+],
+"practica": false
 },
 {
 "id": "cafeteria",

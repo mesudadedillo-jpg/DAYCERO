@@ -1,0 +1,947 @@
+{
+ "leeme": "Las reglas del juego en un solo lugar. La práctica de la página las lee tal cual y herramientas/juego/a_luau.py las pasa al módulo Reglas de Roblox. Vida, carga viral, estamina y las habilidades Z, X y C salen del documento de diseño v1.0 (sobre la v0.5); lo que ahí no trae número (daños, alcances, enfriamientos) es un valor inicial para probar.",
+ "version": "0.1",
+ "metros_por_stud": 0.28,
+ "ritmo_practica": 0.62,
+ "humano": {
+  "vida": 100,
+  "estamina": 100,
+  "caminar": 3.9,
+  "correr": 5.9,
+  "gasta_correr": 15,
+  "recarga_caminando": 12,
+  "recarga_quieto": 18,
+  "espera_recarga": 1,
+  "agotado": 2,
+  "esquivar": {
+   "gasta": 15,
+   "distancia": 2.6,
+   "dura": 0.5,
+   "invulnerable": 0.36,
+   "enfria": 0.9
+  },
+  "golpe": {
+   "dano": 18,
+   "alcance": 2.0,
+   "angulo": 70,
+   "dura": 0.52,
+   "empuja": 0.5,
+   "ruido": 9
+  },
+  "golpe_fuerte": {
+   "dano": 34,
+   "alcance": 2.1,
+   "angulo": 80,
+   "dura": 0.92,
+   "empuja": 1.1,
+   "aturde": 0.7,
+   "ruido": 13
+  },
+  "punto_debil": 1.5,
+  "ruido_caminar": 5,
+  "ruido_correr": 11,
+  "ruido_quieto": 0,
+  "linterna": 12
+ },
+ "carga_viral": {
+  "tope_por_segundo": 25,
+  "mordida": 8,
+  "aranazo": 4,
+  "gas_por_segundo": 10,
+  "bolita_por_segundo": 6,
+  "baja_sola_por_segundo": 0
+ },
+ "bolita": {
+  "radio": 1.25,
+  "vida_por_segundo": 4,
+  "frena": [
+   0,
+   0.25,
+   0.5,
+   1
+  ],
+  "soltarse": 6,
+  "leeme": "cada infectado que agarra frena 25 %, 50 % o del todo; se sueltan a golpes o sacudiéndose (soltarse = toques)"
+ },
+ "sentidos": {
+  "vista": 14,
+  "vista_a_oscuras": 5,
+  "vista_con_linterna": 13,
+  "angulo": 150,
+  "olvida": 6,
+  "alerta": [
+   0.25,
+   1.4
+  ],
+  "leeme": "responden a ruido y movimiento; una alarma o sirena los desvía y los golpes en un marco los atraen"
+ },
+ "infectados": {
+  "comun": {
+   "nombre": "Común",
+   "modelo": "comun",
+   "vida": 60,
+   "estamina": 120,
+   "caminar": 2.6,
+   "correr": 5.0,
+   "tamano": 0.45,
+   "golpe": {
+    "clip": "ataque",
+    "dano": 10,
+    "carga": "aranazo",
+    "alcance": 1.45,
+    "momento": 0.42,
+    "enfria": 1.2
+   },
+   "mordida": {
+    "clip": "ataque_2",
+    "dano": 12,
+    "carga": "mordida",
+    "alcance": 1.2,
+    "momento": 0.5,
+    "enfria": 2.4
+   },
+   "agarra": true,
+   "z": "embestida",
+   "x": "grito_de_colmena",
+   "c": "frenesi",
+   "puertas": 1,
+   "se_levanta": 0.35
+  },
+  "corredor": {
+   "nombre": "Corredor de Campus",
+   "modelo": "corredor",
+   "vida": 50,
+   "estamina": 160,
+   "caminar": 3.4,
+   "correr": 6.4,
+   "tamano": 0.42,
+   "golpe": {
+    "clip": "ataque_2",
+    "dano": 9,
+    "carga": "aranazo",
+    "alcance": 1.45,
+    "momento": 0.42,
+    "enfria": 0.95
+   },
+   "agarra": true,
+   "z": "embestida",
+   "x": "grito_de_colmena",
+   "c": "frenesi",
+   "puertas": 1,
+   "trepa_rejas": true,
+   "pasiva": "15 % más rápido; el primero en llegar y abrir la bolita"
+  },
+  "bata": {
+   "nombre": "Bata Rota",
+   "modelo": "bata",
+   "vida": 60,
+   "estamina": 120,
+   "caminar": 2.4,
+   "correr": 4.6,
+   "tamano": 0.45,
+   "golpe": {
+    "clip": "ataque",
+    "dano": 14,
+    "carga_fija": 16,
+    "alcance": 1.7,
+    "momento": 0.4,
+    "enfria": 1.6
+   },
+   "agarra": false,
+   "z": "embestida",
+   "x": "grito_de_colmena",
+   "c": "frenesi",
+   "puertas": 1,
+   "al_morir": "charco_toxico",
+   "pasiva": "sus uñas suben el doble de carga viral; al morir deja un charco tóxico"
+  },
+  "guardia": {
+   "nombre": "Guardia Fracturado",
+   "modelo": "guardia",
+   "vida": 85,
+   "estamina": 120,
+   "caminar": 2.1,
+   "correr": 4.4,
+   "tamano": 0.5,
+   "golpe": {
+    "clip": "ataque",
+    "dano": 16,
+    "carga": "aranazo",
+    "alcance": 1.6,
+    "momento": 0.45,
+    "enfria": 1.9
+   },
+   "mordida": {
+    "clip": "ataque_2",
+    "dano": 12,
+    "carga": "mordida",
+    "alcance": 1.2,
+    "momento": 0.5,
+    "enfria": 2.6
+   },
+   "agarra": true,
+   "z": "embestida",
+   "x": "grito_de_colmena",
+   "c": "frenesi",
+   "puertas": 2,
+   "no_se_empuja": true,
+   "nunca_olvida": true,
+   "pasiva": "no lo mueve el extintor y rompe puertas y barricadas al doble"
+  },
+  "gancho": {
+   "nombre": "Cazador de Gancho",
+   "modelo": "gancho",
+   "especial": true,
+   "vida": 220,
+   "estamina": 140,
+   "caminar": 2.4,
+   "correr": 5.4,
+   "tamano": 0.6,
+   "golpe": {
+    "clip": "ataque_2",
+    "dano": 18,
+    "carga": "aranazo",
+    "alcance": 1.8,
+    "momento": 0.45,
+    "enfria": 1.5
+   },
+   "z": "lengua_de_anzuelo",
+   "x": "desgarro_de_tendon",
+   "c": "anclaje_de_techo",
+   "caza_solo": true,
+   "puertas": 1
+  },
+  "caminante": {
+   "nombre": "Caminante Lacrimógeno",
+   "modelo": "caminante",
+   "especial": true,
+   "vida": 250,
+   "estamina": 140,
+   "caminar": 2.0,
+   "correr": 3.4,
+   "tamano": 0.6,
+   "golpe": {
+    "clip": "ataque_2",
+    "dano": 14,
+    "carga": "mordida",
+    "alcance": 1.4,
+    "momento": 0.5,
+    "enfria": 1.8
+   },
+   "z": "tos_toxica",
+   "x": "nube_de_gas",
+   "c": "estallido_pulmonar",
+   "puertas": 1
+  },
+  "crisol": {
+   "nombre": "Crisol",
+   "modelo": "crisol",
+   "especial": true,
+   "vida": 320,
+   "estamina": 140,
+   "caminar": 2.2,
+   "correr": 4.2,
+   "tamano": 0.7,
+   "golpe": {
+    "clip": "ataque_2",
+    "dano": 22,
+    "carga": "aranazo",
+    "alcance": 1.8,
+    "momento": 0.45,
+    "enfria": 2.0
+   },
+   "z": "escupitajo_acido",
+   "x": "abrazo_de_carne",
+   "c": "carga_de_masa",
+   "puertas": 3,
+   "punto_debil": "el saco del abdomen"
+  },
+  "eco": {
+   "nombre": "Eco",
+   "modelo": "eco",
+   "especial": true,
+   "vida": 200,
+   "estamina": 160,
+   "caminar": 2.6,
+   "correr": 5.6,
+   "tamano": 0.42,
+   "golpe": {
+    "clip": "ataque_2",
+    "dano": 14,
+    "carga": "mordida",
+    "alcance": 1.3,
+    "momento": 0.5,
+    "enfria": 1.6
+   },
+   "z": "senuelo_acustico",
+   "x": "salto_de_pared",
+   "c": "chillido_neuronal",
+   "puertas": 1,
+   "punto_debil": "el saco de la garganta"
+  },
+  "alfa": {
+   "nombre": "El Alfa",
+   "modelo": "alfa",
+   "especial": true,
+   "vida": 120,
+   "estamina": 160,
+   "caminar": 2.2,
+   "correr": 2.2,
+   "tamano": 0.42,
+   "z": "marcar_presa",
+   "x": "orden_de_horda",
+   "c": "eclosion_agonica",
+   "puertas": 0,
+   "no_persigue_ruido": true,
+   "pasiva": "camina despacio, no grita ni muerde: manda a los demás"
+  }
+ },
+ "habilidades": {
+  "embestida": {
+   "nombre": "Embestida",
+   "enfria": 6,
+   "alcance": 4.5,
+   "minimo": 1.8,
+   "velocidad": 8.5,
+   "clip": {
+    "corredor": "ataque",
+    "guardia": "ataque",
+    "bata": "ataque_2",
+    "comun": "correr"
+   },
+   "que_hace": "Salto corto que inicia el agarre: el primero en llegar abre la bolita.",
+   "contra": "Se agacha antes de saltar: rueda a un lado y queda tropezando."
+  },
+  "grito_de_colmena": {
+   "nombre": "Grito de Colmena",
+   "enfria": 14,
+   "radio": 12,
+   "clip": {
+    "*": "reposo"
+   },
+   "que_hace": "Avisa a los que están cerca: todos van hacia la misma presa.",
+   "contra": "Pégale mientras se dobla y no alcanza a gritar.",
+   "avisa": 0.45
+  },
+  "frenesi": {
+   "nombre": "Frenesí breve",
+   "enfria": 30,
+   "dura": 4,
+   "rapidez_ataque": 0.25,
+   "que_hace": "25 % más rápido para atacar durante 4 segundos.",
+   "contra": "Dura 4 segundos: aléjate y espera."
+  },
+  "lengua_de_anzuelo": {
+   "nombre": "Lengua de Anzuelo",
+   "enfria": 8,
+   "alcance": 10,
+   "minimo": 2.5,
+   "dano": 12,
+   "avisa": 0.55,
+   "jala": 5.2,
+   "corta": 20,
+   "clip": {
+    "*": "ataque"
+   },
+   "que_hace": "Ensarta a una persona a 10 metros y la arrastra. Se suelta si le cortan la lengua (20 de daño) o lo aturden.",
+   "contra": "Hazte a un lado cuando se eche atrás. Si te engancha, golpea para cortarla."
+  },
+  "desgarro_de_tendon": {
+   "nombre": "Desgarro de Tendón",
+   "enfria": 12,
+   "dano": 20,
+   "sangra": 3,
+   "frena": 0.4,
+   "dura": 4,
+   "clip": {
+    "*": "ataque_2"
+   },
+   "que_hace": "Arranca el gancho: suelta a la presa, que sangra y va 40 % más lenta por 4 segundos.",
+   "contra": "Corta la lengua antes de que te acerque."
+  },
+  "anclaje_de_techo": {
+   "nombre": "Anclaje de Techo",
+   "enfria": 18,
+   "alcance_lengua": 2,
+   "clip": {
+    "*": "colgado"
+   },
+   "que_hace": "Se cuelga del techo en silencio y la lengua llega el doble. Solo donde hay techo.",
+   "contra": "Mira arriba: cualquier golpe o proyectil lo tira."
+  },
+  "tos_toxica": {
+   "nombre": "Tos Tóxica",
+   "enfria": 6,
+   "alcance": 3.5,
+   "angulo": 50,
+   "dano": 5,
+   "carga": 12,
+   "nubla": 2.5,
+   "clip": {
+    "*": "ataque"
+   },
+   "que_hace": "Cono corto que nubla la vista y sube la carga viral.",
+   "contra": "Da un paso atrás o rodéalo: solo sale al frente."
+  },
+  "nube_de_gas": {
+   "nombre": "Nube de Gas",
+   "enfria": 16,
+   "alcance": 7,
+   "radio": 2.6,
+   "dura": 9,
+   "clip": {
+    "*": "especial"
+   },
+   "que_hace": "Cortina que se queda 9 segundos: asfixia y tapa el paso. La limpia el extintor.",
+   "contra": "Sal de la nube o límpiala con el extintor."
+  },
+  "estallido_pulmonar": {
+   "nombre": "Estallido Pulmonar",
+   "enfria": 40,
+   "avisa": 1.4,
+   "radio": 6,
+   "dano": 20,
+   "carga": 20,
+   "apaga_linternas": 6,
+   "clip": {
+    "*": "especial"
+   },
+   "que_hace": "Revienta la burbuja: gas en todo el cuarto y las linternas se apagan 6 segundos. La burbuja vuelve a crecer.",
+   "contra": "Aléjate 6 metros mientras se infla o ponte detrás de una pared. Después queda sin aire: ahí pégale."
+  },
+  "escupitajo_acido": {
+   "nombre": "Escupitajo de Ácido",
+   "enfria": 5,
+   "alcance": 9,
+   "minimo": 2,
+   "velocidad": 9,
+   "dano": 14,
+   "charco": {
+    "radio": 1.1,
+    "dura": 6,
+    "dano_por_segundo": 6
+   },
+   "derrite": 90,
+   "clip": {
+    "*": "ataque"
+   },
+   "que_hace": "Ácido que derrite metal y plástico: come puertas, casilleros y barricadas, y deja un charco que quema.",
+   "contra": "Muévete: cae donde estabas. No te quedes en el charco."
+  },
+  "abrazo_de_carne": {
+   "nombre": "Abrazo de Carne",
+   "enfria": 15,
+   "alcance": 1.7,
+   "dura": 4,
+   "vida_por_segundo": 6,
+   "clip": {
+    "*": "ataque_2"
+   },
+   "que_hace": "Agarra a una persona y la usa de escudo 4 segundos mientras le quita vida.",
+   "contra": "No te le pegues. Si te agarra, toca rápido para zafarte."
+  },
+  "carga_de_masa": {
+   "nombre": "Carga de Masa",
+   "enfria": 35,
+   "avisa": 0.8,
+   "alcance": 12,
+   "velocidad": 9.5,
+   "dano": 28,
+   "derriba": 1,
+   "rompe": 400,
+   "clip": {
+    "*": "ataque_2"
+   },
+   "que_hace": "Embestida que nada detiene: arrolla personas y tira puertas y barricadas. Si choca con un muro queda aturdido.",
+   "contra": "Hazlo chocar contra una pared: queda aturdido y con el saco descubierto."
+  },
+  "senuelo_acustico": {
+   "nombre": "Señuelo Acústico",
+   "enfria": 12,
+   "alcance": 14,
+   "dura": 5,
+   "clip": {
+    "*": "especial"
+   },
+   "que_hace": "Copia una voz que pide ayuda desde otro lado y pone un aviso falso, que parpadea apenas.",
+   "contra": "El aviso falso parpadea. La Visión de Elena lo borra."
+  },
+  "salto_de_pared": {
+   "nombre": "Salto de Pared",
+   "enfria": 8,
+   "alcance": 7,
+   "velocidad": 9,
+   "clip": {
+    "*": "correr"
+   },
+   "que_hace": "Rebota de una pared a otra y aparece a un lado o por la espalda.",
+   "contra": "Rueda en cuanto lo veas brincar: siempre cae a tu espalda."
+  },
+  "chillido_neuronal": {
+   "nombre": "Chillido Neuronal",
+   "enfria": 35,
+   "avisa": 0.9,
+   "radio": 10,
+   "ensordece": 4,
+   "clip": {
+    "*": "ataque"
+   },
+   "que_hace": "Ensordece y revela dónde están las personas a toda la colmena.",
+   "contra": "Pégale fuerte mientras junta aire y se le corta."
+  },
+  "marcar_presa": {
+   "nombre": "Marcar Presa",
+   "enfria": 8,
+   "alcance": 16,
+   "dura": 10,
+   "cuantos": 4,
+   "clip": {
+    "*": "especial"
+   },
+   "que_hace": "Señala a una persona: los cuatro infectados más cercanos van sobre ella por turnos.",
+   "contra": "Aléjate de la horda o tumba al Alfa: aguanta poco.",
+   "avisa": 0.8
+  },
+  "orden_de_horda": {
+   "nombre": "Orden de Horda",
+   "enfria": 18,
+   "radio": 15,
+   "dura": 6,
+   "rapidez": 0.35,
+   "escudo": 25,
+   "clip": {
+    "*": "ataque"
+   },
+   "que_hace": "Cuenta con los dedos y la horda corre 35 % más rápido y aguanta 25 puntos más de daño.",
+   "contra": "Mientras cuenta con los dedos está quieto: es el momento de alcanzarlo.",
+   "avisa": 0.8
+  },
+  "eclosion_agonica": {
+   "nombre": "Eclosión Agónica",
+   "enfria": 60,
+   "avisa": 2,
+   "radio": 15,
+   "clip": {
+    "*": "ataque_2"
+   },
+   "que_hace": "Avisa 2 segundos antes y levanta a los infectados caídos en 15 metros.",
+   "contra": "Tienes 2 segundos para cortársela con un golpe fuerte."
+  },
+  "ping_de_bark": {
+   "nombre": "Ping de BARK",
+   "enfria": 16,
+   "radio": 24,
+   "dura": 6,
+   "que_hace": "El dron marca siluetas a través de las paredes: los especiales en rojo."
+  },
+  "reflejos_dia_cero": {
+   "nombre": "Reflejos Día Cero",
+   "enfria": 14,
+   "dura": 2.5,
+   "dano": 34,
+   "aturde": 1.4,
+   "que_hace": "Durante 2.5 segundos esquiva solo el siguiente golpe o agarre y contraataca."
+  },
+  "katana_sobrecargada": {
+   "nombre": "Katana Sobrecargada",
+   "enfria": 45,
+   "dura": 10,
+   "dano": 0.4,
+   "armadura": 0.25,
+   "que_hace": "10 segundos: golpes electrificados (+40 % de daño, saltan al de junto) y 25 % menos daño para el escuadrón."
+  },
+  "estocada_atletica": {
+   "nombre": "Estocada Atlética",
+   "enfria": 6,
+   "alcance": 3.6,
+   "velocidad": 9,
+   "dano": 28,
+   "que_hace": "Avanza 3.6 metros y atraviesa a todos los que estén en línea."
+  },
+  "jabalina_perforante": {
+   "nombre": "Jabalina Perforante",
+   "enfria": 14,
+   "alcance": 18,
+   "velocidad": 20,
+   "dano": 38,
+   "clava": 2.5,
+   "que_hace": "La lanza: atraviesa y clava contra la pared 2.5 segundos."
+  },
+  "sprint_de_escuadron": {
+   "nombre": "Sprint de Escuadrón",
+   "enfria": 45,
+   "dura": 8,
+   "rapidez": 0.25,
+   "que_hace": "8 segundos de estamina infinita y 25 % más velocidad para todos los aliados cercanos."
+  },
+  "vision_de_resonancia": {
+   "nombre": "Visión de Resonancia",
+   "enfria": 16,
+   "radio": 30,
+   "dura": 6,
+   "que_hace": "Descubre al Alfa entre la horda y al Cazador en el techo, y borra los avisos falsos del Eco."
+  },
+  "punto_debil": {
+   "nombre": "Punto Débil",
+   "enfria": 12,
+   "alcance": 14,
+   "dura": 8,
+   "dano": 0.3,
+   "que_hace": "El objetivo marcado recibe 30 % más daño de todos."
+  },
+  "bengala_incendiaria": {
+   "nombre": "Bengala Incendiaria",
+   "enfria": 40,
+   "alcance": 8,
+   "radio": 2.2,
+   "dura": 7,
+   "dano_por_segundo": 14,
+   "que_hace": "Quema una zona: los infectados comunes no la cruzan."
+  },
+  "aura_curativa": {
+   "nombre": "Aura Curativa",
+   "enfria": 16,
+   "radio": 6,
+   "dura": 5,
+   "vida_por_segundo": 7,
+   "que_hace": "Regresa vida poco a poco a los aliados cercanos."
+  },
+  "purga_v5": {
+   "nombre": "Purga V5",
+   "enfria": 20,
+   "quita": 40,
+   "que_hace": "Limpia de golpe 40 % de carga viral o quita el Shock Séptico."
+  },
+  "maletin_de_trauma": {
+   "nombre": "Maletín de Trauma",
+   "enfria": 50,
+   "vida": 60,
+   "escudo": 40,
+   "que_hace": "Levanta a un herido grave al instante y da un escudo médico."
+  },
+  "guardia_de_acero": {
+   "nombre": "Guardia de Acero",
+   "enfria": 8,
+   "dura": 3,
+   "que_hace": "3 segundos cubierto: ningún golpe de frente ni la lengua le entran. El Crisol sí la rompe."
+  },
+  "embestida_de_casillero": {
+   "nombre": "Embestida de Casillero",
+   "enfria": 12,
+   "alcance": 4,
+   "velocidad": 8,
+   "dano": 14,
+   "empuja": 3,
+   "aturde": 1.2,
+   "que_hace": "Avanza empujando y aturdiendo a los que tenga enfrente."
+  },
+  "muro_de_casilleros": {
+   "nombre": "Muro de Casilleros",
+   "enfria": 45,
+   "dura": 12,
+   "vida": 300,
+   "que_hace": "Una barrera de metal que tapa el pasillo 12 segundos."
+  },
+  "golpe_aturdidor": {
+   "nombre": "Golpe Aturdidor",
+   "enfria": 7,
+   "dano": 20,
+   "aturde": 1.6,
+   "que_hace": "Frena en seco al infectado."
+  },
+  "voltear_pupitre": {
+   "nombre": "Barricada",
+   "enfria": 18,
+   "dura": 20,
+   "vida": 140,
+   "que_hace": "Voltea un pupitre pesado y se cubre."
+  },
+  "carga_de_hombro": {
+   "nombre": "Carga de Hombro",
+   "enfria": 30,
+   "alcance": 6,
+   "velocidad": 8,
+   "dano": 22,
+   "derriba": 1.2,
+   "que_hace": "Arrolla y tumba a una fila de infectados comunes."
+  }
+ },
+ "entorno": {
+  "barricada": {
+   "modelo": "barricada",
+   "vida": 220,
+   "material": "madera",
+   "armar": 2.0,
+   "que_hace": "Tapa el paso. Los infectados la golpean hasta romperla; el Guardia la rompe al doble y el ácido la come."
+  },
+  "extintor": {
+   "modelo": "extintor_pared",
+   "carga": 6,
+   "alcance": 5,
+   "angulo": 35,
+   "empuja": 4.5,
+   "que_hace": "Empuja infectados y limpia el gas. Al Guardia no lo mueve.",
+   "empuja_especiales": 0.4
+  },
+  "trampa": {
+   "modelo": "trampa_piso",
+   "atrapa": 4,
+   "dano": 30,
+   "radio": 0.55,
+   "que_hace": "Atrapa 4 segundos a quien la pise, sea del bando que sea.",
+   "rearmar": 1.5
+  },
+  "capsula": {
+   "modelo": "capsula_medica",
+   "usos": 3,
+   "usar": 2,
+   "que_hace": "Jeringa Milagrosa: carga viral a 0, 20 % más de daño y 10 % más de velocidad por 20 segundos."
+  },
+  "quiste": {
+   "modelo": "quiste",
+   "usos": 3,
+   "usar": 2,
+   "que_hace": "Jeringa Infectada: del otro bando, te vuelve infectado común con ventaja."
+  },
+  "luz": {
+   "que_hace": "A oscuras los infectados ven menos, pero la linterna los guía."
+  },
+  "ruido": {
+   "que_hace": "Caminar, correr y golpear hacen ruido; más ruido, más lejos te oyen."
+  },
+  "lockers": {
+   "modelo": "lockers",
+   "esconder": 0.5,
+   "radio_descubre": 7,
+   "dano": 15,
+   "que_hace": "Escóndete adentro. Si te vieron entrar, te sacan."
+  },
+  "expendedora": {
+   "modelo": "expendedora",
+   "ruido": 18,
+   "dura": 5,
+   "enfria": 8,
+   "que_hace": "Hace ruido: los que oyen se van para allá."
+  },
+  "camara": {
+   "modelo": "camara_seguridad",
+   "hackear": 1.2,
+   "dura": 12,
+   "que_hace": "BARK la hackea: ves dónde están todos durante 12 segundos."
+  }
+ },
+ "humanos": {
+  "leeme": "los cinco son héroes (vida de héroe, 150 a 200, y shock séptico en vez de convertirse); el Estudiante es el humano básico: a 100 % de carga viral se vuelve infectado. golpes: [animación, desde, hasta, momento en que pega] en fracción de la animación",
+  "josh": {
+   "nombre": "Josh",
+   "titulo": "Táctico",
+   "modelo": "josh_1",
+   "heroe": true,
+   "vida": 200,
+   "estamina": 120,
+   "caminar": 3.9,
+   "correr": 5.9,
+   "z": "ping_de_bark",
+   "x": "reflejos_dia_cero",
+   "c": "katana_sobrecargada",
+   "golpes": [
+    [
+     "ataque_2",
+     0.1,
+     0.8,
+     0.48
+    ],
+    [
+     "ataque",
+     0.1,
+     0.74,
+     0.45
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque",
+    0,
+    0.9,
+    0.45
+   ]
+  },
+  "vale": {
+   "nombre": "Vale",
+   "titulo": "Asalto",
+   "modelo": "vale_1",
+   "heroe": true,
+   "vida": 170,
+   "estamina": 140,
+   "caminar": 4.0,
+   "correr": 6.2,
+   "z": "estocada_atletica",
+   "x": "jabalina_perforante",
+   "c": "sprint_de_escuadron",
+   "golpes": [
+    [
+     "ataque",
+     0.04,
+     0.58,
+     0.31
+    ],
+    [
+     "ataque_2",
+     0.06,
+     0.62,
+     0.36
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque_2",
+    0,
+    0.7,
+    0.36
+   ]
+  },
+  "elena": {
+   "nombre": "Elena",
+   "titulo": "Reconocimiento",
+   "modelo": "elena_1",
+   "heroe": true,
+   "vida": 150,
+   "estamina": 120,
+   "caminar": 3.9,
+   "correr": 5.9,
+   "z": "vision_de_resonancia",
+   "x": "punto_debil",
+   "c": "bengala_incendiaria",
+   "golpes": [
+    [
+     "ataque_2",
+     0.12,
+     0.8,
+     0.5
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque_2",
+    0,
+    0.92,
+    0.5
+   ]
+  },
+  "sofia": {
+   "nombre": "Sofía",
+   "titulo": "Médico",
+   "modelo": "sofia_1",
+   "heroe": true,
+   "vida": 150,
+   "estamina": 120,
+   "caminar": 3.9,
+   "correr": 5.9,
+   "z": "aura_curativa",
+   "x": "purga_v5",
+   "c": "maletin_de_trauma",
+   "golpes": [
+    [
+     "ataque",
+     0.14,
+     0.86,
+     0.5
+    ],
+    [
+     "ataque_2",
+     0.1,
+     0.8,
+     0.48
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque_2",
+    0,
+    0.9,
+    0.48
+   ]
+  },
+  "mateo": {
+   "nombre": "Mateo",
+   "titulo": "Tanque",
+   "modelo": "mateo_1",
+   "heroe": true,
+   "vida": 200,
+   "estamina": 110,
+   "caminar": 3.7,
+   "correr": 5.6,
+   "z": "guardia_de_acero",
+   "x": "embestida_de_casillero",
+   "c": "muro_de_casilleros",
+   "golpes": [
+    [
+     "ataque",
+     0,
+     0.3,
+     0.15
+    ],
+    [
+     "ataque",
+     0.3,
+     0.6,
+     0.45
+    ],
+    [
+     "ataque",
+     0.6,
+     0.98,
+     0.75
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque_2",
+    0.05,
+    0.92,
+    0.5
+   ]
+  },
+  "estudiante": {
+   "nombre": "Estudiante",
+   "titulo": "Vanguardia de Pupitre",
+   "modelo": "estudiante",
+   "heroe": false,
+   "vida": 100,
+   "estamina": 100,
+   "caminar": 3.9,
+   "correr": 5.9,
+   "z": "golpe_aturdidor",
+   "x": "voltear_pupitre",
+   "c": "carga_de_hombro",
+   "golpes": [
+    [
+     "ataque_2",
+     0.1,
+     0.8,
+     0.48
+    ],
+    [
+     "ataque",
+     0.1,
+     0.74,
+     0.45
+    ]
+   ],
+   "golpe_fuerte": [
+    "ataque",
+    0,
+    0.9,
+    0.45
+   ]
+  }
+ },
+ "shock_septico": {
+  "vida_por_segundo": 5,
+  "que_hace": "Los héroes no se convierten: con 100 % de carga pierden 5 de vida por segundo y ven borroso hasta que los purguen."
+ },
+ "jeringa_milagrosa": {
+  "dura": 20,
+  "dano": 0.2,
+  "rapidez": 0.1
+ },
+ "jeringa_infectada": {
+  "vida": 1.3,
+  "rapidez": 0.1
+ }
+}

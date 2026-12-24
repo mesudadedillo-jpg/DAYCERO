@@ -1,0 +1,190 @@
+{
+ "leeme": "Dónde empieza la práctica y qué cosas hay en cada escenario. inicio: x, z y hacia dónde se mira (grados, 0 = hacia el fondo, -z). cosas: tipo, x, z, giro (0 = el frente hacia +z) y ajustes (y = altura a la que cuelga, ancho = metros que tapa la barricada, puesta = ya está armada). Un escenario que no esté aquí se acomoda solo (js/juego/proponer.js).",
+ "vestibulo": {
+  "inicio": [1.6, 3.4, -12],
+  "cosas": [
+   ["extintor", -8.88, 4.905, 90, {"y": 0.95}],
+   ["capsula", -8.416, -4.345, 90],
+   ["lockers", -2.325, -6.77, 0],
+   ["expendedora", 3.175, -6.5, 0],
+   ["camara", -3.6, -6.99, 0, {"y": 2.35}],
+   ["trampa", 1.68, -1.09, 0],
+   ["barricada", -5.54, -7.15, 0, {"ancho": 2.7}],
+   ["barricada", 8.18, 3.16, 0, {"puesta": true}]
+  ]
+ },
+ "pasillo_labs": {
+  "inicio": [-3.2, 0.35, 90],
+  "cosas": [
+   ["extintor", 1.9, -1.38, 0, {"y": 0.95}],
+   ["capsula", -18.025, 0.908, -180],
+   ["lockers", 11.725, -1.258, 0],
+   ["expendedora", -15.525, -0.988, 0],
+   ["camara", 8.725, -1.49, 0, {"y": 2.35}],
+   ["quiste", 16.725, 0.868, -180],
+   ["barricada", -8, 0.08, 90, {"ancho": 2.6}],
+   ["barricada", 7, 0.08, 90, {"ancho": 2.6, "puesta": true}],
+   ["trampa", 3.2, 0.1, 0],
+   ["trampa", -11.6, 0.2, 0]
+  ]
+ },
+ "laboratorio": {
+  "inicio": [5.0, -4.2, -120],
+  "cosas": [
+   ["barricada", -5.03, -1.3, 0, {"puesta": false}],
+   ["extintor", 5.225, 4.88, -180, {"y": 0.95}],
+   ["capsula", -6.42, 1.701, 90],
+   ["lockers", -0.275, 4.77, -180],
+   ["expendedora", -5.775, -4.581, 0],
+   ["camara", -5.275, 4.99, -180, {"y": 2.35}],
+   ["trampa", 4.22, -1.05, 0]
+  ]
+ },
+ "salon_407": {
+  "inicio": [5.6, 3.0, -20],
+  "cosas": [
+   ["extintor", 6.88, -3.798, -90, {"y": 0.95}],
+   ["camara", 6.99, -0.548, -90, {"y": 2.35}],
+   ["trampa", 1.97, 3.95, 0]
+  ]
+ },
+ "pasillo": {
+  "inicio": [2.4, 0, -90],
+  "cosas": [
+   ["barricada", -7.8, -0.23, 90, {"puesta": false}],
+   ["barricada", 8.2, 0.02, 90, {"puesta": true}],
+   ["barricada", -11.3, 0.02, 90, {"puesta": false}],
+   ["extintor", 11.452, -1.207, 0, {"y": 0.95}],
+   ["capsula", 17.452, 0.738, -180],
+   ["lockers", 14.452, 1.097, -180],
+   ["expendedora", -17.548, 0.827, -180],
+   ["camara", -4.548, -1.79, 0, {"y": 2.35}],
+   ["quiste", -20.048, -0.707, 0],
+   ["trampa", 5.95, -0.1, 0]
+  ]
+ },
+ "quinto_piso": {
+  "inicio": [2.0, -12.0, 90],
+  "cosas": [
+   ["barricada", -2.29, -12.21, 90, {"puesta": false}],
+   ["barricada", 8.46, -11.96, 90, {"puesta": true}],
+   ["barricada", -8.04, -11.96, 90, {"puesta": false}],
+   ["extintor", -4.68, -18.459, 90, {"y": 0.95}],
+   ["capsula", -12.538, -12.447, 0],
+   ["lockers", -2.288, -23.22, 0],
+   ["expendedora", 19.212, -13, 0],
+   ["camara", 14.962, -10.11, -180, {"y": 2.35}],
+   ["quiste", -18.788, -10.72, -180],
+   ["trampa", -2.79, -15.21, 0]
+  ]
+ },
+ "salon_503": {
+  "inicio": [5.0, 2.6, -20],
+  "cosas": [
+   ["extintor", 3.475, -4.88, 0, {"y": 0.95}],
+   ["capsula", -6.398, -1.555, 90],
+   ["lockers", -0.525, -4.77, 0],
+   ["expendedora", -4.525, -4.5, 0],
+   ["camara", 6.99, -3.805, -90, {"y": 2.35}],
+   ["trampa", 5.22, -1.81, 0]
+  ]
+ },
+ "cafeteria": {
+  "inicio": [2.0, 3.6, -15],
+  "cosas": [
+   ["extintor", 4.445, -5.88, 0, {"y": 0.95}],
+   ["capsula", 7.42, 1.765, -90],
+   ["lockers", -7.77, -3.235, 90],
+   ["expendedora", 7.5, -4.235, -90],
+   ["camara", 6.945, 5.986, -180, {"y": 2.35}],
+   ["quiste", -5.805, -5.38, 0],
+   ["trampa", 1.45, -0.49, 0]
+  ]
+ },
+ "biblioteca": {
+  "inicio": [1.4, 4.2, -10],
+  "cosas": [
+   ["barricada", -7.4, -0.04, 0, {"puesta": false}],
+   ["barricada", -3.28, -1.04, 0, {"puesta": true}],
+   ["barricada", -2.03, -4.79, 90, {"puesta": false}],
+   ["extintor", 7.88, -5.0, -90, {"y": 0.95}],
+   ["capsula", -5.525, -5.501, 0],
+   ["lockers", 7.77, -3.288, -90],
+   ["trampa", 0.22, 1.71, 0]
+  ]
+ },
+ "gimnasio": {
+  "inicio": [1.5, 7.4, -10],
+  "cosas": [
+   ["extintor", -7.125, 11.88, -180, {"y": 0.95}],
+   ["capsula", 16.42, 7.375, -90],
+   ["lockers", 15.375, 11.77, -180],
+   ["expendedora", -13.125, 11.5, -180],
+   ["camara", 16.986, 4.625, -90, {"y": 2.35}],
+   ["quiste", -16.38, -0.125, 90],
+   ["trampa", -2.38, 2.38, 0],
+   ["trampa", 6, -2, 0]
+  ]
+ },
+ "fuente_asta": {
+  "inicio": [1.2, 40, 0],
+  "cosas": [
+   ["trampa", -2.5, 34, 0],
+   ["trampa", 3.5, 46, 0],
+   ["barricada", 4.6, 33, 0],
+   ["barricada", -4.6, 44, 0, {"puesta": true}],
+   ["quiste", -6.6, 31, 60],
+   ["capsula", 6.6, 38, -90]
+  ]
+ },
+ "talleres": {
+  "inicio": [0, -1.2, 180],
+  "cosas": [
+   ["barricada", -9.1, -1.88, 0, {"puesta": false}],
+   ["barricada", -8.97, 1.87, 0, {"puesta": true}],
+   ["extintor", -5.225, 6.88, -180, {"y": 0.95}],
+   ["capsula", 9.42, -0.375, -90],
+   ["lockers", 9.77, 3.125, -90],
+   ["expendedora", -8.225, 6.5, -180],
+   ["camara", -9.99, -5.375, 90, {"y": 2.35}],
+   ["quiste", 9.38, -3.125, -90],
+   ["trampa", 0.03, 2.87, 0]
+  ]
+ },
+ "estacionamiento": {
+  "inicio": [-9.4, 10.0, -81],
+  "cosas": [
+   ["barricada", -8.63, 18.75, 90, {"puesta": false}],
+   ["barricada", 2.88, 15.37, 0, {"puesta": true}],
+   ["barricada", -25, 0.12, 0, {"puesta": false}],
+   ["capsula", -17.875, 19.12, -180],
+   ["lockers", -17.463, 15.625, -90],
+   ["expendedora", -20.875, 19.2, -180],
+   ["quiste", -29.08, 6.125, 90],
+   ["trampa", -15.88, 10.37, 0]
+  ]
+ },
+ "entrada_estadio": {
+  "inicio": [2.2, 12, -14],
+  "cosas": [
+   ["extintor", 6.43, -0.125, -90, {"y": 0.95}],
+   ["capsula", 11.875, 6.18, 0],
+   ["lockers", -7.375, 1.03, 0],
+   ["expendedora", 12.375, 2.3, -180],
+   ["camara", -11.086, 4.625, 90, {"y": 2.35}],
+   ["quiste", -7.875, -1.42, -180],
+   ["trampa", 6.13, 10.37, 0]
+  ]
+ },
+ "edificio": {
+  "inicio": [5, 7, -25],
+  "cosas": [
+   ["barricada", 4.72, 1.4, 90, {"puesta": false}],
+   ["barricada", -4.78, 1.4, 90, {"puesta": true}],
+   ["capsula", 15.975, 0.72, 0],
+   ["lockers", 2.225, 0.186, 0],
+   ["quiste", -24.525, 0.76, 0],
+   ["trampa", 8.22, 1.78, 0]
+  ]
+ }
+}

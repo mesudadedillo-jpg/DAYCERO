@@ -20,6 +20,7 @@ python armadura.py                         # deja salida/objetos/armadura.glb
 python comprueba.py salida/web/*.glb       # que no haya piezas sueltas ni números rotos
 bash a_web.sh josh_1 eco_antes eco         # los aligera y los pone en modelos/
 python a_roblox.py salida/web/josh_1.glb   # deja salida/roblox/josh_1/ con el modelo y una animación por archivo (FBX)
+python practica.py salida.glb               # los movimientos que comparten todos al jugar (rodar, agarrar, caerse…); con --fbx, uno por archivo para Roblox
 python biblioteca.py                       # deja salida/peinados/ con todos los peinados en un .blend, .glb y .fbx
 ```
 

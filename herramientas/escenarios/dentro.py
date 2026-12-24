@@ -22,8 +22,11 @@ D = dict(
  estacionamiento=[(-9.4, 1.6, 10.7, -81), (5.2, 1.6, -7.8, -128)],
  edificio=[(5.0, 1.6, 7.0, -25)],
 )
+# se puede entrar a verlos, pero no hay espacio para pelear: sin botón «Practicar»
+CHICOS = ("escaleras", "bano_tercero", "cuarto_zet")
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'datos', 'modelos3d.js'); s = open(f).read(); i, j = s.index('['), s.rindex(']'); L = json.loads(s[i:j + 1])
 for m in L:
-    m.pop("dentro", None)
+    m.pop("dentro", None); m.pop("practica", None)
     if m["id"] in D: m["dentro"] = [list(p) for p in D[m["id"]]]
+    if m["id"] in CHICOS: m["practica"] = False
 open(f, 'w').write(s[:i] + json.dumps(L, ensure_ascii=False, indent=0) + s[j + 1:]); print(sum("dentro" in m for m in L), "escenarios con puntos de vista")

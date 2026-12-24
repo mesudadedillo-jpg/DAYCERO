@@ -28,6 +28,10 @@ class Rodar:
                 B = rig.tobillo[l]; dy = -.06 if l == "L" else .10; pie = Vector((B.x, B.y + dy - .24*bola, (B.z - h0)*(1 - bola) + (-.30)*bola)); C.pies[l] = (H + G @ (pie - Vector((0, 0, 0))), G @ R(-24*bola, 0, 0))
             C.rot["HumanoidRootPart"] = G @ C.rot.get("HumanoidRootPart", Matrix.Identity(3)); return C.pose()
         return fn, round(e.dura*30)
+class Alerta(Momento):
+    """parado, listo: rodillas flojas, las manos arriba de la cintura, voltea a los lados"""
+    dura = 3.2; base = dict(tor=9., cab=-3., h=.958, ly=-.15, ry=.17, rp=5., lg=-8., rg=22., tor_g=-6., L=("empuja", .06, -.50, -.34), R=("empuja", .12, -.40, -.42))
+    def claves(e, Es): return [(0., {}), (.80, dict(h=.950, tor=11., cab_g=14., x=.012)), (1.60, dict(h=.958, tor=9., cab_g=4., x=0.)), (2.40, dict(h=.950, tor=11., cab_g=-16., x=-.012)), (e.dura, dict(e.base, cab_g=0., x=0.))]
 class Tocado(Momento):
     """le pegan: se le va el hombro y encoge la cabeza, medio paso atrás"""
     dura, ciclo, entra, sale = .52, False, .04, .16
@@ -130,7 +134,7 @@ class Embestir(Momento):
     dura = .62; base = dict(tor=44., tor_g=-30., pel=16., cab=-34., cab_g=24., h=.88, y=-.05, ly=-.42, lz=.04, lp=-16., ry=.46, rz=.12, rp=54., L=("empuja", -.20, -.46, .06), R=("empuja", .16, -.10, -.22), tiembla=.3)
     def claves(e, Es): return [(0., {}), (.155, dict(ly=.02, lz=0., lp=8., ry=.22, rz=.34, rp=62., h=.86)), (.31, dict(ly=.46, lz=.12, lp=54., ry=-.42, rz=.04, rp=-16., h=.88)), (.465, dict(ly=.22, lz=.34, lp=62., ry=.02, rz=0., rp=8., h=.86)), (e.dura, dict(e.base))]
 
-MOVIMIENTOS = dict(rodar=Rodar, tocado=Tocado, derribado=Derribado, pararse=Pararse, agarrado=Agarrado, zafarse=Zafarse, arrastrado=Arrastrado, usar=Usar, armar=Armar, rociar=Rociar, toser=Toser, inyectarse=Inyectarse, lanzar=Lanzar, cubrirse=Cubrirse, estocar=Estocar,
+MOVIMIENTOS = dict(alerta=Alerta, rodar=Rodar, tocado=Tocado, derribado=Derribado, pararse=Pararse, agarrado=Agarrado, zafarse=Zafarse, arrastrado=Arrastrado, usar=Usar, armar=Armar, rociar=Rociar, toser=Toser, inyectarse=Inyectarse, lanzar=Lanzar, cubrirse=Cubrirse, estocar=Estocar,
                    abalanzarse=Abalanzarse, tomar_vuelo=TomarVuelo, agarrar=Agarrar, gritar=Gritar, aturdido=Aturdido, empujado=Empujado, atrapado=Atrapado, toser_gas=ToserGas, inflarse=Inflarse, embestir=Embestir)
 
 def esqueleto(sexo="hombre"):

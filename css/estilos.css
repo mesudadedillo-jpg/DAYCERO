@@ -524,6 +524,16 @@ a.chip { text-decoration: none; }
 .taller-info dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; font-size: .88rem; }
 .taller-info dt { color: var(--suave); font-family: var(--f-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; padding-top: .15rem; }
 .taller-info dd { margin: 0; font-weight: 600; }
+/* cómo ataca cada quien en la práctica (juego/reglas.json) */
+#como-ataca { grid-column: 1 / -1; border-top: 1px solid var(--linea); padding-top: 1.1rem; }
+#como-ataca h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
+#como-ataca .ataca-datos { font-family: var(--f-ui); font-size: .92rem; }
+#como-ataca .ataca-datos b { color: var(--texto); }
+.ataca { list-style: none; margin: 1rem 0 1.1rem; padding: 0; display: grid; gap: .9rem; }
+.ataca li { display: grid; grid-template-columns: 2.1rem 1fr; gap: .8rem; }
+.ataca kbd { width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--linea); font: 700 .95rem var(--f-ui); color: var(--texto); }
+.ataca small { color: var(--suave); font-size: .78rem; } .ataca span, .ataca em { display: block; font-size: .9rem; line-height: 1.45; color: var(--suave); font-style: normal; margin-top: .15rem; }
+.ataca em { color: var(--ok); }
 .visor3d.clasificado { display: grid; place-items: center; }
 .visor3d.clasificado .candado { position: static; background: none; text-align: center; }
 

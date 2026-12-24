@@ -1,6 +1,6 @@
 /* ==========================================================
    Taller 3D — visor de modelos (three.js)
-   montar(contenedor, op) -> { cargar(op), animar(nombre), poblar(lista), girar(si), limpiar() }
+   montar(contenedor, op) -> { cargar(op), animar(nombre), poblar(lista), entrar(punto), practicar(o), girar(si), limpiar() }
    El visor se crea una sola vez y se reutiliza: al elegir otro modelo solo cambia el modelo (no la página).
    Arrastra para girar · pellizca o rueda para acercar · dos dedos para mover
    ========================================================== */
@@ -18,6 +18,7 @@ try { if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.min(4, Math.
 
 const cache = new Map();            // modelos ya descargados: volver a uno es instantáneo
 const MAX_CACHE = 6;
+let tope = MAX_CACHE;               // jugando se guardan más: varios personajes y las cosas del lugar a la vez
 
 export function montar(cont, op) {
   const lienzo = cont.querySelector("canvas");
@@ -59,7 +60,7 @@ export function montar(cont, op) {
   escena.add(piso, rejilla);
 
   let mezclador = null, accion = null, velocidad = 0, vivo = true, celda = 1, eje = "z", grande = false;
-  let adentro = null, paseo = null, oscuro = false, linterna = null;        // ver «por dentro», más abajo
+  let adentro = null, paseo = null, juego = null, oscuro = false, linterna = null;        // ver «por dentro», más abajo
   let modelo = null, clips = {}, turno = 0, opActual = op, pausa = 0;
   // estas se ven una sola vez: se quedan un momento en el último cuadro y luego vuelven a empezar
   const UNA_VEZ = /^(morir|contagio|despertar)$/;
@@ -70,7 +71,7 @@ export function montar(cont, op) {
     if (!w || !h) return;
     r.setSize(w, h, false);
     cam.aspect = w / h;
-    cam.fov = !adentro ? 35 : w < h ? 74 : 58;
+    cam.fov = !adentro ? 35 : juego ? (w < h ? 72 : 56) : w < h ? 74 : 58;
     cam.updateProjectionMatrix();
   }
   const obs = new ResizeObserver(ajustar);
@@ -91,7 +92,7 @@ export function montar(cont, op) {
     const p = descargarModelo(cargador, url, progreso);
     cache.set(url, p);
     p.catch(() => cache.delete(url));
-    if (cache.size > MAX_CACHE) { const [vieja, q] = cache.entries().next().value; cache.delete(vieja); q.then(soltar).catch(() => {}); }
+    if (cache.size > tope) { const [vieja, q] = cache.entries().next().value; cache.delete(vieja); q.then(soltar).catch(() => {}); }
     return p;
   }
 
@@ -111,6 +112,9 @@ export function montar(cont, op) {
     gente.mezcladores.forEach((m) => m.stopAllAction());
     escena.remove(gente.grupo);
     gente = null;
+    soltarChicos();
+  }
+  function soltarChicos() {
     chicos.forEach((p, original) => p.then((m) => { if (m !== original) { m.map.dispose(); m.dispose(); } }));
     chicos.clear();
   }
@@ -192,8 +196,8 @@ export function montar(cont, op) {
     }
     escena.background = cielo; escena.backgroundIntensity = 1;
   }
-  function entrar(p) {
-    if (!modelo) return;
+  /* lo que tienen en común pasear y practicar: el techo puesto, el cielo y la cámara lista para interiores */
+  function asomarse() {
     if (!adentro) {
       ponerCielo();
       adentro = { pos: cam.position.clone(), ojo: ctl.target.clone(), near: cam.near, min: ctl.minDistance, max: ctl.maxDistance, pan: ctl.enablePan };
@@ -206,6 +210,10 @@ export function montar(cont, op) {
       ctl.autoRotate = false;
       cam.near = 0.05;
     }
+  }
+  function entrar(p) {
+    if (!modelo) return;
+    asomarse();
     const a = THREE.MathUtils.degToRad(p[3] || 0);
     cam.position.set(p[0], p[1], p[2]);
     ctl.target.set(p[0] + Math.sin(a) * 0.01, p[1] - 0.0006, p[2] - Math.cos(a) * 0.01);
@@ -222,10 +230,31 @@ export function montar(cont, op) {
     });
     paseo.entra(p);
   }
+  /* ---------- practicar ----------
+     El juego vive en js/juego/ y se baja solo cuando se toca «Practicar». o = { punto, lugar, nombreLugar, modelos, abiertos(id), verTodos(), pedido, alSalir() } */
+  async function practicar(o) {
+    if (!modelo || juego) return;
+    const mio = turno;
+    quitarGente();
+    const { Juego } = await import("./juego/juego.js");
+    if (!vivo || mio !== turno || juego) return;
+    if (paseo) { paseo.termina(); paseo = null; }
+    asomarse();
+    ctl.enabled = false; tope = 26;
+    juego = new Juego({
+      ...o, inicio: o.punto, cont, lienzo, escena, camara: cam, movil, modelo, ignora: ESCONDE, descargar, achicar, nitido, apagar,
+      copia: SkeletonUtils.clone, sombra: sombraDePiso, estaOscuro: () => oscuro,
+      compila: () => (r.compileAsync ? r.compileAsync(escena, cam).catch(() => {}) : Promise.resolve()),
+      alSalir() { salir(); if (o.alSalir) o.alSalir(); }
+    });
+    ajustar();
+    juego.menu();
+  }
   function salir() {
     if (!adentro) return;
     const d = adentro; adentro = null;
-    paseo.termina(); paseo = null;
+    if (juego) { juego.termina(); juego = null; ctl.enabled = true; tope = MAX_CACHE; soltarChicos(); }
+    if (paseo) { paseo.termina(); paseo = null; }
     cont.classList.remove("golpe", "negro");
     escena.background = null;
     apagar(false);
@@ -281,8 +310,9 @@ export function montar(cont, op) {
   }
   const mira = new THREE.Vector3();
   function porDentro(dt) {
-    if (paseo) paseo.cuadro(dt);
-    if (oscuro && linterna) {
+    if (juego) juego.cuadro(dt); else if (paseo) paseo.cuadro(dt);
+    if (oscuro && linterna && juego) juego.linternaEn(linterna, 46);
+    else if (oscuro && linterna) {
       cam.getWorldDirection(mira);
       linterna.position.copy(cam.position).addScaledVector(mira, 0.1); linterna.position.y -= 0.18; linterna.position.x += 0.08;
       linterna.target.position.copy(cam.position).addScaledVector(mira, 6);
@@ -374,18 +404,22 @@ export function montar(cont, op) {
     ctl.update();
   }
 
-  r.setAnimationLoop(() => {
-    const dt0 = reloj.getDelta();
-    if (!enPantalla || document.hidden) return;
-    // escenarios grandes (y todo en celular): 30 cuadros por segundo bastan y no calientan el teléfono
-    const dt = nitido.toca(dt0);
-    if (!dt) return;
+  function avanza(dt) {
     if (mezclador) mezclador.update(dt);
     if (gente) for (const m of gente.mezcladores) m.update(dt);
     if (adentro) porDentro(dt);
     // el piso corre como cinta hacia atrás del modelo: las personas miran hacia +Z; el Arañoide y el camión, hacia +X
     rejilla.position[eje] = (rejilla.position[eje] - velocidad * dt) % celda;
-    ctl.update();
+    if (!juego) ctl.update();
+  }
+  let aMano = false;               // para probar: el reloj lo lleva quien prueba
+  r.setAnimationLoop(() => {
+    const dt0 = reloj.getDelta();
+    if (!enPantalla || document.hidden || aMano) return;
+    // escenarios grandes (y todo en celular): 30 cuadros por segundo bastan y no calientan el teléfono
+    const dt = nitido.toca(dt0);
+    if (!dt) return;
+    avanza(dt);
     r.render(escena, cam);
   });
 
@@ -393,6 +427,9 @@ export function montar(cont, op) {
     cargar,
     poblar,
     entrar,
+    practicar,
+    get juego() { return juego; },
+    prueba: { aMano(si) { aMano = si; }, avanza, pinta() { r.render(escena, cam); } },
     salir,
     apagar(si) { if (adentro) apagar(si); },
     estado() {
