@@ -24,6 +24,7 @@ def _butaca(E, floja=False):
     for s in (-1, 1):
         a = .03 if floja and s > 0 else 0
         E.tubo(f, "fierro", [(s*p + a*2, -.20, q), (s*p + a, -.185, .43), (s*p, .17, .435), (s*(p + .012), .205, q)], .0115, dobla=.06)
+        if E.lejos: E.tubo(f, "fierro", [(s*.13, .10, .435), (s*.13, .25, .84)], .010); continue
         E.cilindro(f, "goma", .016, .022, (s*p + a*2, -.20, .011)); E.cilindro(f, "goma", .016, .022, (s*(p + .012), .205, .011))
         E.tubo(f, "fierro", [(s*.13, .10, .435), (s*.13, .23, .47), (s*.13, .275, .84)], .010, dobla=.06)
     E.tubo(f, "fierro", [(-p, -.19, .15), (p, -.19, .15)], .008); E.tubo(f, "fierro", [(-p, .19, .15), (p, .19, .15)], .008)

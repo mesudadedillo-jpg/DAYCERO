@@ -294,6 +294,7 @@ class Escenario:
     def tubo(s, grupo, mat, puntos, r, lados=None, dobla=0.0, cerrado=False, tono=None, tapas=True):
         """Tubo que sigue una línea quebrada; dobla = radio de curva en las esquinas."""
         p = [np.array(q, float) for q in puntos]
+        if s.lejos and r < .03: dobla, lados, tapas = 0, 3, False
         if dobla:
             q = [] if cerrado else [p[0]]; rg = range(len(p)) if cerrado else range(1, len(p) - 1); ns = 2 if s.movil or not s.fino else 4
             for i in rg:
@@ -319,9 +320,13 @@ class Escenario:
         s._pon(grupo, mat, V, Nn, F, uv=U/e + s.r.random(), tono=tono)
 
     # ---------------------------------------------------------------- superficies
+    @property
+    def lejos(s): return s.movil and not s.fino       # celular y escenario enorme: los muebles se ven de lejos y van sencillos
+
     def hoja(s, grupo, mat, fn, nu=8, nv=8, grosor=0.0, pos=(0, 0, 0), rot=(0, 0, 0), tono=None, uv=None):
         """Superficie curva fn(u, v) -> (x, y, z), con grosor opcional (respaldos, telas, techos)."""
         if s.movil or not s.fino: nu, nv = max(1, round(nu*.6)), max(1, round(nv*.6))
+        if s.lejos: nu, nv = min(nu, 2), min(nv, 2)
         U, W = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing="ij")
         p = np.array([[fn(a, b) for a, b in zip(x, y)] for x, y in zip(U, W)], float)
         du = np.gradient(p, axis=0); dv = np.gradient(p, axis=1); nn = norm(np.cross(du, dv)); I = np.arange(p.shape[0]*p.shape[1]).reshape(p.shape[:2])
