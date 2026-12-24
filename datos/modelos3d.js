@@ -1018,6 +1018,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
+"contagio": "Contagio",
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
@@ -1042,7 +1043,13 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": "Flaco, con la capucha puesta aunque hacía calor y las muñecas vendadas. El arañazo lo alcanzó en el 407."
+"texto": "Flaco, con la capucha puesta aunque hacía calor y las muñecas vendadas. El arañazo lo alcanzó en el 407.",
+"infectado": "saul_2",
+"contagio": "No lo mordieron: lo arañaron en el baño del tercer piso. Sofía le puso la dosis «1». Durante un minuto respiró mejor, y con él todo el laboratorio. Al segundo minuto empezó a temblar.",
+"fases": {
+"contagio": [[0, "Un arañazo"], [0.13, "La dosis «1»"], [0.215, "Un minuto de alivio"], [0.42, "Al segundo minuto", 1], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
+"avance": [[0, 0.04], [0.17, 0.2], [0.42, 0.22], [0.9, 1.12]]
+}
 },
 {
 "id": "saul_2",
@@ -1100,6 +1107,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
+"contagio": "Contagio",
 "reposo": "Al teléfono",
 "caminar": "Caminar",
 "correr": "Correr",
@@ -1124,7 +1132,13 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": "La del asiento de junto en el 503: lentes redondos, cabello largo y negro, un celular con funda llena de stickers de gatos."
+"texto": "La del asiento de junto en el 503: lentes redondos, cabello largo y negro, un celular con funda llena de stickers de gatos.",
+"infectado": "camila_2",
+"contagio": "La última en salir del 503. Estaba en el marco de la puerta, con el celular en la mano, cuando adentro se cayó una silla.",
+"fases": {
+"contagio": [[0, "La última en salir"], [0.065, "Se cae una silla"], [0.122, "La mordida"], [0.42, "Mareo"], [0.54, "Fiebre"], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
+"despertar": [[0, "Muerte clínica"], [0.12, "Algo se mueve"], [0.31, "Se levanta"], [0.66, "¿Quién llama?"], [0.82, "Despierta"]]
+}
 },
 {
 "id": "camila_2",
@@ -1182,6 +1196,7 @@ window.DC_MODELOS3D = [
 "correr": 3.3
 },
 "nombres": {
+"contagio": "Contagio",
 "reposo": "Reposo",
 "caminar": "Caminar",
 "correr": "Correr",
@@ -1202,7 +1217,13 @@ window.DC_MODELOS3D = [
 "Sus manos"
 ]
 ],
-"texto": "Ecuaciones Diferenciales los sábados. Calvo de la coronilla, lentes que se sube a la frente y la teoría de que todo se entiende con suficientes flechas."
+"texto": "Ecuaciones Diferenciales los sábados. Calvo de la coronilla, lentes que se sube a la frente y la teoría de que todo se entiende con suficientes flechas.",
+"infectado": "ortega_2",
+"contagio": "Le abrió la puerta a un alumno suyo y alcanzó a decir su nombre. Lo primero que volvió a moverse fueron los dedos de su mano derecha, abriéndose y cerrándose despacio.",
+"fases": {
+"contagio": [[0, "Abre la puerta"], [0.06, "Lo reconoce"], [0.115, "La mordida"], [0.42, "Mareo"], [0.54, "Fiebre"], [0.76, "Convulsiones"], [0.925, "Muerte clínica"]],
+"despertar": [[0, "Muerte clínica"], [0.03, "Se mueven los dedos"], [0.36, "Se levanta"], [0.70, "La última flecha"], [0.82, "Despierta"]]
+}
 },
 {
 "id": "ortega_2",
