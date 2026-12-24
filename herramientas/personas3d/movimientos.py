@@ -3,6 +3,7 @@ import math
 import numpy as np
 from mathutils import Vector, Matrix
 from anim import R, interp_poses
+import andares as AN
 
 PI2 = 2*math.pi
 def s(x): return math.sin(PI2*x)
@@ -28,6 +29,7 @@ class Estilo:
         self.rigido = 0.0        # 0..1 movimientos espasmódicos
         self.__dict__.update(kw)
 
+def ruidito(t, f, fase): return 0.6*math.sin(PI2*(f*t + fase)) + 0.4*math.sin(PI2*(round(2.3*f)*t + 1.7*fase))      # para ciclos: termina donde empezó
 def ruido(t, f, fase):
     return 0.6*math.sin(PI2*(f*t + fase)) + 0.4*math.sin(PI2*(2.3*f*t + 1.7*fase))
 
@@ -97,7 +99,7 @@ class Cuerpo:
         if br:      # brazo roto: cuelga inmóvil, sin bracear, la muñeca caída
             self.soltar(br)
             self.brazo(br, adelante=4, abrir=-5, codo=10, muneca=-30)
-        return {"raiz": self.raiz, "D": dict(self.rot), "manos": dict(self.manos), "pies": dict(self.pies), "rodilla": dict(self.rodilla), "escala": dict(self.escala)}
+        return {"raiz": self.raiz, "D": dict(self.rot), "manos": dict(self.manos), "pies": dict(self.pies), "rodilla": dict(self.rodilla), "escala": dict(self.escala), "libre": dict(getattr(self, "libre", {}))}
 
     # --- atajos ---
     def columna(self, adelante=0, lado=0, giro=0, reparto=(0.4, 0.6)):
@@ -129,84 +131,45 @@ class Cuerpo:
         self.gira("Head", adelante, lado, giro)
 
 # ---------------------------------------------------------------- locomoción
-def ciclo_pies(C, E, t, v, T, beta, alza, run=False):
-    """Coloca los pies sobre una cinta que corre hacia atrás a v m/s (adelante es -Y)."""
-    S = v*T*beta*E.paso
-    for lado, fase in (("L", 0.0), ("R", 0.5)):
-        u = (t + fase) % 1.0
-        arrastra = (E.cojera == lado)
-        if u < beta:                       # apoyo: el pie va de adelante hacia atrás
-            k = u / beta
-            y = -S/2 + S*k
-            z = 0.0
-            if run:
-                pitch = mezcla(-4, 0, min(1, k*5)) if k < 0.2 else (mezcla(0, 38, (k - 0.6)/0.4) if k > 0.6 else 0)
-                if k > 0.6: z += 0.06*math.sin(math.radians(pitch))
-            else:
-                # talón -> planta -> punta
-                pitch = mezcla(-16, 0, k/0.18) if k < 0.18 else (mezcla(0, 32, (k - 0.72)/0.28) if k > 0.72 else 0)
-                if k > 0.72: z += 0.075*math.sin(math.radians(pitch))
-        else:                              # vuelo: el pie regresa al frente
-            k = (u - beta) / (1 - beta)
-            if run:
-                # primero sube el talón hacia atrás, luego la rodilla lleva el pie al frente
-                ky = 0.5 - 0.5*math.cos(math.pi*min(1, max(0, (k - 0.1)/0.9)))
-                y = S/2 - S*ky + 0.12*math.sin(math.pi*min(1, k/0.55))
-                z = (alza + 0.1)*math.sin(math.pi*min(1, k/0.75))**0.9 if k < 0.75 else (alza + 0.1)*0.0 + 0.05*math.sin(math.pi*(k - 0.75)/0.5)
-                pitch = mezcla(38, 70, min(1, k/0.3)) if k < 0.3 else mezcla(70, -4, (k - 0.3)/0.7)
-            else:
-                kk = 0.5 - 0.5*math.cos(math.pi*k)
-                y = S/2 - S*kk
-                z = alza*math.sin(math.pi*min(1, k/0.85))**1.4 if k < 0.85 else 0.004
-                pitch = mezcla(32, 8, min(1, k/0.35)) if k < 0.35 else mezcla(8, -16, (k - 0.35)/0.65)
-        if arrastra:                       # la pierna rota no se levanta: se arrastra
-            z = 0.0 if u < beta else 0.006*math.sin(math.pi*((u - beta)/(1 - beta)))
-            pitch = 14
-            y *= 0.75
-        C.pie(lado, (0, y, 0), pitch=pitch, alto=z, yaw=(-5 if lado == "L" else 5))
-        if arrastra:
-            C.rodilla[lado] = (0, -0.3, -1)
+def _mujer(E): p = getattr(E, "persona", None); return getattr(getattr(p, "Base", None), "sexo", None) == "mujer"
 
-def caminar(E, rig, gesto=None):
-    T = 1.05 * (1.3/max(E.v_caminar, 0.3))**0.4 / max(E.paso, 0.5)**0.5 * (1.25 if E.cojera else 1.0)
-    beta = 0.61
-    def fn(t, C=None):
+def _anda(E, rig, A, v, inclina, gesto, trote):
+    """Un ciclo de persona de verdad (andares.py) con el estilo de cada quien encima. trote: 0 = camina, 1 = corre"""
+    z = 0. if A.zombi else E.brazos_zombi; pierna = (rig.l1["L"] + rig.l2["L"] + rig.l1["R"] + rig.l2["R"])/2; largo, T = AN.compas(A, v, pierna, E.paso); T *= 1 + .06*E.pesado; n = max(8, round(T*30))
+    J = E.joroba; inc = (inclina[0] + J*.15, inclina[1] + J*(.45 if A.zombi else .80), inclina[2] + J*.42)
+    como = dict(inclina=inc, ancho=(1 + .30*E.pesado)*getattr(E, "junta", 1.), mece=(1 + .25*E.pesado)*getattr(E, "mece", 1.), braceo=1. if A.zombi else E.braceo, abre=2 + 5*E.pesado, libra=.012 if A.zombi else .026); como["baja"] = AN.estira(rig, A, largo, **como)
+    def fn(t):
         C = Cuerpo(rig, E)
-        ciclo_pies(C, E, t, E.v_caminar, T, beta, 0.075 + 0.02*E.pesado)
-        bob = 0.026 + 0.014*E.pesado
-        # más bajo al apoyar el talón (t=0 y 0.5), más alto a media pisada
-        C.raiz = Vector((0.022*(1 + E.pesado)*s(t), 0, -0.045 - bob*0.5*(1 + c(2*t - 0.03))))
-        if E.cojera:  # cae sobre la pierna buena
-            lado = 1 if E.cojera == "R" else -1
-            caida = max(0, s(t + (0.25 if E.cojera == "R" else 0.75)))
-            C.raiz.z -= 0.06*caida                        # se hunde al cargar la pierna rota
-            C.raiz.x += lado*0.035
-            C.columna(lado=lado*11*s(t + 0.25), adelante=8 + 6*caida)   # se va de lado y se encorva del esfuerzo
-            C.cabeza(adelante=-6*caida)
-        # cadera: avanza con la pierna que va adelante y baja del lado que se balancea
-        C.gira("LowerTorso", ax=2, ay=-3.5*s(t)*(1 + E.pesado), az=-6*c(t))
-        # hombros al revés que la cadera
-        C.gira("UpperTorso", ax=E.joroba*0.6 + 3, ay=2.5*s(t), az=11*c(t))
-        brz = 24*E.braceo
-        for lado, f in (("L", 0.5), ("R", 0.0)):
-            lleva = E.agarre_R if lado == "R" else E.agarre_L
-            amp = brz*(0.45 if lleva else 1.0)
-            w = c(t + f)
-            if E.brazos_zombi > 0:
-                C.brazo(lado, adelante=mezcla(amp*w, 75 + 6*s(t + f), E.brazos_zombi),
-                        abrir=8*E.brazos_zombi, codo=mezcla(E.codo + 10*w, 20, E.brazos_zombi))
-            else:
-                C.brazo(lado, adelante=amp*w + 2, abrir=5 + (8 if lleva else 0), codo=E.codo + (12 if lleva else 0) + 22*max(0, w) + 4*max(0, -w),
-                        muneca=4*max(0, w))
-        # la cabeza mira al frente: compensa el giro de los hombros
-        C.cabeza(adelante=-E.joroba*0.4 + 4 + 1.5*c(2*t), lado=E.ladeo - 1.5*s(t), giro=-5*c(t))
-        if E.temblor:
-            C.cabeza(lado=E.temblor*8*ruido(t, 3, 0.2), giro=E.temblor*10*ruido(t, 2, 0.7))
-            C.gira("UpperTorso", az=E.temblor*5*ruido(t, 2, 0.4))
-        if getattr(E, "carga", None): cargar(C, E, t, 1.0)
+        AN.pisa(C, E, A, t, largo, **como)
+        D = dict(C.rot)
+        for l, lleva in (("L", E.agarre_L), ("R", E.agarre_R)):
+            X = "Left" if l == "L" else "Right"; w = c(t + (.5 if l == "L" else 0.)); zl = E.al_frente["LR".index(l)] if A.zombi and getattr(E, "al_frente", None) else z
+            if lleva or zl > 0:
+                C.soltar(l)
+                if zl > 0: C.brazo(l, adelante=mezcla(14*w, 75 + 6*s(t + (.5 if l == "L" else 0.)), zl) - J*.5, abrir=8*zl, codo=mezcla(E.codo + 10*w, 20, zl)); u = min(1., zl*1.5)
+                else: C.brazo(l, adelante=(9 + 7*trote)*w*E.braceo + 3 + 5*trote, abrir=9 + 5*trote, codo=E.codo + 9 + 22*trote + (6 + 8*trote)*max(0, w), muneca=-3); u = 1.
+                P = {h: C.rot[X + h] for h in ("UpperArm", "LowerArm", "Hand")}
+                for h in P: C.rot[X + h] = AN.suma(D[X + h], P[h], u)
+        if E.ladeo: C.cabeza(lado=E.ladeo)
+        if E.cojera and not A.zombi: cojea(C, E, t)
+        if E.temblor: C.cabeza(lado=E.temblor*4.5*ruidito(t, 3, 0.2), giro=E.temblor*6*ruidito(t, 2, 0.7)); C.gira("UpperTorso", az=E.temblor*3*ruidito(t, 2, 0.4))
+        if getattr(E, "carga", None): cargar(C, E, t, 1 + .6*trote)
         if gesto: gesto(C, 0.5)
         return C.pose()
-    return fn, round(T*30)
+    return fn, n
+
+def cojea(C, E, t):
+    """cae sobre la pierna buena y arrastra la otra"""
+    lado = 1 if E.cojera == "R" else -1; k = E.cojera; caida = max(0, s(t + (0.25 if k == "R" else 0.75))); C.raiz.z -= .05*caida; C.raiz.x += lado*.03; C.columna(lado=lado*9*s(t + 0.25), adelante=5*caida); C.cabeza(adelante=-5*caida)
+    p = C.pies[k][0]; C.pies[k] = (Vector((p.x, p.y*.75, min(p.z, C.rig.tobillo[k].z + .012))), R(14, 0, 5 if k == "R" else -5)); C.rodilla[k] = (0, -0.3, -1)
+
+def caminar(E, rig, gesto=None):
+    A = AN.Andar(getattr(E, "camina", None) or ("camina_m" if _mujer(E) else "camina_h")); return _anda(E, rig, A, E.v_caminar, (5, 9, 9) if A.zombi else (3, 2, 1), gesto, 0.)
+def v_trotar(E): return getattr(E, "v_trotar", None) or min(2.6, (E.v_caminar + E.v_correr)/2 + .3)
+def trotar(E, rig, gesto=None):
+    A = AN.Andar(getattr(E, "trota", None) or "trota"); return _anda(E, rig, A, v_trotar(E), (6, 7, 0), gesto, .6)
+def correr(E, rig, gesto=None):
+    A = AN.Andar(getattr(E, "corre", None) or "corre"); return _anda(E, rig, A, E.v_correr, (8, 11, 1), gesto, 1.)
 
 CARGA_LADO = dict(adelante=3, abrir=13, codo=8, muneca=0)    # el extintor colgando de la manija (de ik.py)
 
@@ -224,34 +187,6 @@ def cargar_dos_manos(C, t, rebote=1.0):
     b = 3*s(2*t)*rebote
     C.brazo("R", adelante=22 + b, abrir=-2, codo=72 + b, torcer=0, muneca=10)     # la mano en la manija: el tanque apunta al frente
     C.brazo("L", adelante=36 + b, abrir=-16, codo=70 + b, torcer=20, muneca=-8)   # la otra mano lo sostiene por abajo
-
-def correr(E, rig, gesto=None):
-    T = 0.7 * (3.3/max(E.v_correr, 0.8))**0.3
-    beta = 0.36
-    def fn(t):
-        C = Cuerpo(rig, E)
-        ciclo_pies(C, E, t, E.v_correr, T, beta, 0.16, run=True)
-        # más bajo a media pisada (t=beta/2), arriba en el vuelo
-        C.raiz = Vector((0.01*s(t), -0.04, -0.075 - 0.035*c(2*(t - beta/2))))
-        C.gira("LowerTorso", ax=7, ay=-3*s(t), az=-10*c(t))
-        C.gira("UpperTorso", ax=8 + E.joroba*0.5, az=19*c(t))
-        for lado, f in (("L", 0.5), ("R", 0.0)):
-            lleva = E.agarre_R if lado == "R" else E.agarre_L
-            w = c(t + f)
-            if E.brazos_zombi > 0.5:
-                C.brazo(lado, adelante=60 + 25*w, abrir=10, codo=25)
-            else:
-                if lleva:   # con algo en la mano el brazo va más abierto y menos doblado: el objeto no cruza el pecho
-                    C.brazo(lado, adelante=18*w + 6, abrir=17, codo=38 + 14*max(0, w), muneca=-4)
-                else:
-                    C.brazo(lado, adelante=38*w + 8, abrir=8, codo=88 + 18*max(0, w) - 22*max(0, -w), muneca=-8)
-        C.cabeza(adelante=-5 - E.joroba*0.4 + 2*c(2*t), giro=-9*c(t), lado=E.ladeo)
-        if E.temblor:
-            C.cabeza(lado=E.temblor*10*ruido(t, 3, 0.2))
-        if getattr(E, "carga", None): cargar(C, E, t, 1.6)
-        if gesto: gesto(C, 0.5)
-        return C.pose()
-    return fn, round(T*30)
 
 def reposo(E, rig, gesto=None, dur=4.0):
     def fn(t):

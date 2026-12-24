@@ -8,7 +8,7 @@ En los cortes de hombre, `frente`, `lado`, `der` y `atras` son el grueso del cab
 
 Peinado
  ├─ Corto        TaperOndas (LadoMechon), HighFade, LowTaper, SkinFadeRaya, QuiffTexturizado, FlecoLadeado, Mullet, Militar…
- ├─ Suelto       LargoOndulado, LargoLacio, BobOndulado, MelenaOndulada, MelenaLacia (BobFleco, BobLado), Cortinas, TapaCara, Rizado
+ ├─ Suelto       LargoOndulado, LargoLacio, BobOndulado, MelenaOndulada, MelenaLacia (BobFleco, BobLado), BobCortina, Cortinas, TapaCara, Rizado
  ├─ Recogido     Semirrecogido, ColaLacia, ColaChina
  └─ Facial       Bigote, Barba"""
 import numpy as np
@@ -257,9 +257,23 @@ class BobFleco(_Recto):
         import manto as MT
         return [MT.Manto(superficies=lambda cr, pe: MT.melena(cr, pe) + [(MT.Fleco(cr, pe), dict(cuantos=(0, 12, 7, 0), traslape=1.45))])]
 class BobLado(_Recto):
-    """corto a la barbilla, lacio, raya de lado (Fernanda)"""
+    """corto a la barbilla, lacio, raya de lado"""
     nombre = "Bob de lado"; color, punta, brillo, x_raya = NEGRO, None, 1.2, -.022
     alturas = (20, -15, -50, -88); fuera = ((98, 104, 105, 100), (102, 108, 108, 102)); cara = ((60, 64, 62, 56), (52, 60, 60, 54)); frente = (-84, -76, -70, -64); atras = (100, 104, 101, 92); puntas = (-94, -86, -82); sube = (12, 26, 20, 14)
+class BobCortina(Melena):
+    """corto, entre la barbilla y el cuello: en capas, con fleco de cortina que se abre hacia las sienes y puntas quebradas (Fernanda)"""
+    nombre = "Bob con fleco de cortina"; color, punta, brillo, x_raya = NEGRO, None, 1.2, .004
+    alturas = (20, -10, -40, -75, -104, -118); fuera = ((99, 107, 110, 107, 96, 84), (101, 109, 113, 109, 98, 86)); cara = ((68, 73, 71, 63, 51, 44), (68, 74, 73, 64, 52, 45)); frente = (-84, -78, -72, -66, -60, -58); atras = (103, 108, 107, 101, 92, 87); puntas = (-108, -120, -118)
+    onda, voltea, sube, disparejo, cuantos, final, sueltos, panza = (8, 6, 104, .18, 4), -6., (15, 32, 23, 17), .05, (13, 24, 16, 0), (.80, .95, 1., 1., 1., .80, 0.), (), 4.6
+    fleco = (((8, -58, 91), (15, -80, 77), (25, -95, 58), (41, -101, 36), (57, -97, 17), (68, -90, 2)), ((14, -52, 94), (27, -75, 80), (42, -91, 60), (58, -95, 36), (71, -88, 8), (77, -80, -24), (77, -75, -50)))      # de cada lado: el corto y el largo (x, y, altura) en mm
+    def capas(s):
+        import manto as MT
+        def f(cr, pe):
+            L = MT.melena(cr, pe)
+            for l in (-1, 1):
+                for i, e in enumerate(s.fleco): L.append((MT.Banda(cr, pe, eje=[(l*x + (s.x_raya*1000)*(1 - min(j/5, 1)), y, z) for j, (x, y, z) in enumerate(e)], ancho=(30, 36)[i], mira=(l*.45, -.89, 0), despega=4.), dict(cuantos=(1, 2, 1, 0), traslape=1.45, claro=1.05)))
+            return L
+        return [MT.Manto(superficies=f)]
 class Cortinas(Melena):
     """raya al centro, dos cortinas en ese que enmarcan la cara y nuca larga con las puntas hacia afuera"""
     nombre, color, linea, x_raya = "Cortinas", NEGRO, "natural_h", 0.

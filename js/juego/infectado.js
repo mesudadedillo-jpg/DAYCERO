@@ -13,7 +13,7 @@ const ARANAZO = { aranazo: "aranazo", mordida: "mordida" };
 export class Infectado extends Actor {
   constructor(j, id, R, cuerpo) {
     super(j, id, R, cuerpo);
-    this.bando = "infectado"; this.golpes = 0; this.abierto = 0; this.orden = 0; this.agarre = null; this.presa = null; this.colgado = false; this.tMuerto = 0; this.quieto = "reposo";
+    this.bando = "infectado"; this.golpes = 0; this.abierto = 0; this.orden = 0; this.agarre = null; this.presa = null; this.colgado = false; this.tMuerto = 0; this.quieto = "reposo"; this.despacio = 0.2;
     for (const l of ["z", "x", "c"]) { this[l.toUpperCase()] = new HABILIDADES[R[l]](this, l, R[l]); this.enfria[l] = { z: 1.2, x: 4, c: 9 }[l] * (0.7 + Math.random() * 0.6); }
   }
   get agarrable() { return false; }

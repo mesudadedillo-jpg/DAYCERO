@@ -114,7 +114,7 @@ def sin_mano(m, a):
     return False
 def modulo(quien, C, m, V={}, quieto="reposo", de=None):
     v = m.vidrio()
-    cab = dict(alto=round(m.alto, 4), pierna=round(m.pierna, 4), pasos=dict(caminar=V.get("caminar", 1.3), correr=V.get("correr", 3.3)), quieto=quieto, puno=m.puno()); cab.update(dict(vidrio=v) if v else {}); cab.update({"de": de} if de else {})
+    cab = dict(alto=round(m.alto, 4), pierna=round(m.pierna, 4), pasos={k: V[k] for k in ("caminar", "trotar", "correr") if k in V} or dict(caminar=1.3, trotar=2.6, correr=3.3), quieto=quieto, puno=m.puno()); cab.update(dict(vidrio=v) if v else {}); cab.update({"de": de} if de else {})
     f = [f"-- Movimientos de {quien}. Lo escribió unir_roblox.py: no hay que tocar nada aquí.", "return { " + ", ".join(f"{k} = {lua(x)}" for k, x in cab.items()) + ", clips = {"]
     for n, c in C.items(): f.append(f"\t[\"{n}\"] = {{ d = {c['d']}, n = {c['n']}, u = {'true' if c['u'] else 'false'}, m = {'false' if c['m'] else 'true'}, l = {c['l']}, h = {{ " + ", ".join(f'"{h}"' for h in c["h"]) + " }, p = \"" + c["p"].replace('"', '\\"') + "\", s = {\n" + "".join("\t\t\"" + s.replace('"', '\\"') + "\",\n" for s in c["s"]) + "\t} },")
     return "\n".join(f + ["} }", ""])

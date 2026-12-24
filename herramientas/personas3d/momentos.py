@@ -101,7 +101,7 @@ class AguantarPuerta(Momento):
 class EnLaEsquina(Momento):
     """Fernanda: sentada, abrazada a sus piernas y con la cara entre las rodillas. Levanta la vista, y no"""
     dura = 6.; base = dict(h=.122, y=.10, pel=-4., tor=48., cab=40., lx=-.035, rx=-.035, ly=-.30, ry=-.30, lg=2., rg=-2., kx=.04, kz=1., tiembla=.10, L=("abraza",), R=("abraza",))
-    def claves(e, Es): return [(0., {}), (.35, dict(tor=52., cab=43.)), (.62, dict(tor=46.)), (.86, dict(tor=51., tiembla=.35)), (1.20, dict(tor=46., tiembla=.10)), (2.30, dict(tor=49., cab=42.)), (2.95, dict(tor=38., cab=-6., cab_g=12., tiembla=.15)), (3.60, dict(cab=-8., cab_g=-18.)), (3.95, dict(cab_g=-20., tiembla=.3)), (4.40, dict(tor=50., cab=42., cab_g=0., tiembla=.45)), (5.10, dict(tor=47., tiembla=.2)), (e.dura, dict(e.base))]
+    def claves(e, Es): return [(0., {}), (.35, dict(tor=52., cab=43.)), (.62, dict(tor=46.)), (.86, dict(tor=51., tiembla=.35)), (1.20, dict(tor=46., tiembla=.10)), (2.30, dict(tor=49., cab=42.)), (2.95, dict(tor=33., cab=-22., cab_g=10., tiembla=.15)), (3.60, dict(cab=-25., cab_g=-14.)), (3.95, dict(cab_g=-20., tiembla=.3)), (4.40, dict(tor=50., cab=42., cab_g=0., tiembla=.45)), (5.10, dict(tor=47., tiembla=.2)), (e.dura, dict(e.base))]
 class ConFiebre(Momento):
     """Iván: sentado contra la pared, con las muñecas amarradas sobre las rodillas; tirita y se le va la cabeza"""
     dura = 5.6; base = dict(h=.122, y=.14, pel=-12., tor=20., cab=14., lx=.01, rx=.02, ly=-.33, ry=-.25, lg=-8., rg=10., kx=.18, kz=1., tiembla=.35, resp=2.2, L=("amarradas",), R=("amarradas",))

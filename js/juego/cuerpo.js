@@ -6,7 +6,8 @@
 import * as THREE from "three";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
-const RAIZ = "HumanoidRootPart", BOCA = "Mandibula";
+const RAIZ = "HumanoidRootPart", BOCA = "Mandibula", CADERA = "LowerTorso", PECHO = "UpperTorso", PASOS = /^(caminar|trotar|correr)/;
+const ARRIBA = new THREE.Vector3(0, 1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qg = new THREE.Quaternion();
 const CON_BOCA = /^(gritar|agarrar|abalanzarse|toser_gas|inflarse|embestir|tomar_vuelo)$/;
 const hechos = new Map();                 // modelo -> sus animaciones ya completas
 
@@ -102,7 +103,7 @@ export class Cuerpo {
     this.caja.add(this.m);
     if (sombra) { this.sombra = sombra; this.caja.add(sombra); }
     this.mz = new THREE.AnimationMixer(this.m);
-    this.base = null; this.sola = null; this.mitad = null; this.brazos = null; this.nombre = ""; this.tinte = 0; this.fin = null;
+    this.base = null; this.sola = null; this.mitad = null; this.brazos = null; this.nombre = ""; this.tinte = 0; this.fin = null; this.tuerce = 0; this.torcido = false; this.qCadera = new THREE.Quaternion(); this.qPecho = new THREE.Quaternion();
     this.mz.addEventListener("finished", (e) => { if (this.sola && e.action === this.sola) { const f = this.fin; this.fin = null; if (!this.queda) this.corta(0.18); f && f(); } });
   }
   accion(n) { const c = this.clips[n]; return c ? this.mz.clipAction(c) : null; }
@@ -123,7 +124,7 @@ export class Cuerpo {
     if (n) { this.brazos = this.accion(this.parte(n, "arriba")); this.brazos.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.15).play(); }
     const b = this.nombre.replace("|abajo", ""); if (b) { this.ciclo(b, this.base ? this.base.timeScale : 1, 0.15); }
   }
-  /* lo que hace mientras no haga otra cosa: reposo, caminar, correr… */
+  /* lo que hace mientras no haga otra cosa: reposo, caminar, trotar, correr… */
   ciclo(n, ritmo = 1, fundido = 0.22) {
     if (this.mitad) n = this.parte(n, "abajo");
     if (this.nombre === n) { if (this.base) this.base.timeScale = ritmo; return; }
@@ -131,13 +132,15 @@ export class Cuerpo {
     if (!a) return;
     const antes = this.base;
     a.enabled = true; a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.timeScale = ritmo;
-    if (antes && /^(caminar|correr)/.test(n) && /^(caminar|correr)/.test(this.nombre)) a.time = (antes.time / antes.getClip().duration) * a.getClip().duration;       // no se le cruzan los pies al cambiar de paso
+    if (antes && PASOS.test(n) && PASOS.test(this.nombre)) a.time = (antes.time / antes.getClip().duration) * a.getClip().duration;       // no se le cruzan los pies al cambiar de paso
     else a.time = 0;
     a.setEffectiveWeight(this.sola ? 0 : 1).play();
     if (!this.sola) { if (antes) { antes.fadeOut(fundido); a.fadeIn(fundido); } }
     else if (antes) antes.stop();
     this.base = a; this.nombre = n;
   }
+  /* en qué parte del paso va, 0..1 (0 = el pie izquierdo hasta adelante) */
+  get fase() { const b = this.base; return b ? (((b.time / b.getClip().duration) % 1) + 1) % 1 : 0; }
   /* algo que pasa una vez (o se repite hasta que se corte): o = { dura, desde, fundido, repite, queda, fin } */
   vez(n, o = {}) {
     const a = this.accion(n);
@@ -178,8 +181,21 @@ export class Cuerpo {
     this.marcado = color;
   }
   va(v) { this.u.uVa.value = v; if (this.sombra) this.sombra.visible = v > 0.4; }
+  /* camina hacia un lado del que mira: la cadera y las piernas voltean hacia donde va, y el pecho se queda mirando a su lugar */
+  voltea() {
+    const c = this.H[CADERA], p = this.H[PECHO];
+    if (!c || !p || Math.abs(this.tuerce) < 0.02 || this.sola) return;
+    this.qCadera.copy(c.quaternion); this.qPecho.copy(p.quaternion); this.torcido = true;
+    qa.identity(); for (let x = c.parent; x && x !== this.caja; x = x.parent) qa.premultiply(x.quaternion);            // cómo está el papá de la cadera, visto desde la persona
+    qg.setFromAxisAngle(ARRIBA, this.tuerce);
+    qb.copy(qa).multiply(c.quaternion);                                                                              // la cadera
+    p.quaternion.premultiply(qc.copy(qb).invert().multiply(qg.clone().invert()).multiply(qb));
+    c.quaternion.copy(qa.invert()).multiply(qg).multiply(qb);
+  }
   cuadro(dt) {
+    if (this.torcido) { this.H[CADERA].quaternion.copy(this.qCadera); this.H[PECHO].quaternion.copy(this.qPecho); this.torcido = false; }
     this.mz.update(dt);
+    this.voltea();
     const t = this.u.uTinte.value;
     if (t.w > 0) t.w = Math.max(0, t.w - dt * 6);
   }

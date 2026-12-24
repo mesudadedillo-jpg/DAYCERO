@@ -8,6 +8,7 @@
 import { CELDA } from "../mapa3d.js";
 
 export const PI2 = Math.PI * 2;
+const MARCHAS = ["caminar", "trotar", "correr"], VELOCIDADES = { caminar: 1.3, trotar: 2.6, correr: 3.3 };
 export const entre = (v, a, b) => Math.min(b, Math.max(a, v));
 export function dif(a, b) { let f = (a - b) % PI2; if (f > Math.PI) f -= PI2; else if (f < -Math.PI) f += PI2; return f; }
 
@@ -18,7 +19,7 @@ export class Actor {
     this.giro = 0; this.vx = this.vz = 0; this.ex = this.ez = 0;            // v = velocidad propia; e = empujones
     this.estado = "libre"; this.reloj = 0; this.haciendo = null; this.quiere = { x: 0, z: 0, correr: false };
     this.enfria = { golpe: 0, z: 0, x: 0, c: 0 }; this.efectos = {};         // efectos: nombre -> segundos que le quedan
-    this.escudo = 0; this.cansancio = 0; this.descanso = 0; this.pasos = 0; this.alto = 0; this.radio = reglas.tamano || 0.42; this.vivo = true;
+    this.escudo = 0; this.cansancio = 0; this.descanso = 0; this.pisada = -1; this.marcha = null; this.despacio = 0.05; this.alto = 0; this.radio = reglas.tamano || 0.42; this.vivo = true;
     this.maneja = null; this.v = { x: 0, z: 0 };
   }
   get y0() { return this.j.y0; }
@@ -115,15 +116,19 @@ export class Actor {
     this.gasta(dt, rap > 0.2);
     this.anda(rap, dt);
   }
-  /* la animación de caminar o correr al paso que va, y sus pasos */
+  /* la animación de caminar, trotar o correr: la que quede más cerca del paso que lleva, y a su ritmo, para que los pies no resbalen */
   anda(v, dt) {
-    const V = this.V || { caminar: 1.3, correr: 3.3 }, c = this.cuerpo;
-    if (v < 0.16) { c.ciclo(this.quieto || "reposo", 1); return; }
-    const corte = Math.min(V.caminar * 1.75, (V.caminar + V.correr) / 2), corre = c.nombre.startsWith("correr") ? v > corte * 0.88 : v > corte;
-    c.ciclo(corre ? "correr" : "caminar", corre ? entre(v / V.correr, 0.7, 2) : entre(v / V.caminar, 0.45, 2.1));
-    this.pasos += v * dt;
-    const largo = corre ? 1.05 : 0.68;
-    if (this.pasos > largo) { this.pasos = 0; this.suena(corre ? "carrera" : "paso", this.maneja && this.maneja.persona ? 0.55 : 0.4); }
+    const V = this.V || VELOCIDADES, c = this.cuerpo;
+    if (v < 0.16) { c.tuerce *= Math.exp(-10 * dt); this.marcha = null; this.pisada = -1; c.ciclo(this.quieto || "reposo", 1); return; }
+    // si va hacia un lado de donde mira, las piernas voltean hacia allá; si va para atrás, camina en reversa
+    let lado = dif(Math.atan2(this.vx, this.vz), this.giro), atras = false; const apunta = this.mira !== undefined && this.mira !== null;
+    if (apunta && Math.abs(lado) > (this.reversa ? 1.5 : 1.9)) { atras = true; lado -= Math.sign(lado) * Math.PI; }
+    this.reversa = atras; lado = apunta ? entre(lado, -1.25, 1.25) : entre(lado, -0.5, 0.5); c.tuerce += (lado - c.tuerce) * Math.min(1, dt * 9);
+    const hay = MARCHAS.filter((n) => V[n] && c.tiene(n)), cerca = (n) => Math.abs(Math.log(v / V[n])) - (n === this.marcha ? 0.09 : 0) - (n === "caminar" ? this.despacio : 0);
+    const n = this.marcha = hay.reduce((a, b) => (cerca(b) < cerca(a) ? b : a), hay[0]), r = entre(v / V[n], n === "caminar" ? 0.45 : 0.62, 2.1);
+    c.ciclo(n, atras ? -r : r);
+    const p = Math.floor(c.fase * 2 - 0.08);                                  // suena cuando de verdad pisa
+    if (p !== this.pisada) { if (this.pisada !== -1 && !c.sola) this.suena(n === "caminar" ? "paso" : "carrera", this.maneja && this.maneja.persona ? 0.55 : 0.4); this.pisada = p; }
   }
 
   /* ---------- recibir daño: regresa cuánto le quitó ----------

@@ -62,8 +62,8 @@ def alza_talon(per, V, J, W, H=.046, entre=(.30, .64)):
 class Infectado:
     tono, infeccion, garras, mandibula, mugre = "infectada", 1., True, True, .60
     ojos = dict(tipo="lechoso", irritado=1.)
-    anims = dict(solo=True, reposo=("reposo", None), caminar=("caminar",), correr=("correr",), ataque=("zarpazo",), ataque_2=("mordida",), golpe=(MO.Golpe(),), morir=(MO.MorirDeFrente(),), despertar=("despertar",))
-    estilo = dict(solo=True, joroba=16, brazos_zombi=.7, temblor=.7, v_caminar=1.0)
+    anims = dict(solo=True, reposo=("reposo", None), caminar=("caminar",), trotar=("trotar",), correr=("correr",), ataque=("zarpazo",), ataque_2=("mordida",), golpe=(MO.Golpe(),), morir=(MO.MorirDeFrente(),), despertar=("despertar",))
+    estilo = dict(solo=True, joroba=16, brazos_zombi=.7, temblor=.7, v_caminar=1.0, camina="zombi3", al_frente=(.92, .74), junta=.55, mece=.8)
     largo_garras, gordo_garras, color_garras = .010, 1., dict()
     hilos = ((-.011, .042), (.006, .066))                                     # baba: (de lado, largo) en metros
     mordidas_en = (("cuello", 1, .024),)
@@ -147,7 +147,7 @@ class CorredorAntes(Antes, P.Mujer):
     def short(self, **k): return Short(color=(.055, .055, .062), franja=E.Vale1.NAR, **k)
     def ropa(self): return [Z.Tenis(color=(.105, .105, .115), color_suela=(.90, .89, .86), franja=E.Vale1.NAR, sucio=max(.15, self.mugre)), self.short(), self.camiseta()]
 class Corredor(Infectado, CorredorAntes):
-    cid = "corredor"; estilo = dict(joroba=8, brazos_zombi=0., temblor=.45, v_caminar=1.4, v_correr=4.2, braceo=1.3); anims = dict(morir=(MO.MorirDeFrente(-1),), trepar=(MO.TreparReja(),), desorientado=(MO.Desorientado(),), ataque=("embestida",), ataque_2=("zarpazo",)); quijada_ = dict(reposo=(15, 7), caminar=(15, 6), correr=(21, 5), base=18)
+    cid = "corredor"; estilo = dict(joroba=14, brazos_zombi=0., temblor=.45, v_caminar=1.3, v_correr=4.2, braceo=1., camina="camina_m"); anims = dict(morir=(MO.MorirDeFrente(-1),), trepar=(MO.TreparReja(),), desorientado=(MO.Desorientado(),), ataque=("embestida",), ataque_2=("zarpazo",)); quijada_ = dict(reposo=(15, 7), caminar=(15, 6), correr=(21, 5), base=18)
     mordidas_en = (("pantorrilla", 1, .028), ("antebrazo", 1, .022), ("hombro", -1, .024)); hilos = ((-.010, .055), (.008, .080), (.015, .035))
     def camiseta(self): return super().camiseta(agujeros=((("cintura", "pecho", .15, (.55, -1, 0)), .034, 4), (("hombro_R", "codo_R", .10, (-.6, -.7, .5)), .032, 6)))
     def short(self): return super().short(agujeros=((("cad_R", "rod_R", .30, (-.6, -.8, 0)), .030, 7),))
@@ -162,7 +162,7 @@ class BataAntes(Antes, P.Mujer):
     def ropa(self): return [Z.Tacon(sucio=max(.05, self.mugre)), R.Pantalon(color=(.90, .90, .89), mat="lisa", vaquero=False, tela="algodon", suelta=.013), R.Playera(color=(.91, .91, .90), mat="punto", largo=.03, suelta=.009), self.bata()]
     def objetos(self): return [O.lentes(self, "ovalados", (.10, .10, .11), False), O.credencial(self, "DRA. PAREDES", "LAB. 203", baja=.22)]
 class Bata(Infectado, BataAntes):
-    cid = "bata"; guante = dict(color=(.15, .34, .66), desde=1.74, roto=1.); largo_garras, gordo_garras = .046, 1.10; anims = dict(morir=(MO.MorirDeRodillas(),), reposo=("reposo", g_puerta), ataque=("desgarrar",), ataque_2=("embestida",)); estilo = dict(joroba=12, brazos_zombi=.35, v_caminar=1.0); mordidas_en = (("cuello", -1, .025),); mugre = .5
+    cid = "bata"; guante = dict(color=(.15, .34, .66), desde=1.74, roto=1.); largo_garras, gordo_garras = .046, 1.10; anims = dict(morir=(MO.MorirDeRodillas(),), reposo=("reposo", g_puerta), ataque=("desgarrar",), ataque_2=("embestida",)); estilo = dict(joroba=12, brazos_zombi=.35, v_caminar=1.0, camina="zombi2"); mordidas_en = (("cuello", -1, .025),); mugre = .5
     def tajos(self):
         """sus propias garras: rasgones de los hombros a la cintura, por enfrente y por la espalda"""
         J = self.J; a, b = J["pecho"][2] + .075, J["cintura"][2] - .055; return tuple((g, d, a - .018*(i % 3), b + .030*((i*2) % 3), w) for i, (g, d, w) in enumerate(((-40, -9, .009), (-50, -9, .012), (-60, -8, .008), (43, 10, .011), (54, 9, .008), (141, -10, .009), (153, -10, .013), (165, -9, .010), (177, -8, .008), (212, 12, .010), (222, 11, .008))))
@@ -184,7 +184,7 @@ class GuardiaAntes(Antes, P.Hombre):
         return [cin, MU.macana_colgada(self), O.radio(self), MU.casco_motin(self, self.visera, color=AZUL), MU.parche(self, MU.letrero("SEGURIDAD", fondo=(12, 18, 38)), 0., z + .015, .250, .066, "atras", S=S), MU.parche(self, MU.letrero("SEGURIDAD", fondo=(12, 18, 38)), -.068, z + .028, .098, .030, "frente", S=S)]
 class Guardia(Infectado, GuardiaAntes):
     cid = "guardia"; visera = "rota"; anims = dict(escalones=(MO.SubirEscalones(),), ataque=("embestida_hombro",), ataque_2=("mordida",)); mordidas_en = (("antebrazo", 1, .026), ("cuello", -1, .024))
-    estilo = dict(cojera="R", brazo_roto="R", brazos_zombi=.25, v_caminar=.55, v_correr=1.2, joroba=12, pierna_rota=("R", (.55, 1., .10), .055, 38))
+    estilo = dict(cojera="R", brazo_roto="R", brazos_zombi=.25, v_caminar=.55, v_correr=2.2, v_trotar=1.3, camina="zombi2~", joroba=12, pierna_rota=("R", (.55, 1., .10), .055, 38))
     def camisa(self): return super().camisa(agujeros=((("codo_L", "muneca_L", .35, (.6, -.8, .2)), .036, 21), (("hombro_R", "codo_R", .6, (-.9, -.4, .1)), .032, 22)))
     def pantalon(self): return super().pantalon(agujeros=((("rod_R", "rod_R", 0., (-.3, -1, 0)), .046, 23), (("cad_L", "rod_L", .55, (.5, -.9, 0)), .030, 24)))
     def manchas(self): return super().manchas() + [(self.J["rod_R"] + np.array([0, -.06, 0]), .075, .95)]
@@ -200,7 +200,7 @@ class EcoAntes(Antes, P.Mujer):
     def objetos(self): return [O.mochila(self, (.13, .13, .14), .26, .38, aparta=1.17)]
 class Eco(Infectado, EcoAntes):
     cid = "eco"; tono = "verdosa"; ojos = dict(tipo="rojo", brillo=1.0); peinado = PN.Rizado(color=(.105, .080, .068), rizo=(14, 9., 46), punta_az=([0, 16, 34, 50, 70, 90, 120, 180], [-88, -96, -84, -98, -104, -106, -108, -108]), grueso_az=([0, 45, 90, 135, 180], [15, 20, 24, 24, 23])); mordidas_en = (("antebrazo", 1, .020),); hilos = ()
-    largo_garras, gordo_garras = .034, 1.05; estilo = dict(joroba=20, ladeo=16, brazos_zombi=.35); anims = dict(morir=(MO.MorirDeEspaldas(),), ataque=("grito",), ataque_2=("mordida",), especial=("gesto", g_gritar, 2.)); quijada_ = dict(reposo=(6, 10), caminar=(6, 8), correr=(14, 5), base=20)
+    largo_garras, gordo_garras = .034, 1.05; estilo = dict(joroba=20, ladeo=16, brazos_zombi=.35, camina="zombi2~"); anims = dict(morir=(MO.MorirDeEspaldas(),), ataque=("grito",), ataque_2=("mordida",), especial=("gesto", g_gritar, 2.)); quijada_ = dict(reposo=(6, 10), caminar=(6, 8), correr=(14, 5), base=20)
     def deforma(self, V, J, W, n): V, J = alarga_brazos(self, V, J, W, 1.10, 1.22, 1.14); return V, J, W
     def camiseta(self): return super().camiseta(agujeros=((("cintura", "pecho", .30, (.4, -1, 0)), .034, 31), (("hombro_L", "codo_L", .25, (.8, -.5, .4)), .026, 32)))
     def objetos(self):
@@ -217,7 +217,7 @@ class CaminanteAntes(Antes, P.Hombre):
     def sudadera(self, **k): return R.Sudadera(color=OLIVA, mat="felpa", suelta=.026, **k)
     def ropa(self): return [Z.Bota(color=(.20, .155, .115), color_suela=(.12, .10, .085), color_agujeta=(.16, .13, .10), sucio=max(.15, self.mugre)), R.Pantalon(color=tuple(x*.86 for x in OLIVA), mat="felpa", vaquero=False, tela="felpa", suelta=.021), self.sudadera()]
 class Caminante(Infectado, CaminanteAntes):
-    cid = "caminante"; tono = "ceniza"; ojos = dict(tipo="rojo", brillo=.9); peinado = PN.Rizado(color=(.120, .092, .080), punta_az=([0, 14, 30, 48, 70, 90, 120, 180], [-70, -88, -58, -92, -104, -110, -114, -116])); estilo = dict(joroba=20, v_caminar=.6, v_correr=1.4, paso=.7, brazos_zombi=.4); anims = dict(morir=(MO.MorirDeEspaldas(-1),), ataque=("soplo",), ataque_2=("mordida",), especial=("gesto", g_nube, 3.)); mordidas_en = (("antebrazo", -1, .026),); largo_garras = .014
+    cid = "caminante"; tono = "ceniza"; ojos = dict(tipo="rojo", brillo=.9); peinado = PN.Rizado(color=(.120, .092, .080), punta_az=([0, 14, 30, 48, 70, 90, 120, 180], [-70, -88, -58, -92, -104, -110, -114, -116])); estilo = dict(joroba=20, v_caminar=.6, v_correr=2.0, v_trotar=1.4, paso=.8, brazos_zombi=.4, camina="herida"); anims = dict(morir=(MO.MorirDeEspaldas(-1),), ataque=("soplo",), ataque_2=("mordida",), especial=("gesto", g_nube, 3.)); mordidas_en = (("antebrazo", -1, .026),); largo_garras = .014
     def bulto(self): J = self.J; return np.array([.0, J["cintura"][1] - .150, J["cintura"][2] - .020]), .118
     def sudadera(self): c, r = self.bulto(); return super().sudadera(agujeros=((tuple(c + np.array([0, -.045, 0])), r*1.02, 41), (("codo_L", "muneca_L", .5, (.6, -.8, .2)), .034, 42)))
     def objetos(self):
@@ -237,7 +237,7 @@ class Gancho(Infectado, GanchoAntes):
     cid = "gancho"; Cara = CaraGanchoInfectado; tono = (.42, .43, .42); ojos = dict(tipo="rojo", brillo=1.3); mugre = .7; peinado = None; calvo = True
     largo_garras, gordo_garras = .058, 1.25; mordidas_en = (("cuello", 1, .026), ("hombro", -1, .026)); hilos = ((-.018, .070), (-.008, .110), (.007, .085), (.017, .125), (.024, .050)); quijada_ = dict(reposo=(23, 5), caminar=(22, 5), correr=(26, 4), base=27)
     estilo = dict(joroba=0, brazos_zombi=0., temblor=0., v_caminar=.95, v_correr=3.2)
-    anims = dict(golpe=("golpe",), morir=("morir",), colgado=("colgado",), ataque=("lanzar_lengua",), ataque_2=("zarpazo",), especial=("saca_lengua",))
+    anims = dict(trotar=None, golpe=("golpe",), morir=("morir",), colgado=("colgado",), ataque=("lanzar_lengua",), ataque_2=("zarpazo",), especial=("saca_lengua",))
     @staticmethod
     def movimiento(Es, rig, sp):
         import cuadrupedo as CU, contagio as CT
@@ -260,7 +260,7 @@ class CrisolAntes(Antes, P.Hombre):
     def ropa(self): return [Z.Tenis(color=(.09, .09, .095), color_suela=(.14, .14, .145), color_agujeta=(.12, .12, .125), sucio=max(.15, self.mugre)), R.Pantalon(color=(.165, .168, .180), mat="lisa", vaquero=False, tela="algodon", suelta=.018), self.playera()]
 class Crisol(Infectado, CrisolAntes):
     cid = "crisol"; tono = "ceniza"; ojos = dict(tipo="rojo", brillo=1.6); mordidas_en = (("antebrazo", -1, .026),); largo_garras, gordo_garras = .026, 1.15; color_garras = dict(base=(.10, .09, .085), punta=(.02, .02, .02))
-    estilo = dict(joroba=20, pesado=1., v_caminar=.8, brazos_zombi=0., temblor=.3); anims = dict(morir=(MO.MorirDeEspaldas(),), ataque=("escupir_acido",), ataque_2=("embestida",)); hilos = ((-.012, .050), (.005, .090), (.015, .060))
+    estilo = dict(joroba=20, pesado=1., v_caminar=.8, brazos_zombi=0., temblor=.3, camina="camina_h"); anims = dict(morir=(MO.MorirDeEspaldas(),), ataque=("escupir_acido",), ataque_2=("embestida",)); hilos = ((-.012, .050), (.005, .090), (.015, .060))
     def bulto(self): J = self.J; return np.array([.0, J["cintura"][1] - .205, J["cintura"][2] - .045]), .172
     @staticmethod
     def movimiento(Es, rig, sp):
@@ -287,7 +287,7 @@ class AlfaAntes(Antes, P.Hombre):
     def objetos(self): return [O.lentes(self, "ovalados", (.08, .08, .085), False)]
 class Alfa(Infectado, AlfaAntes):
     cid = "alfa"; tono = "alfa"; ojos = dict(tipo="rojo", brillo=2.0); peinado = None; calvo = True; dedos_sueltos = "R"; mandibula = False; hilos = (); mordidas_en = (("antebrazo", 1, .024),); largo_garras = .016
-    pinta_cara = dict(sangre_boca=.25, cejas=dict(fuerza=.15)); estilo = dict(joroba=10, ladeo=10, brazos_zombi=0., temblor=0., v_caminar=.8, paso=.85, braceo=.15, codo=10)
+    pinta_cara = dict(sangre_boca=.25, cejas=dict(fuerza=.15)); estilo = dict(joroba=10, ladeo=10, brazos_zombi=0., temblor=0., v_caminar=.8, paso=.92, braceo=.3, codo=10, camina="camina_h")
     anims = dict(morir=(MO.MorirDeRodillas(-1),), reposo=("reposo", g_acechar), ataque=("gesto", g_ordenar, 1.6), ataque_2=("gesto", g_contar, 3.), especial=("gesto", g_senalar, 2.))
     def sudadera(self): return R.CapuchaPuesta(color=(.070, .070, .076), agujeros=((("cintura", "pecho", .25, (.55, -1, 0)), .040, 71), (("hombro_R", "codo_R", .55, (-.9, -.4, .1)), .036, 72), (("codo_L", "muneca_L", .30, (.6, -.8, .1)), .036, 73), (("cintura", "pecho", .70, (-.3, 1, 0)), .044, 74)))
     def pantalon(self): return super().pantalon(agujeros=((("rod_L", "rod_L", 0., (.2, -1, 0)), .044, 75), (("cad_R", "rod_R", .62, (-.3, -1, 0)), .036, 76), (("rod_R", "tob_R", .30, (-.2, -1, 0)), .030, 77)))
@@ -299,16 +299,16 @@ class SaulAntes(Antes, E.Saul1): cid, se_vuelve = "saul_1", "saul_2"
 class CamilaAntes(Antes, E.Camila1): cid, se_vuelve = "camila_1", "camila_2"
 class OrtegaAntes(Antes, E.Ortega1): cid, se_vuelve = "ortega_1", "ortega_2"
 class Saul2(Infectado, E.Saul1):
-    cid = "saul_2"; mordidas_en = (("hombro", 1, .020),); estilo = dict(joroba=20, brazos_zombi=.6, ladeo=12); peinado = E.Saul1.peinado; pinta_cara = dict(barba=dict(color=(.10, .08, .07), fuerza=.22))
+    cid = "saul_2"; mordidas_en = (("hombro", 1, .020),); estilo = dict(camina="zombi3~", al_frente=(.70, .95), junta=.55, mece=.8, joroba=20, brazos_zombi=.6, ladeo=12); peinado = E.Saul1.peinado; pinta_cara = dict(barba=dict(color=(.10, .08, .07), fuerza=.22))
     anims = dict(morir=(MO.MorirDeFrente(-1),))
     def sudadera(self): return super().sudadera(agujeros=((("cintura", "pecho", .30, (-.5, -1, 0)), .036, 81), (("codo_R", "muneca_R", .3, (-.6, -.8, .1)), .030, 82)))
 class Camila2(Infectado, E.Camila1):
-    cid = "camila_2"; mano_L = "abierta"; mordidas_en = (("cuello", -1, .024),); estilo = dict(ladeo=-10, temblor=.6)
+    cid = "camila_2"; mano_L = "abierta"; mordidas_en = (("cuello", -1, .024),); estilo = dict(camina="zombi2", ladeo=-10, temblor=.6)
     anims = dict(morir=(MO.MorirDeEspaldas(-1),))
     def sueter(self): return super().sueter(agujeros=((("cintura", "pecho", .35, (.5, -1, 0)), .036, 83), (("hombro_R", "codo_R", .5, (-.9, -.4, .1)), .032, 84)))
     def objetos(self): return [O.lentes(self, "redondos", (.09, .08, .08), True, grueso=.0014), MU.garras(self, self.largo_garras), MU.baba(self, self.hilos)]
 class Ortega2(Infectado, E.Ortega1):
-    cid = "ortega_2"; dedos_sueltos = "R"; mordidas_en = (("cuello", 1, .025), ("antebrazo", -1, .024)); estilo = dict(joroba=18, brazos_zombi=.8, temblor=.8, ladeo=18); pinta_cara = dict(arrugas=.8)
+    cid = "ortega_2"; dedos_sueltos = "R"; mordidas_en = (("cuello", 1, .025), ("antebrazo", -1, .024)); estilo = dict(camina="herida~", joroba=18, brazos_zombi=.8, temblor=.8, ladeo=18); pinta_cara = dict(arrugas=.8)
     anims = dict(morir=(MO.MorirDeRodillas(),))
     def camisa(self): return super().camisa(agujeros=((("cintura", "pecho", .10, (-.5, -1, 0)), .038, 85), (("hombro_L", "codo_L", .5, (.9, -.4, .1)), .032, 86)))
 

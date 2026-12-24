@@ -52,17 +52,17 @@ def rig_de(arm, suelas=None):
                 Nu = (C - H).rotation_difference(d).to_matrix(); Nf = (M - C).rotation_difference(d).to_matrix(); self.normal[u] = (None, Nu); self.normal[f] = (Nu, Nf); self.normal[h] = (Nf, Nf)
                 c = H + d*(C - H).length; m = c + d*(M - C).length; self.cola[u] = self.cab[f] = c; self.cola[f] = self.cab[h] = m; self.cola[h] = m + Nf @ (D - M)
 
-        def pisar(self, s, A, Gf):
-            """Sube el tobillo lo justo para que nada del pie quede bajo Z = 0."""
+        def pisar(self, s, A, Gf, libre=0.):
+            """Sube el tobillo lo justo para que nada del pie quede bajo Z = 0 (o a menos de «libre» del piso, si va en el aire)."""
             if not suelas: return A, Gf
             T = self.real[("Left" if s == "L" else "Right") + "Foot"]; z = min((Gf @ (Vector(p) - T)).z for p in suelas[s]) + A[2]
-            return Vector((A[0], A[1], A[2] - min(z, 0))), Gf
+            return Vector((A[0], A[1], A[2] - min(z - libre, 0))), Gf
 
         def resolver(self, pose):
             if not pose.get("exacta"):
                 D = dict(pose.get("D", {}))
                 for n, (A, B) in self.normal.items(): X = D.get(n, Matrix.Identity(3)) @ B; D[n] = X if A is None else A.inverted() @ X
-                pose = {**pose, "D": D, "pies": {s: self.pisar(s, *p) for s, p in pose.get("pies", {}).items()}}
+                pose = {**pose, "D": D, "pies": {s: self.pisar(s, *p, pose.get("libre", {}).get(s, 0.)) for s, p in pose.get("pies", {}).items()}}
             otra, self.cab = self.cab, self.real
             try: return super().resolver(pose)
             finally: self.cab = otra

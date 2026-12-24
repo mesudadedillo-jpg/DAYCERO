@@ -105,7 +105,7 @@ class Persona:
     garras = False
     mugre = 0.
     estilo = {}                                # cómo se mueve (movimientos.Estilo)
-    anims = {"reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",)}      # nombre: (movimiento, gesto…)
+    anims = {"reposo": ("reposo", None), "caminar": ("caminar",), "trotar": ("trotar",), "correr": ("correr",)}      # nombre: (movimiento, gesto…); None = esa no
     calvo = False
     mandibula = False                          # True: lleva hueso en la quijada (mastica, muerde, grita)
     dedos_sueltos = ""                         # "R": cada dedo de esa mano lleva su hueso
@@ -477,6 +477,7 @@ class Persona:
         if k == "reposo": return mv.reposo(E, rig, gesto=g)
         if k == "caminar": return mv.caminar(E, rig, g)
         if k == "correr": return mv.correr(E, rig, g)
+        if k == "trotar": return mv.trotar(E, rig, g)
         if k == "gesto": return mv.reposo(E, rig, gesto=g, dur=sp[2])
         return mv.ataque(E, rig, k)
     def momentos(self, anim, ts):
@@ -491,7 +492,7 @@ class Persona:
         for n, sp in self._mezcla("anims").items():
             fn, nn = self.movimiento(E, rig, sp); fn = self.enlaza(n, fn, E, rig); fn = self.con_boca(n, fn) if self.mandibula else fn
             rig.grabar(n, fn, nn, ciclo=getattr(sp[0], "ciclo", sp[0] not in ("contagio", "despertar")), efectos=ef.get(n)); info[n] = nn      # las que se ven una sola vez acaban en su último cuadro, no regresan al primero
-        self.velocidades = dict(caminar=round(E.v_caminar, 2), correr=round(E.v_correr, 2)); self.info = info; self.fx = self.mallas_fx(); return info
+        self.velocidades = dict(caminar=round(E.v_caminar, 2), **(dict(trotar=round(mv.v_trotar(E), 2)) if "trotar" in info else {}), correr=round(E.v_correr, 2)); self.info = info; self.fx = self.mallas_fx(); return info
     def enlaza(self, nombre, fn, E, rig):
         """al despertar, el último cuadro queda igual que el primero de su reposo: así no brinca al cambiar. Los momentos (momentos.py) dicen si entran y salen de él"""
         A = self._mezcla("anims"); m = A[nombre][0]

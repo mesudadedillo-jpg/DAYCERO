@@ -50,7 +50,7 @@ class Vale1(P.Mujer):
     def ropa(self): return [Z.Tenis(color=(.80, .79, .75), sucio=.55, franja=self.NAR), R.Pantalon(color=(.085, .085, .095), mat="lisa", vaquero=False, franja=self.NAR, suelta=.017, ajuste=((0, 1.), (.5, 1.15), (1, 1.4), (1.6, 1.8), (2.1, 1.9)), tela="algodon"), R.Playera(color=self.NAR, mat="punto", largo=.02)]
 class Vale2(Vale1):
     cid = "vale_2"; mano_R = "agarre"; mugre = .10
-    estilo = dict(agarre_R=True); anims = {"solo": True, "reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",), "ataque": ("disparar",), "ataque_2": ("patada_lateral",), "recargar": (MO.Recargar(),)}
+    estilo = dict(agarre_R=True); anims = {"solo": True, "reposo": ("reposo", None), "caminar": ("caminar",), "trotar": ("trotar",), "correr": ("correr",), "ataque": ("disparar",), "ataque_2": ("patada_lateral",), "recargar": (MO.Recargar(),)}
     def ropa(self): return super().ropa() + [R.Chaleco(largo=-.05)]
     def objetos(self): return [O.armadura(self, sin=("espalda",)), O.arma(O.en(O.ballesta(), self.puño("R", 1.) @ Matrix.Rotation(0, 4, "Z")), "RightHand"), O.estuche_lapices(self), O.varillas(self)]
 
@@ -153,29 +153,30 @@ class Ivan0(P.Hombre):
 class Ivan1(Ivan0):
     """mordido: la venda en el antebrazo, las muñecas amarradas y la fiebre"""
     cid = "ivan_1"
-    anims = {"reposo": ("reposo", g_munecas_amarradas), "caminar": ("caminar", g_munecas_amarradas), "correr": ("correr", g_munecas_amarradas), "fiebre": (MO.ConFiebre(),), "aguantar": None}
+    anims = {"reposo": ("reposo", g_munecas_amarradas), "caminar": ("caminar", g_munecas_amarradas), "trotar": ("trotar", g_munecas_amarradas), "correr": ("correr", g_munecas_amarradas), "fiebre": (MO.ConFiebre(),), "aguantar": None}
     def venda(self): return [R.Cascaron(cond=R.tramo_brazo("R", 1.35, 2.35), vueltas=13, sangre=[(np.array(self.J["muneca_R"]) + np.array([.0, -.02, .03]), .045, 1.)])]
     def objetos(self): return [O.cuerda_munecas(self)]
 class Ivan2(Ivan1):
     cid = "ivan_2"; tono = "gris"; mano_R = "agarre"; mugre = .25; ojos = dict(tipo="normal", iris=(.30, .22, .17), irritado=1.); pinta_cara = dict(ojera=1.6, rubor=.2, labios=(.55, .42, .42))
     estilo = dict(agarre_R=True)
-    anims = {"reposo": ("reposo", None), "caminar": ("caminar", None), "correr": ("correr", None), "ataque": ("golpe_arriba",), "ataque_2": ("tajo_reves",), "fiebre": None}
+    anims = {"reposo": ("reposo", None), "caminar": ("caminar", None), "trotar": ("trotar", None), "correr": ("correr", None), "ataque": ("golpe_arriba",), "ataque_2": ("tajo_reves",), "fiebre": None}
     def objetos(self): return [O.arma(O.en(O.hacha(), self.puño("R", .35)), "RightHand")]
 
 
 # =========================================================================== FERNANDA
 class Fernanda1(P.Mujer):
-    cid = "fernanda_1"; alto = 1.65; Cara = CaraFernanda; tono = "media"
-    peinado = PN.BobLado(); pinta_cara = dict(cejas=dict(grueso=.0036, arco=.0036, inclina=-.002))
+    cid = "fernanda_1"; alto = 1.65; Cara = CaraFernanda; tono = "clara"
+    peinado = PN.BobCortina(); pinta_cara = dict(chapas=1.25, cejas=dict(grueso=.0046, arco=.0030, inclina=-.0010, alto=.0200, base=.72, color=(.070, .056, .054)), labios=(.82, .44, .44))
     mano_L = "telefono"
     estilo = dict(agarre_L=True, agarre_R=False, joroba=4)
     anims = {"ataque": ("pinchar",), "ataque_2": ("empujon",), "esquina": (MO.EnLaEsquina(),)}
     def ropa(self): return [Z.Tenis(color=(.09, .09, .10), color_suela=(.90, .90, .88), color_agujeta=(.92, .92, .92)), R.Pantalon(color=(.085, .085, .095), mat="felpa", vaquero=False, suelta=.016, tela="algodon"), R.Playera(color=(.64, .09, .09), mat="punto", interior=True, manga=.25, largo=.10, cuello=dict(radio=.009, baja=.004)), R.ConCapucha(color=(.88, .88, .86), suelta=.038, cierre=.085, manga=2.03, puno=.05, largo=-.005, bolsa=False, estampado=[(D.gato(), -.085, .150, "frente")])]
-    def objetos(self): return [O.lentes(self, "cuadrados", (.07, .06, .06), False), O.en(O.celular(), self.puño("L", .55, (.022, 0, .035)), "LeftHand")]
+    def objetos(self): return [self.lentes(), O.en(O.celular(), self.puño("L", .55, (.022, 0, .035)), "LeftHand")]
+    def lentes(self): return O.lentes(self, "suaves", (.075, .068, .072), True, grueso=.00135)
 class Fernanda2(Fernanda1):
     cid = "fernanda_2"; mano_L, mano_R = "suelta", "agarre"; mugre = .22
-    estilo = dict(agarre_L=False, agarre_R=True); anims = {"solo": True, "reposo": ("reposo", None), "caminar": ("caminar",), "correr": ("correr",), "ataque": ("estocada",), "ataque_2": ("empujon",)}
-    def objetos(self): return [O.lentes(self, "cuadrados", (.07, .06, .06), False), O.arma(O.en(O.cuchillo(), self.puño("R", .3)), "RightHand")]
+    estilo = dict(agarre_L=False, agarre_R=True); anims = {"solo": True, "reposo": ("reposo", None), "caminar": ("caminar",), "trotar": ("trotar",), "correr": ("correr",), "ataque": ("estocada",), "ataque_2": ("empujon",)}
+    def objetos(self): return [self.lentes(), O.arma(O.en(O.cuchillo(), self.puño("R", .3)), "RightHand")]
 
 
 # =========================================================================== MAURICIO, su hermano

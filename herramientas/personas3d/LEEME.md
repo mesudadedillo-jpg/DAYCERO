@@ -17,6 +17,7 @@ Persona
 pip install bpy numpy scipy scikit-image opencv-python-headless pillow xatlas pyvista pyacvd      # Python 3.13; además gcc (compila solo los .c)
 python hacer.py josh_1 eco_antes eco       # deja salida/web/<id>.glb y salida/contagio/<infectado>.webp
 python armadura.py                         # deja salida/objetos/armadura.glb
+python reanima.py caminar,trotar,correr salida/web otra/ josh_1 eco   # vuelve a grabar solo esas animaciones, sin repetir mallas ni texturas (2 s cada uno)
 python comprueba.py salida/web/*.glb       # que no haya piezas sueltas ni números rotos
 bash a_web.sh josh_1 eco_antes eco         # los aligera y los pone en modelos/
 python a_roblox.py salida/web/josh_1.glb   # deja salida/roblox/josh_1/ con el modelo completo y una animación por archivo (FBX)
@@ -42,6 +43,7 @@ Cada uno tarda de 1 a 4 minutos. La ropa que ya cayó y los peinados ya calculad
 | `objetos.py`, `solidos.py`, `props.py` | mochilas, lentes, credenciales, armas de mano, placas |
 | `pintura.py`, `pintores.py` | texturas: color, relieve, aspereza, luz propia y sombra |
 | `movimientos.py`, `gestos.py`, `anim.py`, `cuadrupedo.py` | caminar, correr, atacar, gestos; el Cazador de Gancho anda en cuatro patas |
+| `andares.py`, `andares.npz` | cómo pisa la gente: caminar, trotar y correr sacados de personas de verdad (abajo) |
 | `momentos.py` | lo que cada quien hace además (abajo): golpear la puerta, trepar, recargar, caer… |
 | `contagio.py` | cómo se infecta cada quien (abajo) y el motor que usan las dos |
 | `fx.py` | efectos de los ataques |
@@ -56,6 +58,16 @@ Son dos animaciones que se tocan seguidas: `contagio` (la persona) termina en la
 
 En `datos/modelos3d.js`, quien tiene `"infectado"` aparece en Transformaciones. Con `"fases"` se le ponen sus propios letreros.
 
+## Cómo caminan
+
+`andares.npz` trae siete ciclos de personas reales, ya promediados y cerrados: `camina_h`, `camina_m`, `trota`, `corre` y tres maneras de andar de zombi (`zombi2`, `zombi3`, `herida`; con `~` al final, en espejo). `andares.py` los pone sobre el esqueleto de cada quien, a su velocidad y largo de pierna, y encima va su estilo (`joroba`, `ladeo`, `cojera`, `pesado`, `al_frente`…). El pie apoyado no resbala y el que va en el aire siempre libra el piso.
+
+```python
+estilo = dict(v_caminar=1.0, camina="zombi3", al_frente=(.92, .74), junta=.55)      # brazos al frente (izq, der) y pies más juntos
+```
+
+`capturas/` es lo que saca esos ciclos de los archivos .bvh; solo hace falta para agregar otra manera de andar.
+
 ## Momentos
 
 `momentos.py` trae las animaciones que pide la guía. Cada una es una clase corta: una lista de claves `(segundo, lo que cambia)`; las manos se piden por lugar («puerta», «rodilla», «vientre»…) y se calculan solas, así que sirven en cualquier estatura.
@@ -68,14 +80,14 @@ Todos los infectados traen `golpe` (recibir un golpe) y `morir`. `morir`, `conta
 
 ## Peinados
 
-Los 19 salen de las fotos de referencia y de la guía. Se usan así, y se les cambia color, largo y volumen:
+Los 20 salen de las fotos de referencia y de la guía. Se usan así, y se les cambia color, largo y volumen:
 
 ```python
 peinado = PN.TaperOndas(color=(.20, .13, .09), volumen=1.1)
 peinado = PN.LargoOndulado(color=(.30, .20, .14), punta=(.80, .62, .40))      # dos tonos
 ```
 
-Hombre: `TaperOndas`, `LadoMechon`, `HighFade`, `LowTaper`, `SkinFadeRaya`, `QuiffTexturizado`, `FlecoLadeado`, `Mullet`, `Cortinas`. Mujer: `LargoOndulado`, `LargoLacio`, `BobOndulado`, `MelenaOndulada`, `MelenaLacia`, `Semirrecogido`, `BobFleco`, `BobLado`, `ColaLacia`, `ColaChina`. También hay `Rizado`, `TapaCara`, `Militar`, `Herradura`, `BajoGorra`, `BajoCapucha`, barba y bigote.
+Hombre: `TaperOndas`, `LadoMechon`, `HighFade`, `LowTaper`, `SkinFadeRaya`, `QuiffTexturizado`, `FlecoLadeado`, `Mullet`, `Cortinas`. Mujer: `LargoOndulado`, `LargoLacio`, `BobOndulado`, `MelenaOndulada`, `MelenaLacia`, `Semirrecogido`, `BobFleco`, `BobCortina`, `BobLado`, `ColaLacia`, `ColaChina`. También hay `Rizado`, `TapaCara`, `Militar`, `Herradura`, `BajoGorra`, `BajoCapucha`, barba y bigote.
 
 ## Medidas y Roblox
 
@@ -92,3 +104,5 @@ Hombre: `TaperOndas`, `LadoMechon`, `HighFade`, `LowTaper`, `SkinFadeRaya`, `Qui
 ## Créditos
 
 La forma de las cabezas parte de la malla base y los controles de [MakeHuman](http://www.makehumancommunity.org), que son CC0 (dominio público). `makehuman.npz` trae solo los que se usan; con la variable `MAKEHUMAN` apuntando a su carpeta `data` se puede usar cualquier otro. Los rostros son propios.
+
+Los pasos de `andares.npz` salen de la base de capturas de movimiento de la Universidad Carnegie Mellon ([mocap.cs.cmu.edu](http://mocap.cs.cmu.edu)), de uso libre también en proyectos comerciales. La base se creó con fondos de NSF EIA-0196217.

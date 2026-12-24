@@ -10,7 +10,7 @@
 --   p:ciclo("caminar")                                      -- se repite
 --   p:vez("ataque", { dura = 0.9, marcas = { { 0.4, function() print("pega") end } } })   -- una vez, y vuelve a lo que hacía
 --   game:GetService("RunService").PreSimulation:Connect(function(dt) p:avanzar(dt) end)
---   p:seguir(velocidad)                                     -- escoge reposo, caminar o correr según los studs por segundo
+--   p:seguir(velocidad)                                     -- escoge reposo, caminar, trotar o correr según los studs por segundo
 --   arma:PivotTo(p:puno())                                  -- el puño derecho: +Y hacia la punta del arma y el lado que pega al frente
 --
 -- DESDE EL SERVIDOR, a un personaje con la etiqueta PersonajeDiaCero:
@@ -19,7 +19,7 @@
 
 export type Clip = { dura: number, n: number, sola: boolean, mano: boolean, huesos: { [string]: { CFrame } }, cadera: { Vector3 }? }
 type Crudo = { d: number, n: number, u: boolean, m: boolean, l: number, h: { string }, p: string, s: { string } }
-type Datos = { alto: number, pierna: number, pasos: { caminar: number, correr: number }, quieto: string, puno: { number }, vidrio: { number }?, de: string?, clips: { [string]: Crudo } }
+type Datos = { alto: number, pierna: number, pasos: { caminar: number, trotar: number?, correr: number }, quieto: string, puno: { number }, vidrio: { number }?, de: string?, clips: { [string]: Crudo } }
 type Junta = { hueso: string, donde: Instance, antes: CFrame, despues: CFrame, raiz: boolean, cadera: number }
 type Pista = { clip: Clip, nombre: string, t: number, ritmo: number }
 export type Opciones = { dura: number?, ritmo: number?, desde: number?, repite: boolean?, queda: boolean?, fundido: number?, marcas: { { any } }?, fin: (() -> ())? }
@@ -29,6 +29,7 @@ local DATOS = carpeta:WaitForChild("Datos")
 local DESCANSO = (require :: any)(DATOS:WaitForChild("Descanso")) :: { [string]: { number } }
 local TOPE = 90 * 90 - 1
 local NADA = CFrame.identity
+local MARCHAS: { [string]: boolean } = { caminar = true, trotar = true, correr = true }
 
 local Reproductor = {}
 Reproductor.__index = Reproductor
@@ -51,6 +52,9 @@ export type Personaje = typeof(setmetatable({} :: {
 	marcas: { { any } },
 	marca: number,
 	fin: (() -> ())?,
+	hacia: number, -- hacia dónde van las piernas respecto a donde mira
+	tuerce: number,
+	reversa: boolean,
 }, Reproductor))
 
 -- ---------- leer las animaciones ----------
@@ -327,6 +331,7 @@ function Reproductor.montar(modelo: Model, quien: string): Personaje
 	local p = setmetatable({
 		modelo = modelo, quien = quien, juntas = J, base = nil, antes = nil, mezcla = 1, sola = nil, solaDura = 0, solaPeso = 0, solaFunde = 0.1,
 		solaRepite = false, solaQueda = false, saliendo = nil, salePeso = 0, marcas = {}, marca = 1, fin = nil,
+		hacia = 0, tuerce = 0, reversa = false,
 	}, Reproductor) :: any
 	p:ciclo(Reproductor.quieta(quien))
 	return p
@@ -382,7 +387,7 @@ function Reproductor.ciclo(p: Personaje, nombre: string, ritmo: number?)
 		return
 	end
 	local t = 0
-	if b and (b.nombre == "caminar" or b.nombre == "correr") and (nombre == "caminar" or nombre == "correr") then
+	if b and MARCHAS[b.nombre] and MARCHAS[nombre] then
 		t = b.t / b.clip.dura * c.dura -- no se le cruzan los pies al cambiar de paso
 	end
 	p.antes = b
@@ -427,22 +432,33 @@ function Reproductor.haciendo(p: Personaje): string?
 	return if p.sola then p.sola.nombre else nil
 end
 
--- reposo, caminar o correr según la velocidad (studs por segundo), al ritmo justo para que no resbalen los pies. escala = studs por metro
-function Reproductor.seguir(p: Personaje, velocidad: number, escala: number?, quieto: string?)
+-- reposo, caminar, trotar o correr según la velocidad (studs por segundo): la marcha que quede más cerca, al ritmo justo para que no resbalen los pies.
+-- escala = studs por metro. lado = hacia dónde va respecto a donde mira, en radianes (0 al frente, + a su izquierda): las piernas voltean hacia allá
+-- y el pecho se queda al frente; si va para atrás, camina en reversa
+function Reproductor.seguir(p: Personaje, velocidad: number, escala: number?, quieto: string?, lado: number?)
 	local v = velocidad / (escala or 3.3)
 	local d = datosDe(p.quien) or datosDe("comunes") :: Datos
-	local camina, corre = d.pasos.caminar, d.pasos.correr
-	local corte = math.min(camina * 1.75, (camina + corre) / 2)
-	if p.base and p.base.nombre == "correr" then
-		corte *= 0.88 -- para que no brinque entre los dos
-	end
 	if v < 0.2 then
+		p.hacia, p.reversa = 0, false
 		p:ciclo(quieto or d.quieto)
-	elseif v < corte then
-		p:ciclo("caminar", math.clamp(v / camina, 0.45, 2.1))
-	else
-		p:ciclo("correr", math.clamp(v / corre, 0.7, 2.2))
+		return
 	end
+	local l = lado or 0
+	p.reversa = math.abs(l) > (if p.reversa then 1.5 else 1.9)
+	if p.reversa then
+		l -= math.sign(l) * math.pi
+	end
+	p.hacia = math.clamp(l, -1.25, 1.25)
+	local va = p.base and p.base.nombre
+	local mejor, ritmo, menos = "caminar", 1, math.huge
+	for n, w in d.pasos :: { [string]: number } do
+		local e = math.abs(math.log(v / w)) - (if n == va then 0.09 else 0) -- le cuesta cambiar: así no brinca entre dos
+		if e < menos then
+			mejor, ritmo, menos = n, v / w, e
+		end
+	end
+	ritmo = math.clamp(ritmo, if mejor == "caminar" then 0.45 else 0.62, 2.2)
+	p:ciclo(mejor, if p.reversa then -ritmo else ritmo)
 end
 
 local function en(c: Clip, L: { any }, t: number): (any, any, number)
@@ -530,6 +546,11 @@ function Reproductor.avanzar(p: Personaje, dt: number)
 		end
 		return c
 	end
+	p.tuerce += (p.hacia - p.tuerce) * math.min(1, dt * 9)
+	local giran = p.tuerce * (1 - (if s then p.solaPeso else 0))
+	local Y = CFrame.Angles(0, giran, 0)
+	local torso = pose("LowerTorso")
+
 	local h = cadera(b)
 	if a then
 		h = cadera(a):Lerp(h, p.mezcla)
@@ -543,6 +564,13 @@ function Reproductor.avanzar(p: Personaje, dt: number)
 
 	for _, j in p.juntas do
 		local L = pose(j.hueso)
+		if math.abs(giran) > 0.02 then -- camina de lado: la cadera va con las piernas y el pecho no
+			if j.hueso == "LowerTorso" then
+				L = Y * L
+			elseif j.hueso == "UpperTorso" then
+				L = torso:Inverse() * Y:Inverse() * torso * L
+			end
+		end
 		if j.raiz and j.hueso ~= "HumanoidRootPart" then
 			L = pose("HumanoidRootPart") * L
 		end

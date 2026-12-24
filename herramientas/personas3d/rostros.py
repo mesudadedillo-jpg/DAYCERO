@@ -54,9 +54,10 @@ class CaraIvan(RostroHombre):
     etnia, peso, musculo, suave, ancho = mezcla(.78, .17, .05), .36, .42, .18, .960
     rasgos = {"head/head-oval": .26, "chin/chin-width-decr": .16, "chin/chin-bones-incr": .05, "eyes/#-eye-bag-decr": 0., "eyes/#-eye-bag-incr": .15, "eyes/#-eye-scale-incr": .20, "nose/nose-scale-vert-decr": 0.}
 class CaraFernanda(RostroMujer):
-    """redonda, con cachetes"""
-    etnia, peso, alto_cabeza = mezcla(.50, .42, .08), .73, .207
-    rasgos = {"head/head-oval": .08, "head/head-round": .30, "chin/chin-triangle": 0., "chin/chin-width-decr": .12, "eyes/#-eye-scale-incr": .28, "nose/nose-scale-horiz-decr": .24, "nose/nose-scale-vert-decr": .28, "cheek/#-cheek-volume-incr": .14, "neck/neck-scale-horiz-decr": .5}
+    """la más chica del grupo (18): carita suave, ojos grandes y redondos, nariz de botón, boca chica con las comisuras hacia arriba"""
+    etnia, peso, alto_cabeza, ancho = mezcla(.62, .34, .04), .46, .210, .965
+    rasgos = {"head/head-age-decr": .38, "head/head-oval": .34, "head/head-round": .06, "eyes/#-eye-scale-incr": .72, "eyes/#-eye-height2-incr": .20, "eyes/#-eye-corner2-up": .08, "nose/nose-scale-horiz-decr": .46, "nose/nose-scale-vert-decr": .34, "nose/nose-volume-decr": .40, "nose/nose-point-up": .30, "nose/nose-curve-concave": .14,
+              "mouth/mouth-scale-horiz-decr": .10, "mouth/mouth-angles-up": .70, "mouth/mouth-lowerlip-ext-up": .36, "mouth/mouth-upperlip-volume-incr": .28, "mouth/mouth-lowerlip-volume-incr": .12, "mouth/mouth-cupidsbow-incr": .18, "chin/chin-width-decr": .36, "chin/chin-triangle": .26, "chin/chin-height-decr": .24, "chin/chin-jaw-drop-decr": .28, "cheek/#-cheek-volume-incr": .08, "neck/neck-scale-horiz-decr": .85}
 class CaraMauricio(RostroHombre):
     """hermano de Fernanda: la misma cara redondita, más larga y con ceja de preocupado"""
     etnia, peso, musculo, alto_cabeza, suave = mezcla(.52, .40, .08), .54, .46, .221, .34

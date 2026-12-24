@@ -8,7 +8,7 @@
 --   game:GetService("CollectionService"):AddTag(personaje, "PersonajeDiaCero")
 --   personaje:SetAttribute("Quien", "josh")            -- josh vale elena sofia mateo estudiante comun corredor bata guardia gancho caminante crisol eco alfa
 -- `personaje` puede ser el Character de un jugador, un Model con PrimaryPart o una sola Part (para bots sin Humanoid).
--- Caminar y correr salen solos según qué tan rápido se mueva. Para lo demás:
+-- Caminar, trotar y correr salen solos según qué tan rápido se mueva (y de lado o para atrás, si no va de frente). Para lo demás:
 --   local R = require(game.ReplicatedStorage.AnimacionesPersonajes.Reproductor)
 --   R.pedir(personaje, "ataque", 0.9)                  -- dura 0.9 s y vuelve a lo que hacía
 --   R.pedir(personaje, "agarrado", nil, true)          -- se repite…
@@ -33,7 +33,7 @@ local R = (require :: any)(carpeta:WaitForChild("Reproductor"))
 local FUNDE = 0.45 -- segundos que tarda en cambiar de cuerpo al convertirse
 
 type Vivo = {
-	copia: Model?, rel: CFrame, p: any, antes: Vector3, velocidad: number, junto: number, aparece: number,
+	copia: Model?, rel: CFrame, p: any, antes: Vector3, velocidad: number, lado: number, junto: number, aparece: number,
 	cambios: { RBXScriptConnection }, tapadas: { [Instance]: number }, telas: { [MeshPart]: number }, manos: { MeshPart }, conMano: boolean?,
 }
 local vivos: { [Instance]: Vivo } = {}
@@ -236,7 +236,7 @@ local function poner(i: Instance)
 		return
 	end
 	local v: Vivo = {
-		copia = copia, rel = rel, p = R.montar(copia or i, quien), antes = c.Position, velocidad = 0, junto = 0, aparece = if otro then 0 else 1,
+		copia = copia, rel = rel, p = R.montar(copia or i, quien), antes = c.Position, velocidad = 0, lado = 0, junto = 0, aparece = if otro then 0 else 1,
 		cambios = {}, tapadas = {}, telas = telas, manos = manos, conMano = nil,
 	}
 	if otro then
@@ -315,8 +315,12 @@ RunService.PreSimulation:Connect(function(dt)
 		local d = (c.Position - v.antes) * Vector3.new(1, 0, 1)
 		v.antes = c.Position
 		v.velocidad += (d.Magnitude / math.max(paso, 1e-3) - v.velocidad) * math.min(1, paso * 12)
+		if d.Magnitude > 0.004 then -- hacia dónde va respecto a donde mira: así las piernas no caminan de frente cuando se mueve de lado
+			local r = c.CFrame:VectorToObjectSpace(d)
+			v.lado = math.atan2(-r.X, -r.Z)
+		end
 		local quieto = i:GetAttribute("Quieto")
-		v.p:seguir(v.velocidad, ESCALA, if type(quieto) == "string" then quieto else nil)
+		v.p:seguir(v.velocidad, ESCALA, if type(quieto) == "string" then quieto else nil, v.lado)
 		v.p:avanzar(paso)
 		if v.copia then
 			local a = v.aparece

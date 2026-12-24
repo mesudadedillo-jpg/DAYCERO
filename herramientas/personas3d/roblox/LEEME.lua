@@ -29,12 +29,12 @@ PARA QUE UN JUGADOR O UN BOT SEA UN PERSONAJE (script del servidor)
 	local H = require(game.ReplicatedStorage.AnimacionesPersonajes.Habilidades)
 	local dura, pega = H.usar(personaje, "z")   -- hace los movimientos de su habilidad y dice en qué segundo pega: ahí revisas a quién le dio
 `personaje` puede ser el Character de un jugador, un Model con PrimaryPart o una sola Part (para bots sin Humanoid).
-Camina y corre solo, según qué tan rápido se mueva. El modelo es visual: los choques, la vida y el daño siguen en tu servidor.
+Camina, trota y corre solo, según qué tan rápido se mueva; también de lado y para atrás. El modelo es visual: los choques, la vida y el daño siguen en tu servidor.
 
 LO QUE SABEN HACER TODOS (Datos > comunes)
 	alerta rodar tocado derribado pararse agarrado zafarse arrastrado usar armar rociar toser inyectarse lanzar cubrirse estocar
 	abalanzarse tomar_vuelo agarrar gritar aturdido empujado atrapado toser_gas inflarse embestir
-Y cada quien las suyas: reposo, caminar, correr, ataque, ataque_2, especial… Los infectados traen además golpe, morir, contagio (cómo se infecta
+Y cada quien las suyas: reposo, caminar, trotar, correr, ataque, ataque_2, especial… Los infectados traen además golpe, morir, contagio (cómo se infecta
 la persona que era) y despertar. Todas salen en el Muestrario con su nombre.
 
 ARMAS
