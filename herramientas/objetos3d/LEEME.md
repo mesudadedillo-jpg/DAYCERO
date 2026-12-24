@@ -1,6 +1,6 @@
 # Objetos del juego en 3D
 
-Los objetos de `modelos/objetos/` (menos la armadura) se modelan y se pintan con código: cada uno es una clase de Python.
+Los objetos de `modelos/objetos/` (menos la armadura, que sale de `herramientas/personas3d/armadura.py`) se modelan y se pintan con código: cada uno es una clase de Python.
 
 | Archivo | Qué trae |
 |---|---|

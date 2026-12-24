@@ -9,7 +9,7 @@ const red = navigator.connection || {};
 export const ligero = Math.min(screen.width, screen.height) < 700 || !!red.saveData || /2g|3g/.test(red.effectiveType || "");
 
 /* Al cambiar modelos se sube este número: así cada navegador baja el nuevo y no el que tenía guardado (se guardan un día). */
-const VERSION = "2026-12-23.13";
+const VERSION = "2026-12-23.14";
 const nueva = (u) => `${u}?v=${VERSION}`;
 
 const propio = (url) => typeof url === "string" && url.startsWith("modelos/") && !url.startsWith("modelos/sellado/") && !url.startsWith("modelos/movil/");
@@ -17,6 +17,9 @@ const propio = (url) => typeof url === "string" && url.startsWith("modelos/") &&
 export function rutaLigera(url) {
   return ligero && propio(url) ? nueva("modelos/movil/" + url.slice(8)) : null;
 }
+
+/* la misma dirección con el número de versión, para otras cosas que cuelgan de modelos/ (texturas sueltas) */
+export function conVersion(url) { return nueva(url); }
 
 export function vistaPrevia(url) {
   return propio(url) ? nueva("img/vistas/" + url.slice(8).replace(/\.glb$/, ".webp")) : null;

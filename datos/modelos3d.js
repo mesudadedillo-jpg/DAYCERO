@@ -159,7 +159,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/personajes/josh_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -205,7 +205,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/josh_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -251,7 +251,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/personajes/josh_3.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -297,7 +297,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.4",
 "archivo": "modelos/personajes/vale_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.6
@@ -342,7 +342,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/vale_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.6
@@ -387,7 +387,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/elena_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -432,7 +432,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/personajes/elena_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -477,7 +477,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/elena_3.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -522,7 +522,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/mateo_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -567,7 +567,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/personajes/mateo_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -612,7 +612,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.7",
 "archivo": "modelos/personajes/mateo_3.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -680,7 +680,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/sofia_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -726,7 +726,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.5",
 "archivo": "modelos/personajes/sofia_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -795,7 +795,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/ivan_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -840,7 +840,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/ivan_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -885,7 +885,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/fernanda_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -930,7 +930,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/personajes/fernanda_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -975,7 +975,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/personajes/zet.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.1,
 "correr": 3.3
@@ -1012,7 +1012,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/saul_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -1053,7 +1053,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.5",
 "archivo": "modelos/personajes/saul_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1094,7 +1094,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/personajes/camila_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -1135,7 +1135,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.4",
 "archivo": "modelos/personajes/camila_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1176,7 +1176,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/personajes/ortega_1.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -1213,7 +1213,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/personajes/ortega_2.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1250,7 +1250,7 @@ window.DC_MODELOS3D = [
 "aparece": "",
 "archivo": "modelos/personajes/estudiante.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.3,
 "correr": 3.3
@@ -1283,7 +1283,7 @@ window.DC_MODELOS3D = [
 "aparece": "prologo",
 "archivo": "modelos/personajes/comun.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1317,11 +1317,11 @@ window.DC_MODELOS3D = [
 "familia": "corredor",
 "grupo": "infectados",
 "nombre": "Corredor de Campus",
-"version": "Daniela, la de la trenza",
+"version": "Daniela, la de los cien metros",
 "aparece": "1.6",
 "archivo": "modelos/personajes/corredor.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.4,
 "correr": 4.2
@@ -1337,7 +1337,7 @@ window.DC_MODELOS3D = [
 "ficha": [
 [
 "Momento",
-"Daniela, la de la trenza"
+"Daniela, la de los cien metros"
 ],
 [
 "Arma",
@@ -1359,7 +1359,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/personajes/bata.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1397,7 +1397,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/guardia.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 0.55,
 "correr": 1.2
@@ -1435,7 +1435,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.8",
 "archivo": "modelos/personajes/eco.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1474,7 +1474,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/personajes/caminante.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 0.6,
 "correr": 1.4
@@ -1513,7 +1513,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/gancho.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1552,7 +1552,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.7",
 "archivo": "modelos/personajes/crisol.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 0.8,
 "correr": 3.3
@@ -1590,7 +1590,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/alfa.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 0.8,
 "correr": 3.3
@@ -1637,7 +1637,7 @@ window.DC_MODELOS3D = [
 "aparece": "prologo",
 "archivo": "modelos/personajes/comun_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1670,7 +1670,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/corredor_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.4,
 "correr": 4.2
@@ -1691,7 +1691,7 @@ window.DC_MODELOS3D = [
 "Reconstrucción de BARK"
 ]
 ],
-"texto": "Entrenaba con Vale en las mañanas y siempre le ganaba en los cien metros. Ese sábado traía la trenza y el número de competidor prendido en el pecho para la inauguración de los Juegos Interuniversitarios.",
+"texto": "Entrenaba con Vale en las mañanas y siempre le ganaba en los cien metros. Ese sábado llegó con el cabello suelto y el número de competidora en el pecho para la inauguración de los Juegos Interuniversitarios.",
 "infectado": "corredor"
 },
 {
@@ -1703,7 +1703,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/personajes/bata_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1724,7 +1724,7 @@ window.DC_MODELOS3D = [
 "Reconstrucción de BARK"
 ]
 ],
-"texto": "Investigadora del segundo piso y asesora de Sofía. Probaba con ratones un antiviral experimental en el 203. Bata limpia, chongo, guantes de nitrilo y lentes de seguridad: la que te mira como miran los profesores cuando llegas tarde.",
+"texto": "Investigadora del segundo piso y asesora de Sofía. Probaba con ratones un antiviral experimental en el 203. Bata limpia, cabello largo, guantes azules de nitrilo y lentes: la que te mira como miran los profesores cuando llegas tarde.",
 "infectado": "bata"
 },
 {
@@ -1736,7 +1736,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/guardia_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1765,11 +1765,11 @@ window.DC_MODELOS3D = [
 "familia": "eco_antes",
 "grupo": "antes",
 "nombre": "Antes del Eco",
-"version": "La voz de muchacho",
+"version": "La voz que se repite",
 "aparece": "1.8",
 "archivo": "modelos/personajes/eco_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1790,7 +1790,7 @@ window.DC_MODELOS3D = [
 "Reconstrucción de BARK"
 ]
 ],
-"texto": "Nadie lo reconoció. Por la voz que repite, creemos que era un muchacho bajito, de mochila negra, de los que andaban por los talleres ese sábado. Lo que copia ahora quizá fue lo último que oyó.",
+"texto": "Nadie la reconoció. Por la voz que repite, creemos que era una muchacha bajita, de mochila negra, de las que andaban por los talleres ese sábado. Lo que copia ahora quizá fue lo último que oyó.",
 "infectado": "eco"
 },
 {
@@ -1802,7 +1802,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/personajes/caminante_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1835,7 +1835,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/personajes/gancho_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1868,7 +1868,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.7",
 "archivo": "modelos/personajes/crisol_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1901,7 +1901,7 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/personajes/alfa_antes.glb",
 "inicial": "reposo",
-"zoom": 1.55,
+"zoom": 1.12,
 "velocidades": {
 "caminar": 1.0,
 "correr": 3.3
@@ -1962,21 +1962,16 @@ window.DC_MODELOS3D = [
 "familia": "armadura",
 "grupo": "objetos",
 "nombre": "Armadura",
-"version": "",
+"version": "Ligera",
 "aparece": "",
 "archivo": "modelos/objetos/armadura.glb",
-"inicial": "",
+"inicial": "desplegar",
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"desplegar": "Desplegar",
+"guardar": "Guardar en su caja",
+"exhibir": "Armada"
 },
 "ficha": [
 [
@@ -1984,7 +1979,7 @@ window.DC_MODELOS3D = [
 "Objeto del juego"
 ]
 ],
-"texto": "Se canjea por Puntos de Batalla para volverte héroe."
+"texto": "Negra y flexible: cubre el torso, los brazos hasta el antebrazo, parte del cuello y, si hace falta, las piernas. Cabe en una caja chica, de las que carga el dron. En el juego se canjea por Puntos de Batalla para volverte héroe."
 },
 {
 "id": "maletin_bark",
