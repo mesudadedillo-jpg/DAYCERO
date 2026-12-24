@@ -72,14 +72,14 @@ class Lockers(Objeto):
         P, F, W, Z0, H = 'pintura_locker', .218, .360, .100, 1.780
         with s.nodo('cuerpo'):
             s.dens = .62
-            s.caja('pintura_gris', (.420, 1.120, .090), (-.002, 0, .045), b=.004); s.caja('pintura_gris', (.446, 1.160, .024), (.001, 0, Z0+H+.030), b=.005); s.caja('pintura_gris', (.440, 1.150, .012), (0, 0, Z0-.004), b=.003)
-            for y in (-1, 1): s.caja('pintura_gris', (.436, .012, H+.020), (0, y*.569, Z0+H/2+.006), b=.003)
-            s.caja('pintura_gris', (.010, 1.140, H+.020), (-.213, 0, Z0+H/2+.006), b=.002)
-            for y in (-.180, .180): s.caja('pintura_gris', (.420, .008, H+.010), (-.004, y, Z0+H/2), b=0)
+            s.caja('pintura_gris', (.420, 1.120, .090), (-.002, 0, .045), b=.004); s.caja('pintura_locker', (.446, 1.160, .024), (.001, 0, Z0+H+.030), b=.005); s.caja('pintura_gris', (.440, 1.150, .012), (0, 0, Z0-.004), b=.003)
+            for y in (-1, 1): s.caja('pintura_locker', (.436, .012, H+.020), (0, y*.569, Z0+H/2+.006), b=.003)
+            s.caja('pintura_locker', (.010, 1.140, H+.020), (-.213, 0, Z0+H/2+.006), b=.002)
+            for y in (-.180, .180): s.caja('pintura_locker', (.420, .008, H+.010), (-.004, y, Z0+H/2), b=0)
             for y in (-.561, -.181, .181, .561): s.caja(P, (.016, .020 if abs(y) < .5 else .022, H+.014), (.212, y, Z0+H/2), b=.003)
             for z in (Z0+.010, Z0+H-.004): s.caja(P, (.016, 1.120, .024), (.212, 0, z), b=.003)
             for y in (-1, 1):
-                for x in (-.110, .090): s.caja('pintura_gris', (.034, .006, H-.200), (x, y*.5755, Z0+H/2), b=.0025)
+                for x in (-.110, .090): s.caja('pintura_locker', (.034, .006, H-.200), (x, y*.5755, Z0+H/2), b=.0025)
                 s.remaches('rem_l'+('a' if y > 0 else 'b'), [((x, y*.5750, z), 'y' if y > 0 else '-y') for x in (-.195, .195) for z in (.150, .500, .850, 1.200, 1.550, 1.840)], .0065, 'acero_usado')
             s.tornillos('tor_z', [((.2085, y, .045), 'x') for y in (-.500, -.180, .180, .500)], .0075, 'acero_usado', .0030)
             for x in (-.170, .180):
