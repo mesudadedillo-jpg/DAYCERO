@@ -10,7 +10,7 @@ const red = navigator.connection || {};
 export const ligero = Math.min(screen.width, screen.height) < 700 || !!red.saveData || /2g|3g/.test(red.effectiveType || "");
 
 /* Al cambiar modelos se sube este número: así cada navegador baja el nuevo y no el que tenía guardado (se guardan un día). */
-const VERSION = "2026-12-24.5";
+const VERSION = "2026-12-24.6";
 const nueva = (u) => `${u}?v=${VERSION}`;
 
 const propio = (url) => typeof url === "string" && url.startsWith("modelos/") && !url.startsWith("modelos/sellado/") && !url.startsWith("modelos/movil/");
