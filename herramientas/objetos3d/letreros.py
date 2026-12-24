@@ -77,7 +77,7 @@ def mancha(w, h, sem=3, color=(62, 5, 4)):
     r = np.random.default_rng(sem); a = np.zeros((h, w)); yy = np.arange(h)/h
     for k in range(4):
         x = w*(.24+.15*k); g = w*r.uniform(.035, .055); l = r.uniform(.72, 1)
-        cx = x+np.cumsum(r.normal(0, .25, h))+w*.10*yy; xx = np.arange(w)[None, :]; f = np.clip(1-yy/l, 0, 1)**.6; a = np.maximum(a, np.exp(-((xx-cx[:, None])/g)**2)*f[:, None])
+        cx = x+np.cumsum(r.normal(0, .25, h))+w*.10*yy; xx = np.arange(w)[None, :]; f = np.clip(1-yy/l, 0, 1)**.6*np.clip((yy-r.uniform(.0, .05))/.07, 0, 1); a = np.maximum(a, np.exp(-((xx-cx[:, None])/g)**2)*f[:, None])
     y, x = np.mgrid[0:h, 0:w]; a = np.maximum(a, np.exp(-(((x-w*.47)/(w*.24))**2+((y-h*.10)/(h*.10))**2)**2)); n = np.asarray(Image.fromarray((r.random((h//4+1, w//3+1))*255).astype(np.uint8)).resize((w, h), 3))/255
     a = np.clip((a*(.55+.8*n)-.32)*2.6, 0, .93); return Image.fromarray(np.dstack([np.full_like(a, c) for c in color]+[a*255]).astype(np.uint8), 'RGBA')
 
@@ -105,3 +105,31 @@ def bolsa(nombre, c1, c2, frase, sem=0):
 
 def lata(nombre, c1, c2):
     w, h = 360, 170; i, d = lienzo(w, h, (*c1, 255)); d.polygon([(0, 120), (w, 60), (w, 100), (0, 160)], fill=(*c2, 255)); [texto(d, (w*x, 70), nombre, 'b', 46, (250, 250, 245, 255), ancho=w*.42) for x in (.25, .75)]; [texto(d, (w*x, 112), 'refresco 355 ml', 'n', 15, (250, 250, 245, 255)) for x in (.25, .75)]; return i
+
+
+def aro(n, R, textos, color=(38, 40, 44, 255), marcas=72, tam=20, tipo='m', r0=.93, r1=.985):
+    """escala circular grabada: rayitas cada cierto ángulo y palabras que siguen el aro. textos: [(ángulo, texto)], R en fracción del radio"""
+    i, d = lienzo(n, n, (*color[:3], 0)); c = n/2
+    for k in range(marcas):
+        a = 2*math.pi*k/marcas; b = r0-(.03 if k % 6 == 0 else 0); d.line((c+c*b*math.cos(a), c+c*b*math.sin(a), c+c*r1*math.cos(a), c+c*r1*math.sin(a)), fill=color, width=max(2, n//300))
+    f = fuente(tipo, tam)
+    for a0, t in textos:
+        paso = 1.12*d.textlength('M', font=f)/(c*R); a = math.radians(a0)-paso*(len(t)-1)/2
+        for ch in t:
+            g = Image.new('RGBA', (tam*2, tam*2), (*color[:3], 0)); ImageDraw.Draw(g).text((tam, tam), ch, font=f, fill=color, anchor='mm'); g = g.rotate(-math.degrees(a)-90, resample=3); i.alpha_composite(g, (int(c+c*R*math.cos(a)-tam), int(c+c*R*math.sin(a)-tam))); a += paso
+    return i
+
+
+def tira_digitos(paso=40, alto=44):
+    """los números de una rueda de combinación, acostados para enrollarlos"""
+    i, d = lienzo(paso*10, alto, (16, 16, 18, 255))
+    for k in range(10):
+        g = Image.new('RGBA', (alto, paso), (16, 16, 18, 255)); texto(ImageDraw.Draw(g), (alto/2, paso/2), str(k), 'b', int(paso*.8), (226, 226, 222, 255)); i.paste(g.rotate(90, expand=True), (paso*k, 0)); d.line((paso*k, 0, paso*k, alto), fill=(70, 70, 74, 255), width=2)
+    return i
+
+
+def lineas(w, h, trazos, color=(20, 21, 24, 235), grosor=3):
+    """juntas de panel: líneas finas sobre transparente. trazos en fracción de 0 a 1"""
+    i, d = lienzo(w, h, (*color[:3], 0))
+    for tr in trazos: d.line([(x*w, y*h) for x, y in tr], fill=color, width=grosor, joint='curve')
+    return i

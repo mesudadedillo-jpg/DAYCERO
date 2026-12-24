@@ -38,5 +38,5 @@ async function guarda(d, ruta, C, N, O, qc, qn, menos) {
   console.log(path.basename(ruta), (fs.statSync(ruta).size / 1024).toFixed(0) + " KB", cuenta(d), nv + " vértices", d.getRoot().listTextures().map((x) => (x.getImage().byteLength / 1024 | 0) + "K").join("+"), d.getRoot().listAnimations().map((a) => a.getName()).join(","));
 }
 const chico = cloneDocument(doc);
-await guarda(doc, sal, 1024, 1024, 512, 82, 80, 0);
-await guarda(chico, movil, 512, 512, 256, 74, 66, 0.42);
+await guarda(doc, sal, 2048, 2048, 1024, 80, 76, 0);
+await guarda(chico, movil, 1024, 1024, 512, 72, 64, 0.45);

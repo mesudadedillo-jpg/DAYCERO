@@ -4,7 +4,7 @@ import math
 import bpy
 
 P = dict(rug=.5, metal=0, filo=0, bajo=(.55, .56, .58), bajo_metal=1, bajo_rug=.35, rayas=0, mugre=.4, mugre_color=(.035, .03, .024), polvo=.15,
-         polvo_color=(.32, .30, .27), oxido=0, grano=0, grano_esc=900, vario=.06, cepillo=0, veta=0, tejido=0, sangre=0, picado=0, gota=0)
+         polvo_color=(.32, .30, .27), oxido=0, grano=0, grano_esc=900, vario=.06, cepillo=0, veta=0, tejido=0, sangre=0, picado=0, gota=0, abajo=0)
 MAT = {
     # metales pintados y desnudos
     'aluminio_negro': dict(color=(.012, .0125, .014), rug=.42, metal=.55, filo=.62, bajo=(.62, .63, .65), rayas=.42, grano=.10, polvo=.10),
@@ -16,7 +16,7 @@ MAT = {
     'laton': dict(color=(.58, .40, .16), rug=.3, metal=1, rayas=.4, mugre=.6, polvo=0),
     'cobre': dict(color=(.60, .28, .15), rug=.35, metal=1, rayas=.2, mugre=.5, polvo=0),
     'pintura_roja': dict(color=(.36, .010, .010), rug=.33, metal=0, filo=.6, bajo=(.40, .40, .41), rayas=.4, mugre=.5, polvo=.12, grano=.05, grano_esc=500),
-    'pintura_locker': dict(color=(.105, .135, .172), rug=.42, metal=0, filo=.75, bajo=(.36, .36, .37), rayas=.55, mugre=.65, polvo=.12, oxido=.16, grano=.08, grano_esc=400, gota=.5),
+    'pintura_locker': dict(color=(.105, .135, .172), rug=.42, metal=0, filo=.72, bajo=(.25, .245, .24), rayas=.55, mugre=.65, polvo=.12, oxido=.24, abajo=.24, grano=.08, grano_esc=400, gota=.5),
     'pintura_gris': dict(color=(.20, .21, .22), rug=.45, metal=0, filo=.7, bajo=(.40, .40, .41), rayas=.45, mugre=.6, polvo=.18, oxido=.12, gota=.4),
     'pintura_blanca': dict(color=(.58, .585, .57), rug=.38, metal=0, filo=.55, bajo=(.30, .30, .31), rayas=.35, mugre=.6, polvo=.05, oxido=.05, gota=.55, grano=.04, grano_esc=500),
     'pintura_amarilla': dict(color=(.70, .37, .015), rug=.42, metal=0, filo=.7, bajo=(.10, .10, .11), rayas=.5, mugre=.55, polvo=.08),
@@ -49,6 +49,7 @@ MAT = {
     # óptica y adentro oscuro
     'lente': dict(color=(.004, .005, .012), rug=.05, metal=0, mugre=.1, polvo=.05, rayas=.05), 'hueco': dict(color=(.004, .004, .0045), rug=.9, mugre=0, polvo=0, vario=0),
     'blanco_sucio': dict(color=(.66, .65, .60), rug=.5, mugre=.75, polvo=.05, rayas=.3, gota=.4),
+    'cuerda': dict(color=(.40, .31, .19), rug=.95, mugre=.6, polvo=.2, grano=1.0, grano_esc=240, vario=.15), 'hueso': dict(color=(.27, .185, .105), rug=.42, mugre=.8, mugre_color=(.05, .008, .008), polvo=0, rayas=.3, grano=.4, vario=.2),
     # lo orgánico
     'biomasa': dict(color=(.018, .006, .008), rug=.34, mugre=.1, polvo=0, grano=.6, grano_esc=160, vario=.5),
     'carne': dict(color=(.092, .021, .024), rug=.33, mugre=.75, mugre_color=(.012, .003, .005), polvo=0, grano=.8, grano_esc=120, vario=.75),
@@ -56,7 +57,7 @@ MAT = {
 }
 # materiales que no se hornean: vidrio y luces (color, alfa, rugosidad, emisión)
 SUELTOS = {
-    'vidrio': ((.34, .43, .46), .15, .04, None), 'vidrio_ambar': ((.45, .30, .08), .35, .06, None), 'membrana': ((.13, .018, .030), .46, .14, None),
+    'vidrio': ((.11, .17, .18), .19, .03, None), 'vidrio_sucio': ((.20, .22, .20), .17, .10, None), 'vidrio_ambar': ((.45, .30, .08), .35, .06, None), 'membrana': ((.13, .018, .030), .46, .14, None),
     'luz_azul': ((.01, .09, .30), 1, .3, (.04, .42, 1.0)), 'luz_azul_fuerte': ((.02, .20, .5), 1, .3, (.07, .56, 1.0)), 'luz_blanca': ((.7, .75, .8), 1, .3, (.85, .93, 1.0)),
     'luz_roja': ((.4, .01, .01), 1, .3, (1, .05, .02)), 'luz_verde': ((.01, .3, .05), 1, .3, (.05, .9, .2)), 'luz_ambar': ((.4, .16, .01), 1, .3, (1, .42, .03)),
     'suero_azul': ((.008, .085, .36), 1, .10, (.004, .045, .19)), 'suero_rojo': ((.30, .003, .006), 1, .10, (.075, .001, .002)), 'suero_blanco': ((.74, .75, .72), 1, .12, (.10, .10, .10)),
@@ -100,14 +101,14 @@ class Nodos:
         o = s.nodo('ShaderNodeAmbientOcclusion', inside=dentro, samples=n); o.inputs['Distance'].default_value = dist; return o.outputs['AO']
 
 
-def construir(clave, u, imagenes, semilla=0):
+def construir(clave, u, imagenes, impresos=()):
     """clave: 'material' o 'material|imagen' (con letrero encima). Devuelve el material y sus tres salidas para hornear."""
     nom, _, img = clave.partition('|'); p = {**P, **MAT[nom]}; m = bpy.data.materials.new(clave); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = Nodos(nt)
     g = N.nodo('ShaderNodeNewGeometry'); at = N.nodo('ShaderNodeAttribute', attribute_name='azar'); az = at.outputs['Fac']
     vm = N.nodo('ShaderNodeVectorMath', operation='SCALE'); N.pon(vm.inputs[0], g.outputs['Position']); vm.inputs['Scale'].default_value = 1/u; X = vm.outputs[0]
-    se = N.nodo('ShaderNodeSeparateXYZ'); N.pon(se.inputs[0], g.outputs['Normal']); nz = se.outputs[2]
+    se = N.nodo('ShaderNodeSeparateXYZ'); N.pon(se.inputs[0], g.outputs['Normal']); nz = se.outputs[2]; sz = N.nodo('ShaderNodeSeparateXYZ'); N.pon(sz.inputs[0], g.outputs['Position']); zz = sz.outputs[2]
     n1 = N.ruido(X, 5, 4); n2 = N.ruido(X, 28, 4, .65); n3 = N.ruido(X, 75, 3, .65)
-    cav = N.menos(1, N.ao(.045*u)); amplia = N.ao(.30*u, n=12)
+    cav = N.menos(1, N.ao(.045*u)); cavf = N.menos(1, N.ao(.010*u)); amplia = N.ao(.30*u, n=12)
     # tono: cada pieza un poco distinta y manchas grandes
     tono = N.mas(1, N.mas(N.por(N.menos(az, .5), p['vario']), N.por(N.menos(n1, .5), p['vario']*3)))
     base = N.nodo('ShaderNodeRGB').outputs[0]; base.default_value = (*p['color'], 1)
@@ -117,6 +118,8 @@ def construir(clave, u, imagenes, semilla=0):
     if p['veta']:       # vetas de madera a lo largo del eje largo de la pieza (coordenada guardada en el atributo «veta»)
         a2 = N.nodo('ShaderNodeAttribute', attribute_name='veta').outputs['Vector']; v1 = N.ruido(a2, 1, 5, .6, mapa=(2.2/u, 34/u, 34/u)); v2 = N.ruido(a2, 1, 4, .7, mapa=(9/u, 210/u, 210/u))
         t = N.paso(v1, .38, .62); c = N.mezcla(N.por(t, .55*min(1, p['veta'])), c, N.mezcla(1, c, (.52, .42, .34), 'MULTIPLY')); c = N.mezcla(N.por(N.paso(v2, .52, .70), .5), c, N.mezcla(1, c, (.45, .36, .28), 'MULTIPLY')); alt = N.mas(alt, N.por(v2, -.30*p['veta']))
+        mk = N.nodo('ShaderNodeMapping'); N.pon(mk.inputs[0], a2); mk.inputs[3].default_value = (3.2/u, 9/u, 0); vo = N.nodo('ShaderNodeTexVoronoi', voronoi_dimensions='2D'); N.pon(vo.inputs['Vector'], mk.outputs[0]); vo.inputs['Scale'].default_value = 1; vo.inputs['Randomness'].default_value = 1; dk = vo.outputs['Distance']
+        nd = N.por(N.menos(1, N.paso(dk, .05, .11)), .85); an = N.por(N.menos(1, N.paso(dk, .10, .30)), N.paso(N.f('SINE', N.por(dk, 95)), .1, .9)); c = N.mezcla(N.por(an, .45), c, N.mezcla(1, c, (.50, .38, .28), 'MULTIPLY')); c = N.mezcla(nd, c, N.mezcla(1, c, (.22, .14, .09), 'MULTIPLY')); alt = N.mas(alt, N.por(nd, -.5))
     if p['tejido']:     # fibra de carbono: cuadritos en diagonal
         ch = N.nodo('ShaderNodeTexChecker'); mp = N.nodo('ShaderNodeMapping'); N.pon(mp.inputs[0], X); mp.inputs[2].default_value = (.61, .52, .785); N.pon(ch.inputs[0], mp.outputs[0]); ch.inputs['Scale'].default_value = 130
         c = N.mezcla(N.por(ch.outputs[1], .75), c, (.045, .047, .052)); rug = N.mas(rug, N.por(ch.outputs[1], .10))
@@ -127,33 +130,52 @@ def construir(clave, u, imagenes, semilla=0):
         tapa = N.por(im.outputs['Alpha'], N.menos(1, N.por(N.paso(n3, .60, .70), N.paso(n2, .50, .62)))); c = N.mezcla(tapa, c, im.outputs['Color'])
         if p['metal']: met = N.lerp(tapa, p['metal'], 0.0)
         rug = N.lerp(tapa, rug, .5)
+    for tipo, im_, X4, q in impresos:       # letreros impresos: se proyectan sobre la pieza, así siguen sus curvas y no se ve ningún recuadro
+        em = bpy.data.objects.new('impreso', None); bpy.context.scene.collection.objects.link(em); em.matrix_world = X4; tc = N.nodo('ShaderNodeTexCoord', object=em); sp = N.nodo('ShaderNodeSeparateXYZ'); N.pon(sp.inputs[0], tc.outputs['Object']); x, y, z = sp.outputs
+        if tipo == 'plano':
+            w, h, fo = q; U = N.mas(N.f('DIVIDE', x, w), .5); V = N.mas(N.f('DIVIDE', y, h), .5); eje = X4.to_3x3().col[2].normalized(); dt = N.nodo('ShaderNodeVectorMath', operation='DOT_PRODUCT'); N.pon(dt.inputs[0], g.outputs['Normal']); dt.inputs[1].default_value = eje
+            ok = N.por(N.f('LESS_THAN', N.f('ABSOLUTE', z), fo), N.f('GREATER_THAN', dt.outputs['Value'], .3))
+        else:
+            r_, a0, a1, z0, z1 = q; md = math.radians((a0+a1)/2); xr = N.mas(N.por(x, math.cos(md)), N.por(y, math.sin(md))); yr = N.menos(N.por(y, math.cos(md)), N.por(x, math.sin(md)))
+            U = N.mas(N.f('DIVIDE', N.f('ARCTAN2', yr, xr), math.radians(a1-a0)), .5); V = N.f('DIVIDE', N.menos(z, z0), z1-z0); ok = N.f('LESS_THAN', N.f('ABSOLUTE', N.menos(N.f('SQRT', N.mas(N.por(x, x), N.por(y, y))), r_)), max(.003, r_*.03))
+        co = N.nodo('ShaderNodeCombineXYZ'); N.pon(co.inputs[0], U); N.pon(co.inputs[1], V); im = N.nodo('ShaderNodeTexImage', image=imagenes[im_], extension='CLIP', interpolation='Cubic'); N.pon(im.inputs[0], co.outputs[0])
+        tapa = N.por(N.por(im.outputs['Alpha'], ok), N.menos(1, N.por(N.paso(n3, .58, .68), N.paso(n2, .50, .60)))); c = N.mezcla(tapa, c, im.outputs['Color']); rug = N.lerp(tapa, rug, .46)
+        if p['metal']: met = N.lerp(tapa, met, .15)
     # rayones: ruido muy estirado en tres direcciones, solo en zonas
     if p['rayas']:
         r = 0.0
         for i, rot in enumerate(((0, 0, 32), (0, 38, -50), (55, 0, 8))): r = N.f('MAXIMUM', r, N.por(N.paso(N.ruido(X, 1, 2, .5, mapa=(5, 330, 330), rot=rot), .665, .72), N.paso(N.ruido(X, 3.1+i, 3), .47, .62)))
-        raya = N.por(r, p['rayas'])
-    else: raya = 0.0
+        raya = N.por(r, p['rayas']); fina = 0.0
+        for i, rot in enumerate(((0, 0, -21), (24, 0, 63), (0, 71, 12))): fina = N.f('MAXIMUM', fina, N.por(N.paso(N.ruido(X, 1, 1, .5, mapa=(11, 900, 900), rot=rot), .69, .74), N.paso(N.ruido(X, 4.3+i, 2), .40, .60)))
+        fina = N.por(fina, p['rayas'])
+    else: raya = fina = 0.0
+    # huellas y manchas de grasa: solo cambian el brillo
+    if nom not in ('hueco', 'espuma', 'papel', 'carton'):
+        hu = N.f('PINGPONG', N.por(N.ruido(X, 9, 3, .6), 7), 1); hu = N.por(N.paso(hu, .55, .95), N.paso(N.ruido(X, 2.3, 2), .46, .64)); rug = N.mas(rug, N.por(hu, .16 if p['rug'] < .45 else .07)); rug = N.mas(rug, N.por(fina, .20))
+        c = N.mezcla(N.por(fina, .30), c, N.mezcla(.30, c, (.85, .85, .85)))
     filo = 0.0
     if p['filo']:       # el filo convexo se gasta: oclusión «por dentro» del sólido, rota con ruido
         d = N.menos(1, N.ao(.0042*u, True)) if not img else 0.0; filo = N.por(N.paso(N.mas(d, N.mas(N.por(N.menos(n2, .5), 1.0), N.por(N.menos(n3, .5), .7))), .72, .92), p['filo'] if p['filo'] < .5 else 1)
         filo = N.f('MAXIMUM', filo, N.por(N.paso(N.mas(N.por(n2, .6), N.por(n3, .5)), .86-.05*p['filo'], .89-.05*p['filo']), p['filo']))   # saltados sueltos
         filo = N.f('MAXIMUM', filo, N.por(raya, .75))
-        c = N.mezcla(filo, c, p['bajo']); rug = N.lerp(filo, rug, p['bajo_rug']); met = N.lerp(filo, met, p['bajo_metal']); alt = N.mas(alt, N.por(filo, -.35))
+        orilla = N.por(N.paso(filo, .02, .30), N.menos(1, N.paso(filo, .35, .75))); c = N.mezcla(N.por(orilla, .55), c, N.mezcla(1, c, (.30, .28, .27), 'MULTIPLY')); bajo = N.mezcla(N.por(N.menos(n3, .3), .8), p['bajo'], [v*.62 for v in p['bajo']])
+        c = N.mezcla(filo, c, bajo); rug = N.lerp(filo, rug, p['bajo_rug']); met = N.lerp(filo, met, p['bajo_metal']); alt = N.mas(alt, N.por(filo, -.35))
     else:
         c = N.mezcla(N.por(raya, .45), c, N.mezcla(.35, c, (.8, .8, .8))); rug = N.mas(rug, N.por(raya, .22)); alt = N.mas(alt, N.por(raya, -.25))
     if p['picado']: alt = N.mas(alt, N.por(N.paso(n3, .55, .75), -.5*p['picado'])); rug = N.mas(rug, N.por(N.paso(n3, .55, .75), .2*p['picado']))
     if p['oxido']:
-        ox = N.paso(N.mas(N.mas(N.por(n1, .6), N.por(n2, .55)), N.por(cav, .22)), .98-.55*p['oxido'], 1.10-.55*p['oxido']); oc = N.mezcla(N.paso(n3, .35, .7), (.13, .040, .012), (.30, .115, .035)); c = N.mezcla(ox, c, oc); met = N.lerp(ox, met, .05); rug = N.lerp(ox, rug, .88); alt = N.mas(alt, N.por(N.por(ox, n3), .7))
+        ox = N.paso(N.mas(N.mas(N.por(n1, .6), N.por(n2, .55)), N.mas(N.por(cav, .22), N.por(N.menos(1, N.paso(zz, 0, .30*u)), p['abajo']))), .98-.55*p['oxido'], 1.10-.55*p['oxido']); oc = N.mezcla(N.paso(n3, .35, .7), (.13, .040, .012), (.30, .115, .035)); c = N.mezcla(ox, c, oc); met = N.lerp(ox, met, .05); rug = N.lerp(ox, rug, .88); alt = N.mas(alt, N.por(N.por(ox, n3), .7))
     if p['gota']:       # escurridos verticales
         go = N.por(N.paso(N.ruido(X, 1, 3, .5, mapa=(60, 60, 1.3)), .56, .74), N.paso(n1, .42, .62)); go = N.por(N.por(go, p['gota']), N.menos(1, N.f('ABSOLUTE', nz))); c = N.mezcla(N.por(go, .7), c, N.mezcla(1, c, (.30, .23, .16), 'MULTIPLY')); rug = N.mas(rug, N.por(go, .15))
     if p['sangre']:     # sangre seca, solo salpicada
         sa = N.por(N.paso(N.mas(N.por(N.ruido(X, 7, 3), .7), N.por(n2, .4)), .62-.05*p['sangre'], .66-.05*p['sangre']), .92); c = N.mezcla(sa, c, (.055, .004, .003)); met = N.lerp(sa, met, 0.0); rug = N.lerp(sa, rug, .42)
     if p['mugre']:
         mu = N.f('MULTIPLY', N.paso(N.mas(cav, N.por(N.menos(n2, .5), .55)), .22, .85), p['mugre'], sat=True); mu = N.f('MAXIMUM', mu, N.por(N.paso(n1, .60, .80), p['mugre']*.30)); c = N.mezcla(mu, c, p['mugre_color']); rug = N.lerp(mu, rug, .85 if nom not in ('carne', 'biomasa', 'vena') else .35); met = N.lerp(mu, met, 0.0)
+        c = N.mezcla(N.por(N.paso(cavf, .30, .85), .55*min(1, p['mugre']+.25)), c, p['mugre_color']); rug = N.mas(rug, N.por(N.paso(cavf, .30, .85), .15))
     if p['polvo']:
         po = N.por(N.por(N.paso(nz, .55, .98), N.paso(N.mas(N.por(n2, .5), N.por(n1, .5)), .30, .72)), p['polvo']); c = N.mezcla(po, c, p['polvo_color']); rug = N.lerp(po, rug, .92); met = N.lerp(po, met, 0.0)
     if p['grano']: alt = N.mas(alt, N.por(N.ruido(X, p['grano_esc'], 2, .5), .22*p['grano'])); 
-    if nom in ('carne', 'biomasa', 'vena'): alt = N.mas(alt, N.por(n2, 1.6)); alt = N.mas(alt, N.por(n1, 1.5)); c = N.mezcla(N.por(N.paso(n2, .52, .72), .6), c, N.mezcla(1, c, (3.0, 1.6, 1.6), 'MULTIPLY'))
+    if nom in ('carne', 'biomasa', 'vena'): alt = N.mas(alt, N.por(n2, 1.6)); alt = N.mas(alt, N.por(n1, 1.5)); vo = N.nodo('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vn = N.nodo('ShaderNodeVectorMath', operation='ADD'); N.pon(vn.inputs[0], X); nn = N.nodo('ShaderNodeTexNoise'); N.pon(nn.inputs['Vector'], X); nn.inputs['Scale'].default_value = 11; sc_ = N.nodo('ShaderNodeVectorMath', operation='SCALE'); N.pon(sc_.inputs[0], nn.outputs[1]); sc_.inputs['Scale'].default_value = .11; N.pon(vn.inputs[1], sc_.outputs[0]); N.pon(vo.inputs['Vector'], vn.outputs[0]); vo.inputs['Scale'].default_value = 13; vs = N.menos(1, N.paso(vo.outputs[0], .015, .085)); alt = N.mas(alt, N.por(vs, .9)); c = N.mezcla(N.por(vs, .75), c, (.012, .0015, .006)); po2 = N.paso(N.ruido(X, 95, 2, .5), .60, .72); alt = N.mas(alt, N.por(po2, -.8)); rug = N.lerp(N.por(po2, .5), rug, .6); c = N.mezcla(N.por(N.paso(n2, .52, .72), .6), c, N.mezcla(1, c, (3.0, 1.6, 1.6), 'MULTIPLY'))
     # un poco de sombra propia en el color ayuda al celular y a Roblox (que no usan oclusión)
     som = N.lerp(amplia, .62, 1.0); cs = N.nodo('ShaderNodeCombineColor'); [N.pon(cs.inputs[k], som) for k in range(3)]; c = N.mezcla(1, c, cs.outputs[0], 'MULTIPLY')
     sal = N.nodo('ShaderNodeOutputMaterial'); fin = {}

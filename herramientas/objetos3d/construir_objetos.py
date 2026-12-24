@@ -9,5 +9,5 @@ if __name__ == '__main__':
     for n in args[1:] or CLASES:
         t = time.time(); mod, cl = CLASES[n].split('.'); O = getattr(importlib.import_module(mod), cl)()
         if rapido: O.tex = 512
-        O.cerrar(); O.desplegar(); O.hornear(os.path.join(sal, 'texturas'), 3 if rapido else 6); O.montar(); O.a_glb(os.path.join(sal, 'glb', n+'.glb')); tr = O.tris()
+        O.cerrar(); O.desplegar(); O.hornear(os.path.join(sal, 'texturas'), 3 if rapido else 4); O.montar(); O.a_glb(os.path.join(sal, 'glb', n+'.glb')); tr = O.tris()
         mx = 0 if rapido else O.a_fbx(os.path.join(sal, 'fbx', n+'.fbx')); print('LISTO', n, 'triángulos', tr, 'malla mayor en Roblox', mx, round(time.time()-t), 's', flush=True)

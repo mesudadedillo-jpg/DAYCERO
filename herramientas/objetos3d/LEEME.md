@@ -22,7 +22,8 @@ python unir_roblox.py salida DiaCero_Objetos_v2.fbx               # todos en un 
 ```
 
 - Medidas en metros, el frente mira a +X. El dron mide 1.20 m de aspa a aspa, en diagonal.
-- Todo lo sólido de un objeto comparte una textura de 1024 (color, relieve y oclusión/rugosidad/metal); vidrio, líquidos y luces van aparte.
+- Todo lo sólido de un objeto comparte una textura de 2048 (color y relieve; 1024 para oclusión/rugosidad/metal); vidrio, líquidos y luces van aparte. El celular usa 1024 y 512; Roblox, 1024.
+- `calca()` con una imagen de fondo transparente la imprime sobre la pieza de abajo; con fondo opaco pone una etiqueta pegada.
 - Los nodos conservan su nombre porque las animaciones los usan (`anillo`, `helice_0`…, `puerta`, `faro`, `puerta_102`, `cabeza`, `quijada_a`, `quijada_b`, `saco`, `brillo`). Los que empiezan con `fx` son brillo y no salen en Roblox.
-- `salida/fbx` es para Roblox: una malla por parte y material, ninguna pasa de 20 000 triángulos, con las texturas adentro.
+- `salida/fbx` es para Roblox: una malla por parte y material, ninguna pasa de 20 000 triángulos (si una parte pasa, se reparte en `_2`, `_3`…), con las texturas adentro.
 - Al publicar modelos nuevos sube `VERSION` en `js/rutas3d.js`.

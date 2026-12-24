@@ -15,12 +15,12 @@ from geometria import M
 
 
 class Objeto:
-    nombre = ''; u = 1.0; tex = 1024; tapadas = True        # u: tamaño típico en metros (escala rayones y mugre)
+    nombre = ''; u = 1.0; tex = 2048; tapadas = True        # u: tamaño típico en metros (escala rayones y mugre)
     anim = {}
 
     def __init__(s, sem=7):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        s.nodos = {}; s.moldes = {}; s.inst = []; s.img = {}; s.T = Matrix.Identity(4); s.actual = None; s.r = random.Random(sem); s.dens = 1.0; s.modelar()
+        s.nodos = {}; s.moldes = {}; s.inst = []; s.img = {}; s.T = Matrix.Identity(4); s.actual = None; s.r = random.Random(sem); s.dens = 1.0; s.proy = {}; s.transp = set(); s.modelar()
 
     # ---- armar
     @contextmanager
@@ -67,15 +67,25 @@ class Objeto:
     def cil(s, mat, r, alto, pos=(0, 0, 0), eje='z', b=.002, lados=20, r2=None, rot=(0, 0, 0), **k): s.pon(G.cil(r, alto, b, lados, r2), mat, pos, rot, eje, **k)
     def tornillo(s, pos, eje='x', r=.005, mat='acero', h=.003):
         s.pon(G.torno([(0, h*.45), (r*.45, h*.45), (r*.5, h), (r*.85, h), (r, h*.5), (r, -h*.3)][::-1], 8), mat, pos, eje=eje)
+    def remaches(s, nombre, copias, r=.004, mat='acero', h=.45, lados=9):
+        """muchos remaches iguales. copias: [(posición, eje)] o matrices"""
+        with s.molde(nombre, [c if isinstance(c, Matrix) else M(c[0], eje=c[1]) for c in copias]): s.pon(G.torno([(0, r*h), (r*.62, r*h*.82), (r, 0)][::-1], lados), mat, dens=.8, ang=70)
+    def tornillos(s, nombre, copias, r=.004, mat='acero', h=.0025):
+        with s.molde(nombre, [c if isinstance(c, Matrix) else M(c[0], eje=c[1]) for c in copias]): s.tornillo((0, 0, 0), 'z', r, mat, h)
     def tubo(s, mat, pts, r, lados=8, suave=1, **k):
         kk = {a: k.pop(a) for a in ('seccion', 'cerrado') if a in k}; s.pon(G.tubo(pts, r, lados, suave, **kk), mat, **k)
-    def calca(s, mat, img, w, h, pos, rot=(0, 0, 0), eje='z', dens=2.0, **k): s.pon(G.placa(w, h), f'{mat}|{img}', pos, rot, eje, dens=dens, **k)
+    def calca(s, mat, img, w, h, pos, rot=(0, 0, 0), eje='z', dens=2.0, fondo=None, **k):
+        """letrero. Si la imagen es opaca es una etiqueta pegada (una hojita); si tiene partes transparentes se imprime directo sobre la pieza que está debajo"""
+        if img not in s.transp or mat not in Mt.MAT: s.pon(G.placa(w, h), f'{mat}|{img}', pos, rot, eje, dens=dens, **k); return
+        s.proy.setdefault((s.actual, mat), []).append(('plano', img, s.T @ M(pos, rot, eje), (w, h, fondo or max(.004, .16*max(w, h)))))
 
-    def calca_cil(s, mat, img, r, a0, a1, z0, z1, lados=8, dens=1.6, **k): s.pon(G.torno([(r, z0), (r, z1)], lados, a0, a1), f'{mat}|{img}', dens=dens, **k)
+    def calca_cil(s, mat, img, r, a0, a1, z0, z1, lados=8, dens=1.6, **k):
+        if img not in s.transp or mat not in Mt.MAT: s.pon(G.torno([(r, z0), (r, z1)], lados, a0, a1), f'{mat}|{img}', dens=dens, **k); return
+        s.proy.setdefault((s.actual, mat), []).append(('cil', img, s.T.copy(), (r, a0, a1, z0, z1)))
 
     def imagen(s, clave, pil):
         """guarda una imagen de PIL (RGBA) para usarla como letrero"""
-        a = np.asarray(pil.convert('RGBA'), dtype=np.float32)[::-1]/255; im = bpy.data.images.new(clave, pil.width, pil.height, alpha=True); im.alpha_mode = 'CHANNEL_PACKED'; im.pixels.foreach_set(a.ravel()); im.update(); im.pack(); s.img[clave] = im
+        a = np.asarray(pil.convert('RGBA'), dtype=np.float32)[::-1]/255; s.transp.discard(clave); a[..., 3].min() < .5 and s.transp.add(clave); im = bpy.data.images.new(clave, pil.width, pil.height, alpha=True); im.alpha_mode = 'CHANNEL_PACKED'; im.pixels.foreach_set(a.ravel()); im.update(); im.pack(); s.img[clave] = im
 
     # ---- terminar
     def _mundo(s, nodo, m): return Matrix.Translation(s.nodos[nodo]) @ m
@@ -92,8 +102,9 @@ class Objeto:
                 os_ = []
                 for mat, me in ps:
                     if g == '@':
-                        if mat not in mats: mats[mat] = Mt.construir(mat, s.u, s.img)
-                        me.materials.append(mats[mat][0])
+                        k = (mat, nom) if (nom, mat) in s.proy else mat
+                        if k not in mats: mats[k] = Mt.construir(mat, s.u, s.img, [(t, im, s.prim[nom] @ x, q) for t, im, x, q in s.proy.get((nom, mat), [])])
+                        me.materials.append(mats[k][0])
                     else: me.materials.append(Mt.suelto(mat, s.img))
                     ob = bpy.data.objects.new(nom, me); sc.collection.objects.link(ob); os_.append(ob)
                 ob = s._une(os_, f'{nom}|{g}'); (s.obs if g == '@' else s.sueltas)[nom if g == '@' else (nom, g)] = ob
@@ -136,7 +147,7 @@ class Objeto:
             if quita:
                 bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in quita], context='FACES'); bm.to_mesh(ob.data); bm.free()
 
-    def desplegar(s, margen=.0035):
+    def desplegar(s, margen=.0022):
         bpy.ops.object.select_all(action='DESELECT'); obs = list(s.obs.values())
         for o in obs: o.select_set(True); o.data.uv_layers.active = o.data.uv_layers['uv']; o.data.uv_layers['uv'].active_render = True
         bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
@@ -155,7 +166,7 @@ class Objeto:
             if m not in vistos: vistos.add(m); continue
             c = bpy.data.objects.new('tapa', s.obs[m].data); sc.collection.objects.link(c); c.matrix_world = s._mundo(n, x); extra.append(c)
         for o in list(s.obs.values())+list(s.sueltas.values()): o.hide_render = True
-        sc.render.engine = 'CYCLES'; sc.cycles.samples = muestras; sc.cycles.use_denoising = False; sc.render.bake.margin = max(4, s.tex//128); sc.render.bake.margin_type = 'EXTEND'
+        sc.render.engine = 'CYCLES'; sc.cycles.samples = muestras; sc.cycles.use_denoising = False; sc.render.bake.margin = max(4, s.tex//170); sc.render.bake.margin_type = 'EXTEND'
         s.tx = {}
         for pase in ('color', 'orm', 'normal'):
             im = bpy.data.images.new(f'{s.nombre}_{pase}', s.tex, s.tex, alpha=False, float_buffer=False); im.colorspace_settings.name = 'sRGB' if pase == 'color' else 'Non-Color'
@@ -189,7 +200,9 @@ class Objeto:
                 for g, ob in [('', s.obs.get(m))]+[(k[1], o) for k, o in s.sueltas.items() if k[0] == m]:
                     if ob: trozos.setdefault(g if roblox else '', []).append((ob, x))
             if roblox and n.startswith('fx'): continue
+            if roblox: trozos = {(g, k): t for g, ts in trozos.items() for k, t in enumerate(s._parte(ts))}
             for g, ts in trozos.items():
+                g, parte = g if roblox else (g, 0)
                 clave = tuple((o.name, tuple(round(v, 5) for r in x for v in r)) for o, x in ts)
                 if clave in listos: o = bpy.data.objects.new(n, listos[clave])
                 else:
@@ -203,10 +216,20 @@ class Objeto:
                     if roblox:
                         mo = o.modifiers.new('t', 'TRIANGULATE'); mo.keep_custom_normals = True if hasattr(mo, 'keep_custom_normals') else None
                         bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='t')
-                o.name = f'{s.nombre}_{n}_{g.replace("|", "_") or "solido"}' if roblox else n; o.data.name = o.name; o.location = pos; o.hide_render = False
+                o.name = f'{s.nombre}_{n}_{g.replace("|", "_") or "solido"}{f"_{parte+1}" if parte else ""}' if roblox else n; o.data.name = o.name; o.location = pos; o.hide_render = False
                 if o.name not in sc.collection.objects: sc.collection.objects.link(o)
                 fin.append(o)
         s.final = fin; return fin
+
+    @staticmethod
+    def _parte(ts, tope=19000):
+        """Roblox no acepta mallas de más de 20 000 triángulos: reparte las copias en varias"""
+        o = [[]]; n = 0
+        for ob, x in ts:
+            t = sum(len(p.vertices)-2 for p in ob.data.polygons); assert t < 20000, (ob.name, t)
+            if n+t > tope and o[-1]: o.append([]); n = 0
+            o[-1].append((ob, x)); n += t
+        return o
 
     def a_glb(s, ruta):
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in s.final]
@@ -215,7 +238,8 @@ class Objeto:
     def a_fbx(s, ruta):
         """para Roblox: rugosidad y metal en imágenes separadas, texturas adentro del archivo"""
         from PIL import Image
-        r, g, b = Image.open(s.tx['orm']).convert('RGB').split(); d = os.path.dirname(s.tx['orm'])
+        r, g, b = Image.open(s.tx['orm']).convert('RGB').resize((1024, 1024), 3).split(); d = os.path.dirname(s.tx['orm']); web = dict(s.tx)     # Roblox trabaja con texturas de 1024
+        for k in ('color', 'normal'): s.tx[k] = os.path.join(d, f'{s.nombre}_{k}_1024.png'); Image.open(web[k]).convert('RGB').resize((1024, 1024), 3).save(s.tx[k])
         for k, c in (('rugosidad', g), ('metal', b)): s.tx[k] = os.path.join(d, f'{s.nombre}_{k}.png'); c.save(s.tx[k])
         s.montar(True); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in s.final]
         bpy.ops.export_scene.fbx(filepath=ruta, use_selection=True, object_types={'MESH'}, bake_anim=False, apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y', path_mode='COPY', embed_textures=True, mesh_smooth_type='OFF')

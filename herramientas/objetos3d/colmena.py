@@ -25,8 +25,12 @@ class Quiste(Objeto):
                 for i in range(1, m+1): x += L*.10*math.cos(a2); y += L*.10*math.sin(a2); a2 += r.uniform(-.3, .3); pp.append((x, y, max(.004, z*(1-i/m))))
                 bs.append(G.tubo(pp, [max(.0120, q[j]*.72*(1-.82*i/m)) for i in range(m+1)], 7, 2))
             for k in range(26): a = r.uniform(0, tau); d = r.uniform(.18, .36); t = r.uniform(.020, .052); e = G.esfera(t, 10, 7, (1, 1, .75)); e.transform(Matrix.Translation((d*math.cos(a), d*math.sin(a), .085-.14*max(0, d-.20)))); bs.append(e)
-            s.pon(G.fundir(bs, .0135, 6200, .012, 7, 5), 'carne', ang=180)
+            s.pon(G.fundir(bs, .0105, 9600, .012, 7, 4), 'carne', ang=180)
             for a, d, t in ((.55, .33, .036), (1.0, .30, .022), (-.62, .31, .042), (-1.15, .33, .026), (2.4, .31, .038), (3.5, .33, .030), (-2.1, .30, .024)): s.pon(G.esfera(t, 14, 9, (1, 1, .85)), 'nucleo', (d*math.cos(a), d*math.sin(a), .098+t*.25))
+            # racimos de huevecillos y espinas
+            for a, d in ((.20, .34), (1.7, .33), (-1.55, .35), (2.95, .35), (4.0, .34)):
+                for k in range(7): b = a+r.uniform(-.13, .13); q = d+r.uniform(-.04, .05); t = r.uniform(.009, .019); s.pon(G.esfera(t, 10, 7, (1, 1, .9)), 'nucleo', (q*math.cos(b), q*math.sin(b), .094-.42*max(0, q-.32)+t*.3))
+            for k in range(22): a = r.uniform(0, tau); d = r.uniform(.20, .36); L = r.uniform(.030, .062); s.pon(G.torno([(.0150, -.014), (.0100, L*.30), (.0045, L*.72), (0, L)], 8), 'hueso', (d*math.cos(a), d*math.sin(a), .085-.20*max(0, d-.24)), (0, r.uniform(20, 55), math.degrees(a)), ang=60)
         A, B = .300, .420
         def piel(a, f, h=0.0):
             """punto sobre el saco: a = vuelta, f de -1 (abajo) a 1 (arriba)"""
@@ -42,7 +46,11 @@ class Quiste(Objeto):
             for (f, a0, a1) in ((-.36, .3, 2.5), (.22, 1.6, 4.1), (-.08, 3.4, 5.4), (.58, .2, 6.0), (-.62, -.9, .5)): p = [piel(vent+.3+a0+(a1-a0)*j/8, f+.10*math.sin(j*1.3), 0) for j in range(9)]; bs.append(G.tubo(p, [.034*(1-.5*abs(j/8-.5)*2)*r.uniform(.8, 1.2)+.006 for j in range(9)], 8, 2))
             c = G.esfera(.125, 14, 9, (1, 1, .60)); c.transform(Matrix.Translation(piel(0, 1, -.015))); bs.append(c); c = G.esfera(.240, 18, 9, (1, 1, .55)); c.transform(Matrix.Translation((0, 0, -.385))); bs.append(c)
             for k in range(20): f = r.uniform(-.7, .9); a = r.uniform(vent+.7, vent+tau-.7); t = r.uniform(.016, .040); e = G.esfera(t, 9, 6); e.transform(Matrix.Translation(piel(a, f, .008))); bs.append(e)
-            s.pon(G.fundir(bs, .0125, 6000, .010, 9, 4), 'carne', ang=180)
+            s.pon(G.fundir(bs, .0100, 9800, .010, 9, 3), 'carne', ang=180)
+            for k in range(26):     # espinas de hueso que salen de las costillas
+                f = r.uniform(-.72, .80); a = r.uniform(vent+.75, vent+tau-.75); p0 = piel(a, f, .010); nn = Vector((p0.x, p0.y, (p0.z-.045)*.55)).normalized(); L = r.uniform(.030, .070); s.pon(G.torno([(.0190, -.018), (.0120, L*.28), (.0052, L*.70), (0, L)], 8), 'hueso', p0, tuple(math.degrees(q) for q in (nn+Vector((0, 0, r.uniform(-.1, .5)))).to_track_quat('Z', 'Y').to_euler()), ang=60)
+            for k in range(9):      # hilos de baba que cuelgan en la ventana
+                a = vent+r.uniform(-.55, .55); f = r.uniform(.45, .85); p = piel(a, f, .006); L = r.uniform(.07, .20); s.tubo('vena', [p, p+Vector((0, 0, -L*.4))+Vector((p.x, p.y, 0))*.05, p+Vector((0, 0, -L))+Vector((p.x, p.y, 0))*.08], [.0055, .0022, .0038], 6, 3, ang=180)
             # venas sobre la ventana de membrana
             for k in range(8):
                 f = -.72+.10*k; a = vent-.62+.05*k if k % 2 else vent+.62-.04*k; d = 1 if k % 2 else -1; p = [piel(a, f, .003)]
