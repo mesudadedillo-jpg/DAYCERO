@@ -2347,8 +2347,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/campus.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.3,
+"zoom": 0.55,
+"alto": 0.4,
 "ocultar": [],
 "velocidades": {},
 "nombres": {},
@@ -2373,8 +2373,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/edificio.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.45,
+"zoom": 0.72,
+"alto": 0.42,
 "ocultar": [],
 "velocidades": {},
 "nombres": {},
@@ -2388,7 +2388,7 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Cinco plantas de cuatro metros, ocho salones por piso, pasillo de casilleros, escalera principal de 21 escalones por piso, escalera de emergencia de ladrillo, el elevador descompuesto y la azotea con los tinacos."
+"texto": "Cinco plantas de cuatro metros, amarillo hueso con pilares negros, ventanas corridas y la entrada de vidrio rota. A un lado, la torre de ladrillo de la escalera de emergencia; arriba, la azotea con los tinacos, los equipos y los ductos."
 },
 {
 "id": "fuente_asta",
@@ -2399,8 +2399,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/fuente_asta.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.35,
+"zoom": 0.62,
+"alto": 0.45,
 "ocultar": [],
 "velocidades": {},
 "nombres": {},
@@ -2425,8 +2425,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/vestibulo.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.0,
+"zoom": 0.8,
+"alto": 0.85,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2454,8 +2454,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/escaleras.glb",
 "inicial": "abrir",
-"zoom": 0.75,
-"alto": 0.5,
+"zoom": 1.25,
+"alto": 0.35,
 "ocultar": [],
 "velocidades": {},
 "nombres": {
@@ -2482,8 +2482,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/mapa/pasillo_labs.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.0,
+"zoom": 0.34,
+"alto": 0.62,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2511,10 +2511,11 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/mapa/laboratorio.glb",
 "inicial": "golpes",
-"zoom": 0.75,
-"alto": 1.1,
+"zoom": 0.8,
+"alto": 0.85,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {
@@ -2541,8 +2542,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.3",
 "archivo": "modelos/mapa/bano_tercero.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.0,
+"zoom": 0.8,
+"alto": 0.85,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2570,8 +2571,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/mapa/salon_407.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.1,
+"zoom": 0.62,
+"alto": 0.85,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2599,8 +2600,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/quinto_piso.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.5,
+"zoom": 0.72,
+"alto": 0.7,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2628,8 +2629,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/pasillo.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.0,
+"zoom": 0.3,
+"alto": 0.62,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2646,7 +2647,7 @@ window.DC_MODELOS3D = [
 "Viene en el paquete de escenarios"
 ]
 ],
-"texto": "Sesenta y cuatro metros de casilleros grises, del 501 al 508. La máquina de café, la ventana del extremo sur y el 504 atrancado con un casillero atravesado, dos butacas y un bote de basura."
+"texto": "Sesenta y cuatro metros de casilleros azules, del 501 al 508. La máquina de café, la ventana del extremo sur y el 504 atrancado con un casillero atravesado, dos butacas y un bote de basura."
 },
 {
 "id": "salon_503",
@@ -2657,8 +2658,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/salon_503.glb",
 "inicial": "abrir",
-"zoom": 0.75,
-"alto": 1.1,
+"zoom": 0.62,
+"alto": 0.85,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2688,8 +2689,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.9",
 "archivo": "modelos/mapa/cuarto_zet.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.0,
+"zoom": 1.0,
+"alto": 0.75,
 "ocultar": [
 "techo",
 "lamparas"
@@ -2717,10 +2718,11 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/mapa/cafeteria.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.1,
+"zoom": 0.78,
+"alto": 0.85,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {},
@@ -2745,10 +2747,11 @@ window.DC_MODELOS3D = [
 "aparece": "1.6",
 "archivo": "modelos/mapa/biblioteca.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 1.1,
+"zoom": 0.78,
+"alto": 0.85,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {},
@@ -2773,10 +2776,11 @@ window.DC_MODELOS3D = [
 "aparece": "1.2",
 "archivo": "modelos/mapa/gimnasio.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.5,
+"zoom": 0.8,
+"alto": 0.62,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {},
@@ -2801,10 +2805,11 @@ window.DC_MODELOS3D = [
 "aparece": "1.7",
 "archivo": "modelos/mapa/talleres.glb",
 "inicial": "cortina",
-"zoom": 0.75,
-"alto": 0.5,
+"zoom": 0.72,
+"alto": 0.62,
 "ocultar": [
-"techo"
+"techo",
+"lamparas"
 ],
 "velocidades": {},
 "nombres": {
@@ -2831,8 +2836,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.5",
 "archivo": "modelos/mapa/estacionamiento.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.4,
+"zoom": 0.62,
+"alto": 0.45,
 "ocultar": [],
 "velocidades": {},
 "nombres": {},
@@ -2857,8 +2862,8 @@ window.DC_MODELOS3D = [
 "aparece": "1.1",
 "archivo": "modelos/mapa/entrada_estadio.glb",
 "inicial": "",
-"zoom": 0.75,
-"alto": 0.45,
+"zoom": 0.72,
+"alto": 0.38,
 "ocultar": [],
 "velocidades": {},
 "nombres": {
@@ -2870,6 +2875,6 @@ window.DC_MODELOS3D = [
 "Pieza del mapa"
 ]
 ],
-"texto": "El día de la inauguración de los Juegos Interuniversitarios."
+"texto": "El día de la inauguración de los Juegos Interuniversitarios: el arco azul, las taquillas, los torniquetes y el confeti todavía en el piso."
 }
 ];
