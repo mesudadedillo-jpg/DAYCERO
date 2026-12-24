@@ -1,5 +1,5 @@
 // node a_web.mjs entrada.glb salida.glb salida_movil.glb : agrega las animaciones, pasa las texturas a webp y comprime las mallas
-// Las animaciones viven en animaciones.json (las mismas de los objetos anteriores, más las nuevas). Necesita @gltf-transform, meshoptimizer y sharp.
+// Las animaciones viven en animaciones.json (lo escribe movimiento.py). Necesita @gltf-transform, meshoptimizer y sharp.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { NodeIO } from "@gltf-transform/core"; import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, weld, simplify, textureCompress, meshopt, cloneDocument } from "@gltf-transform/functions";
@@ -14,15 +14,21 @@ for (const m of r.listMaterials()) {
   if (n === id) m.setOcclusionTexture(m.getMetallicRoughnessTexture());
   if (n.startsWith("calcomania")) m.setAlphaMode("MASK").setAlphaCutoff(0.45);
 }
-// la pose quieta de los frascos es la de «ya asentados»
-for (const n of ["sin_asentar_rojo", "sin_asentar_blanco"]) if (nodo[n]) nodo[n].setScale([1e-4, 1e-4, 1e-4]);
-const faltan = [];
-for (const [clip, canales] of Object.entries(JSON.parse(fs.readFileSync(path.join(AQUI, "animaciones.json")))[id] || {})) {
+// animaciones.json sale de movimiento.py: grupos vacíos, de quién cuelga cada nodo, efectos escondidos y los clips
+const mov = JSON.parse(fs.readFileSync(path.join(AQUI, "animaciones.json")))[id] || { grupos: {}, padres: {}, ocultos: [], clips: {} }, faltan = [], escena = r.listScenes()[0];
+for (const [n, p] of Object.entries(mov.grupos)) escena.addChild(nodo[n] = doc.createNode(n).setTranslation(p));
+const lugar = Object.fromEntries(Object.entries(nodo).map(([n, x]) => [n, x.getTranslation()]));
+for (const [n, p] of Object.entries(mov.padres)) {
+  if (!nodo[n] || !nodo[p]) { faltan.push(n); continue; }
+  escena.removeChild(nodo[n]); nodo[p].addChild(nodo[n]); nodo[n].setTranslation(lugar[n].map((v, i) => v - lugar[p][i]));
+}
+for (const n of mov.ocultos) nodo[n] ? nodo[n].setScale([1e-4, 1e-4, 1e-4]) : faltan.push(n);
+for (const [clip, { canales }] of Object.entries(mov.clips)) {
   const a = doc.createAnimation(clip);
   for (const c of canales) {
     if (!nodo[c.nodo]) { faltan.push(c.nodo); continue; }
-    let v = c.v; if (c.suma) { const t = nodo[c.nodo].getTranslation(); v = v.map((x, i) => x + t[i % 3]); }
-    const s = doc.createAnimationSampler().setInterpolation(c.tipo || "LINEAR")
+    let v = c.v; if (c.ruta === "translation") { const t = nodo[c.nodo].getTranslation(); v = v.map((x, i) => x + t[i % 3]); }
+    const s = doc.createAnimationSampler().setInterpolation("LINEAR")
       .setInput(doc.createAccessor().setType("SCALAR").setArray(new Float32Array(c.t)).setBuffer(buf)).setOutput(doc.createAccessor().setType(c.ruta === "rotation" ? "VEC4" : "VEC3").setArray(new Float32Array(v)).setBuffer(buf));
     a.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(nodo[c.nodo]).setTargetPath(c.ruta).setSampler(s));
   }

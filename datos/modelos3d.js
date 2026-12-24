@@ -1934,17 +1934,12 @@ window.DC_MODELOS3D = [
 "aparece": "",
 "archivo": "modelos/objetos/dron_mensajero.glb",
 "inicial": "volar",
-"zoom": 1.0,
+"zoom": 1.2,
 "velocidades": {},
 "nombres": {
 "volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"entregar": "Entregar la carga",
+"derribado": "Lo derriban"
 },
 "ficha": [
 [
@@ -2003,14 +1998,10 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
 "pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"hablar": "BARK habla",
+"encender": "Se enciende",
+"seguros": "Abrir los seguros"
 },
 "ficha": [
 [
@@ -2029,17 +2020,12 @@ window.DC_MODELOS3D = [
 "aparece": "",
 "archivo": "modelos/objetos/jeringa_milagrosa.glb",
 "inicial": "brillar",
-"zoom": 1.0,
+"zoom": 1.35,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
 "brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"aplicar": "Aplicar",
+"flotar": "Flotar"
 },
 "ficha": [
 [
@@ -2058,17 +2044,12 @@ window.DC_MODELOS3D = [
 "aparece": "",
 "archivo": "modelos/objetos/jeringa_infectada.glb",
 "inicial": "brillar",
-"zoom": 1.0,
+"zoom": 1.35,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"brillar": "Palpitar",
+"aplicar": "Aplicar",
+"flotar": "Flotar"
 },
 "ficha": [
 [
@@ -2091,6 +2072,7 @@ window.DC_MODELOS3D = [
 "velocidades": {},
 "nombres": {
 "asentar": "Se asientan",
+"agitar": "Agitar",
 "azules": "Sin asentar",
 "asentados": "Ya asentados"
 },
@@ -2118,14 +2100,9 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
 "abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"dispensar": "Entregar una dosis",
+"activa": "Activa"
 },
 "ficha": [
 [
@@ -2147,14 +2124,8 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
 "latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"alterado": "Alterado"
 },
 "ficha": [
 [
@@ -2176,14 +2147,8 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
 "cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"forcejeo": "Alguien atrapado"
 },
 "ficha": [
 [
@@ -2201,18 +2166,12 @@ window.DC_MODELOS3D = [
 "version": "",
 "aparece": "",
 "archivo": "modelos/objetos/barricada.glb",
-"inicial": "",
-"zoom": 1.0,
+"inicial": "golpes",
+"zoom": 1.15,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"golpes": "La golpean",
+"romper": "La rompen"
 },
 "ficha": [
 [
@@ -2234,14 +2193,9 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"vigilar": "Vigilar",
+"detectar": "Detecta a alguien",
+"hackeada": "Josh la hackea"
 },
 "ficha": [
 [
@@ -2263,14 +2217,8 @@ window.DC_MODELOS3D = [
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
 "abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"golpes": "Algo golpea adentro"
 },
 "ficha": [
 [
@@ -2278,7 +2226,7 @@ window.DC_MODELOS3D = [
 "Objeto del juego"
 ]
 ],
-"texto": "Grises, como los 64 metros del pasillo del quinto piso."
+"texto": "Azules, como los 64 metros del pasillo del quinto piso."
 },
 {
 "id": "extintor_pared",
@@ -2288,18 +2236,12 @@ window.DC_MODELOS3D = [
 "version": "",
 "aparece": "",
 "archivo": "modelos/objetos/extintor_pared.glb",
-"inicial": "",
-"zoom": 1.0,
+"inicial": "usar",
+"zoom": 1.45,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
 "abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"usar": "Usar"
 },
 "ficha": [
 [
@@ -2317,18 +2259,12 @@ window.DC_MODELOS3D = [
 "version": "",
 "aparece": "",
 "archivo": "modelos/objetos/expendedora.glb",
-"inicial": "",
+"inicial": "vender",
 "zoom": 1.0,
 "velocidades": {},
 "nombres": {
-"volar": "Volar",
-"pensar": "BARK piensa",
-"brillar": "Brillar",
-"abrir": "Abrir",
-"activa": "Activa",
-"latir": "Latir",
-"cerrar": "Cerrar",
-"vigilar": "Vigilar"
+"vender": "Vender",
+"parpadear": "Parpadear"
 },
 "ficha": [
 [

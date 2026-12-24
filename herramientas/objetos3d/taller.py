@@ -31,6 +31,16 @@ class Objeto:
         s.actual, s.T = a, t
 
     @contextmanager
+    def parte(s, nombre, eje):
+        """pieza que se mueve aparte. Se sigue modelando en las mismas coordenadas de donde se llama; eje: su punto de giro, en esas coordenadas"""
+        base = Matrix.Translation(s.nodos[s.actual[1:]]) @ s.T; piv = s.nodos.get(nombre) or base @ Vector(eje)
+        with s.nodo(nombre, piv): s.T = Matrix.Translation(-piv) @ base; yield s
+
+    def copia(s, molde, nodo, m):
+        """pone otra copia de un molde en un nodo ya creado; m: matriz en coordenadas del objeto"""
+        s.inst.append((molde, nodo, Matrix.Translation(-s.nodos[nodo]) @ m))
+
+    @contextmanager
     def molde(s, nombre, copias):
         """copias: matrices dentro del nodo actual (o {nodo: matriz})"""
         a, t, base = s.actual, s.T, s.T.copy(); s.moldes[nombre] = []
@@ -61,6 +71,12 @@ class Objeto:
         """baja (o sube) esas copias del molde hasta que toquen el piso"""
         mios = [i for i, q in enumerate(s.inst) if q[0] == molde]; V = [v.co for _, me in s.moldes[molde] for v in me.vertices]
         for k in cuales: m, n, x = s.inst[mios[k]]; s.inst[mios[k]] = (m, n, Matrix.Translation((0, 0, -min((x @ v).z for v in V))) @ x)
+
+    def centra(s, nodos, c):
+        """pasa el punto de giro de esos nodos al punto c de su primera pieza"""
+        for n in nodos:
+            i = next(k for k, q in enumerate(s.inst) if q[1] == n and q[0][0] != '@'); p = s.inst[i][2] @ Vector(c); s.nodos[n] = s.nodos[n]+p
+            s.inst = [(m, a, Matrix.Translation(-p) @ x) if a == n else (m, a, x) for m, a, x in s.inst]
 
     # atajos
     def caja(s, mat, tam, pos=(0, 0, 0), rot=(0, 0, 0), b=.004, seg=1, **k): s.pon(G.caja(tam, b, seg), mat, pos, rot, **k)
@@ -125,13 +141,17 @@ class Objeto:
         bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; bpy.ops.object.modifier_apply(modifier='n')
 
     def _quita_tapadas(s):
-        """borra las caras que quedan dentro de otra pieza: nadie las ve y gastan textura"""
+        """borra las caras que quedan dentro de otra pieza del mismo nodo: nadie las ve y gastan textura (lo que tapa otro nodo se queda, porque al moverse se destapa)"""
+        de = {}; [de.setdefault(m, n) for m, n, _ in s.inst]
+        for nodo in dict.fromkeys(de.values()): s._tapadas_de({n: o for n, o in s.obs.items() if de[n] == nodo})
+
+    def _tapadas_de(s, obs):
         V, F, bases = [], [], {}
-        for n, ob in s.obs.items():
+        for n, ob in obs.items():
             bases[n] = len(F); b = len(V); X = s.prim[n]; V += [X @ v.co for v in ob.data.vertices]; F += [[b+i for i in p.vertices] for p in ob.data.polygons]
         bvh = BVHTree.FromPolygons(V, F); nor = [None]*len(F); rng = random.Random(3); eps = s.u*1e-4
         dirs = [Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized() for _ in range(26)]
-        for n, ob in s.obs.items():
+        for n, ob in obs.items():
             X = s.prim[n]; R = X.to_3x3(); quita = []; base = bases[n]
             for p in ob.data.polygons:
                 N = (R @ p.normal).normalized(); pts = [X @ p.center]+[X @ (p.center.lerp(ob.data.vertices[i].co, .8)) for i in p.vertices]; visto = False

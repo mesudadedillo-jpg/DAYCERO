@@ -26,10 +26,7 @@ class Quiste(Objeto):
                 bs.append(G.tubo(pp, [max(.0120, q[j]*.72*(1-.82*i/m)) for i in range(m+1)], 7, 2))
             for k in range(26): a = r.uniform(0, tau); d = r.uniform(.18, .36); t = r.uniform(.020, .052); e = G.esfera(t, 10, 7, (1, 1, .75)); e.transform(Matrix.Translation((d*math.cos(a), d*math.sin(a), .085-.14*max(0, d-.20)))); bs.append(e)
             s.pon(G.fundir(bs, .0105, 9600, .012, 7, 4), 'carne', ang=180)
-            for a, d, t in ((.55, .33, .036), (1.0, .30, .022), (-.62, .31, .042), (-1.15, .33, .026), (2.4, .31, .038), (3.5, .33, .030), (-2.1, .30, .024)): s.pon(G.esfera(t, 14, 9, (1, 1, .85)), 'nucleo', (d*math.cos(a), d*math.sin(a), .098+t*.25))
-            # racimos de huevecillos y espinas
-            for a, d in ((.20, .34), (1.7, .33), (-1.55, .35), (2.95, .35), (4.0, .34)):
-                for k in range(7): b = a+r.uniform(-.13, .13); q = d+r.uniform(-.04, .05); t = r.uniform(.009, .019); s.pon(G.esfera(t, 10, 7, (1, 1, .9)), 'nucleo', (q*math.cos(b), q*math.sin(b), .094-.42*max(0, q-.32)+t*.3))
+            with s.parte('huevos', (0, 0, .090)): s.huevos()
             for k in range(22): a = r.uniform(0, tau); d = r.uniform(.20, .36); L = r.uniform(.030, .062); s.pon(G.torno([(.0150, -.014), (.0100, L*.30), (.0045, L*.72), (0, L)], 8), 'hueso', (d*math.cos(a), d*math.sin(a), .085-.20*max(0, d-.24)), (0, r.uniform(20, 55), math.degrees(a)), ang=60)
         A, B = .300, .420
         def piel(a, f, h=0.0):
@@ -58,5 +55,12 @@ class Quiste(Objeto):
                 s.tubo('vena', p, [.0115*(1-.8*j/5) for j in range(6)], 6, 3, ang=180)
             # adentro: líquido que brilla y la jeringa clavada
             s.pon(G.loft([[Vector((.66*v.x, .66*v.y, -.31+.44*j/7)) for v in [piel(tau*i/18, -.80+1.45*j/7, 0) for i in range(18)]] for j in range(8)]), 'nucleo', ang=180)
-            with s.en((.176, -.181, .040), (14, -12, -44), esc=(1.22, 1.22, 1.22)):
+            with s.parte('jeringa', (.176, -.181, .040)), s.en((.176, -.181, .040), (14, -12, -44), esc=(1.22, 1.22, 1.22)):
                 s.cil('vidrio', .030, .170, b=.003, lados=18); s.cil('suero_infecto', .0255, .130, (0, 0, -.014), b=.002, lados=16); s.cil('plastico_gris', .0335, .016, (0, 0, .088), b=.003, lados=18); s.pon(G.torno([(0, -.118), (.006, -.118), (.012, -.104), (.033, -.096), (.0335, -.084), (.030, -.082)], 18), 'plastico_gris'); s.cil('plastico_gris', .0090, .070, (0, 0, .130), lados=10); s.cil('plastico_gris', .026, .008, (0, 0, .168), b=.002, lados=18); s.cil('goma', .0255, .018, (0, 0, .062), b=.002, lados=16)
+
+    def huevos(s):
+        r = s.r
+        for a, d, t in ((.55, .33, .036), (1.0, .30, .022), (-.62, .31, .042), (-1.15, .33, .026), (2.4, .31, .038), (3.5, .33, .030), (-2.1, .30, .024)): s.pon(G.esfera(t, 14, 9, (1, 1, .85)), 'nucleo', (d*math.cos(a), d*math.sin(a), .098+t*.25))
+        # racimos de huevecillos y espinas
+        for a, d in ((.20, .34), (1.7, .33), (-1.55, .35), (2.95, .35), (4.0, .34)):
+            for k in range(7): b = a+r.uniform(-.13, .13); q = d+r.uniform(-.04, .05); t = r.uniform(.009, .019); s.pon(G.esfera(t, 10, 7, (1, 1, .9)), 'nucleo', (q*math.cos(b), q*math.sin(b), .094-.42*max(0, q-.32)+t*.3))

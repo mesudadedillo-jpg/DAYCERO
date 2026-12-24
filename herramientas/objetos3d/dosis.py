@@ -25,16 +25,17 @@ class Jeringa(Objeto):
                 s.pon(G.prisma(rrect(.044, .100, .018, 5), .009, .0028, 2), s.casco, (0, 0, -.1045)); [s.caja(s.casco, (.030, .0030, .0110), (0, y, -.1045), b=.0010) for y in (-.044, -.038, -.032, .032, .038, .044)]
                 for g in (60, 180, 300): a = math.radians(g); s.tubo(s.jaula, [(.0322*math.cos(a), .0322*math.sin(a), -.086), (.0332*math.cos(a), .0332*math.sin(a), -.070), (.0332*math.cos(a), .0332*math.sin(a), .090), (.0322*math.cos(a), .0322*math.sin(a), .106)], .0024, 6)
                 for z in (-.030, .050): s.pon(G.torno([(.0318, z-.0020), (.0345, z-.0016), (.0345, z+.0016), (.0318, z+.0020)], 28), s.jaula)
-                s.pon(G.torno([(0, -.070), (.0200, -.070), (.0258, -.074), (.0262, -.076), (.0262, -.079), (.0250, -.081), (.0262, -.083), (.0262, -.087), (.0240, -.089), (0, -.089)][::-1], 22), 'goma')
-                for g in (0, 90): s.caja(s.casco, (.0165, .0030, .104), (0, 0, -.1400), (0, 0, g), b=.0008)
-                s.pon(G.torno([(0, -.2100), (.0220, -.2100), (.0255, -.2085), (.0260, -.2060), (.0260, -.2025), (.0240, -.2000), (.0100, -.1965), (0, -.1965)], 26), s.casco); s.pon(G.anillo(.0165, .0014, 24, 6), s.casco, (0, 0, -.2100))
+                with s.parte('embolo', (0, 0, -.079)):
+                  s.pon(G.torno([(0, -.070), (.0200, -.070), (.0258, -.074), (.0262, -.076), (.0262, -.079), (.0250, -.081), (.0262, -.083), (.0262, -.087), (.0240, -.089), (0, -.089)][::-1], 22), 'goma')
+                  for g in (0, 90): s.caja(s.casco, (.0165, .0030, .104), (0, 0, -.1400), (0, 0, g), b=.0008)
+                  s.pon(G.torno([(0, -.2100), (.0220, -.2100), (.0255, -.2085), (.0260, -.2060), (.0260, -.2025), (.0240, -.2000), (.0100, -.1965), (0, -.1965)], 26), s.casco); s.pon(G.anillo(.0165, .0014, 24, 6), s.casco, (0, 0, -.2100))
                 # segunda pasada: resorte del émbolo, estrías, tornillos de la jaula, seguro y etiqueta
-                s.pon(G.muelle(.0125, .080, 8, .0013, 5, 12), 'acero_usado' if s.torcida else 'acero', (0, 0, -.1930))
+                with s.parte('resorte', (0, 0, -.1130)): s.pon(G.muelle(.0125, .080, 8, .0013, 5, 12), 'acero_usado' if s.torcida else 'acero', (0, 0, -.1930))
                 with s.molde('estria', [M((0, 0, 0), (0, 0, 12*k)) for k in range(30)]): s.caja(s.casco, (.0016, .0028, .0088), (.0343, 0, .1080), b=.0006, dens=.7)
                 with s.molde('tor_j', [M((.0338*math.cos(math.radians(g)), .0338*math.sin(math.radians(g)), z), (0, 0, g), 'x') for g in (60, 180, 300) for z in (-.030, .050)]): s.tornillo((0, 0, .0010), 'z', .0026, 'cromo', .0013)
                 s.pon(G.prisma(rrect(.020, .012, .003, 3), .006, .0015), s.casco, (.0345, 0, -.092), (0, 90, 0)); s.caja('plastico_naranja', (.0060, .0085, .0100), (.0375, 0, -.092), b=.0016)
-                for z in (-.158, -.168, -.178): s.caja(s.casco, (.0190, .0190, .0020), (0, 0, z), b=.0006)
-                with s.molde('raya_p', [M((0, 0, 0), (0, 0, 24*k)) for k in range(15)]): s.caja(s.casco, (.0016, .0036, .0060), (.0258, 0, -.2042), b=.0006, dens=.6)
+                with s.parte('embolo', None): [s.caja(s.casco, (.0190, .0190, .0020), (0, 0, z), b=.0006) for z in (-.158, -.168, -.178)]
+                with s.parte('embolo', None), s.molde('raya_p', [M((0, 0, 0), (0, 0, 24*k)) for k in range(15)]): s.caja(s.casco, (.0016, .0036, .0060), (.0258, 0, -.2042), b=.0006, dens=.6)
                 # punta: rosca, casquillo y aguja cortada en bisel
                 s.pon(G.torno([(.0100, .136), (.0110, .138), (.0110, .146), (.0085, .149), (.0068, .163), (.0040, .167), (0, .167)], 16), s.casco if s.torcida else 'plastico_azul'); [s.caja(s.casco if s.torcida else 'plastico_azul', (.0022, .0018, .012), (.0105*math.cos(a), .0105*math.sin(a), .143), (0, 0, math.degrees(a)), b=.0005) for a in [math.pi/4*k for k in range(8)]]
                 n = 8; r = .00165; P = lambda z, x0, corte=0: [(x0+r*math.cos(2*math.pi*k/n), r*math.sin(2*math.pi*k/n), z+corte*math.cos(2*math.pi*k/n)) for k in range(n)]; t = s.torcida
@@ -65,7 +66,7 @@ class Infectada(Jeringa):
         def sup(a, z, h=0): return Vector(((.0305+h)*math.cos(a), (.0305+h)*math.sin(a), z))
         for k in range(46): a = r.uniform(-2.7, 1.9); z = -.098+abs(r.gauss(0, .040)); t = r.uniform(.0065, .0135)*(1-.45*(z+.09)/.1); bs.append(G.esfera(max(.0035, t), 10, 7, (1, 1, .8))); bs[-1].transform(Matrix.Translation(sup(a, z, -.0005)))
         for k in range(6): a = r.uniform(1.2, 4.6); z = .100+r.uniform(-.008, .012); bs.append(G.esfera(r.uniform(.0045, .0080), 10, 7)); bs[-1].transform(Matrix.Translation(sup(a, z, .001)))
-        s.pon(G.fundir(bs, .0014, 2200, .0012, 170, 3), 'biomasa', ang=180)
+        with s.parte('costra', (0, 0, -.060)): s.pon(G.fundir(bs, .0014, 2200, .0012, 170, 3), 'biomasa', ang=180)
         s.imagen('grieta', Le.estrella(256, 11)); s.pon(G.torno([(.0305, .030), (.0305, .078)], 6, -196, -106), 'calcomania|grieta')
         for k in range(13):       # venas que avanzan sobre el vidrio hacia la aguja
             a = -2.4+.38*k+r.uniform(-.12, .12); z = -.080; p = []; n = r.randint(5, 8)

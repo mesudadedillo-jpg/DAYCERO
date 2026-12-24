@@ -16,7 +16,7 @@ MAT = {
     'laton': dict(color=(.58, .40, .16), rug=.3, metal=1, rayas=.4, mugre=.6, polvo=0),
     'cobre': dict(color=(.60, .28, .15), rug=.35, metal=1, rayas=.2, mugre=.5, polvo=0),
     'pintura_roja': dict(color=(.36, .010, .010), rug=.33, metal=0, filo=.6, bajo=(.40, .40, .41), rayas=.4, mugre=.5, polvo=.12, grano=.05, grano_esc=500),
-    'pintura_locker': dict(color=(.105, .135, .172), rug=.42, metal=0, filo=.72, bajo=(.25, .245, .24), rayas=.55, mugre=.65, polvo=.12, oxido=.24, abajo=.24, grano=.08, grano_esc=400, gota=.5),
+    'pintura_locker': dict(color=(.150, .272, .450), rug=.42, metal=0, filo=.72, bajo=(.25, .245, .24), rayas=.55, mugre=.65, polvo=.12, oxido=.24, abajo=.24, grano=.08, grano_esc=400, gota=.5),
     'pintura_gris': dict(color=(.20, .21, .22), rug=.45, metal=0, filo=.7, bajo=(.40, .40, .41), rayas=.45, mugre=.6, polvo=.18, oxido=.12, gota=.4),
     'pintura_blanca': dict(color=(.58, .585, .57), rug=.38, metal=0, filo=.55, bajo=(.30, .30, .31), rayas=.35, mugre=.6, polvo=.05, oxido=.05, gota=.55, grano=.04, grano_esc=500),
     'pintura_amarilla': dict(color=(.70, .37, .015), rug=.42, metal=0, filo=.7, bajo=(.10, .10, .11), rayas=.5, mugre=.55, polvo=.08),

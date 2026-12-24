@@ -52,6 +52,13 @@ def resplandor(n=128, R=.5, ancho=.16, color=(20, 125, 255), fuerza=.85):
     return Image.fromarray(np.dstack([np.full_like(a, c) for c in color]+[a*255]).astype(np.uint8), 'RGBA')
 
 
+def nube(n=128, color=(214, 218, 222), fuerza=.62, sem=3):
+    """polvo o humo suave"""
+    y, x = np.mgrid[0:n, 0:n]/n-.5; a = 0*x; r = random.Random(sem)
+    for k in range(15): q = r.uniform(0, 6.283); d = r.uniform(0, .27); t = r.uniform(.07, .14); a = np.maximum(a, np.exp(-((x-d*math.cos(q))**2+(y-d*math.sin(q))**2)/(2*t*t))*r.uniform(.6, 1))
+    a = a*np.clip((.5-np.hypot(x, y))/.16, 0, 1)*fuerza; return Image.fromarray(np.dstack([np.full_like(a, c) for c in color]+[a*255]).astype(np.uint8), 'RGBA')
+
+
 def codigo(d, x, y, w, h, sem=1):
     r = random.Random(sem); c = x
     while c < x+w: k = r.choice((2, 2, 3, 5)); d.rectangle((c, y, c+k-1, y+h), fill=(20, 20, 20, 255)); c += k+r.choice((2, 3, 4))
