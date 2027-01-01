@@ -220,14 +220,14 @@ window.DC_PERSONAJES = [
     arma: "Un libro que tenía que devolver"
   },
   {
-    id: "telefono", nombre: "Los del otro lado del teléfono", grupo: "lista", aparece: "1.1", color: "#6fb3d9",
+    id: "telefono", cuantos: "×5", nombre: "Los del otro lado del teléfono", grupo: "lista", aparece: "1.1", color: "#6fb3d9",
     rol: "Contéstame aunque sea con un punto", edad: "Mamás, papás y uno que no contesta",
     frase: "Mamá, contesta.",
     descripcion: "No salen en ninguna escena. Salen en las pantallas: llamadas perdidas, mensajes a medias y tres puntitos que aparecen y se borran.",
     arma: "Volver a marcar"
   },
   {
-    id: "sin_nombre", nombre: "Los que no tenían nombre", grupo: "lista", aparece: "1.2", color: "#b56d6d",
+    id: "sin_nombre", cuantos: "×7", nombre: "Los que no tenían nombre", grupo: "lista", aparece: "1.2", color: "#b56d6d",
     rol: "Yo también venía nada más por hoy", edad: "Siete renglones de la lista",
     frase: "Alguien tiene que saber quiénes eran.",
     descripcion: "Los que en el libro son una sudadera, unos audífonos o un chaleco naranja. Elena me pidió que les buscara el renglón completo. BARK se tardó tres noches.",

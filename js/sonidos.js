@@ -124,7 +124,10 @@ window.DC_EFECTOS = (function () {
     let f = null;
     for (const m of parte.fondos) if (m.y < linea) f = m;
     if (f && f !== parte.fondoActual) { parte.fondoActual = f; if (activo()) ponerFondo(f.archivo, f.vol); }
+    // Al empezar desde arriba, lo que ya está en la primera pantalla también suena, uno por uno
+    if (antes === null && linea <= alto * 0.65) parte.primeros = parte.efectos.filter((m) => m.y < linea).slice(0, 3);
     if (!activo()) return;
+    soltarPrimeros();
     if (antes !== null && linea > antes && linea - antes < alto * 1.2) {
       const nuevos = parte.efectos.filter((m) => m.y >= antes && m.y < linea);
       nuevos.slice(-3).forEach((m) => tocar(m.archivo, m.vol));
@@ -132,6 +135,12 @@ window.DC_EFECTOS = (function () {
     // deja listos los que vienen en la siguiente pantalla y media
     parte.efectos.forEach((m) => { if (m.y >= linea && m.y < linea + alto * 1.5) cargar(m.archivo); });
     parte.fondos.forEach((m) => { if (m.archivo && m.y >= linea && m.y < linea + alto * 1.5) cargar(m.archivo); });
+  }
+  function soltarPrimeros() {
+    const de = parte, lista = (de && de.primeros) || [];
+    if (!lista.length) return;
+    de.primeros = null;
+    lista.forEach((m, i) => setTimeout(() => { if (parte === de && activo()) tocar(m.archivo, m.vol); }, 700 + i * 1600));
   }
   const activo = () => !!(ctx && ctx.state === "running" && volumen > 0);
 
@@ -141,6 +150,7 @@ window.DC_EFECTOS = (function () {
     const listo = () => {
       const ok = ctx.state === "running";
       if (ok && parte && parte.fondoActual && !fondo) ponerFondo(parte.fondoActual.archivo, parte.fondoActual.vol);
+      if (ok) soltarPrimeros();
       if (avisar) avisar(ok);
       return ok;
     };

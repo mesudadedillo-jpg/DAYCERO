@@ -30,6 +30,7 @@
     leidos: new Set(guardado.leer("leidos", [])),
     posiciones: guardado.leer("posiciones", {}),
     ultima: guardado.leer("ultima", null),
+    lejos: guardado.leer("lejos", null) || guardado.leer("ultima", null), // la parte más adelantada que ha abierto: releer no cierra expedientes
     ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false, ambienteLector: true, volLector: 0.3, volEfectos: 0.8, silencio: false }, guardado.leer("ajustes", {}))
   };
   // Qué suena al leer: "efectos" (lo normal), "musica" o "nada". Quien ya había apagado el ambiente se queda sin sonido.
@@ -40,6 +41,7 @@
     guardado.escribir("leidos", Array.from(estado.leidos));
     guardado.escribir("posiciones", estado.posiciones);
     guardado.escribir("ultima", estado.ultima);
+    guardado.escribir("lejos", estado.lejos);
     guardado.escribir("ajustes", estado.ajustes);
   };
 
@@ -122,11 +124,11 @@
 
   // Una tarjeta se desbloquea al haber llegado a esa parte (leída o empezada).
   const desbloqueado = (id) => id === "extra" ? SELLO.abierto : estado.ajustes.spoilers || !id || id === "prologo" || leido(id) ||
-    (estado.ultima && indiceParte(estado.ultima) >= indiceParte(id));
+    (estado.lejos && indiceParte(estado.lejos) >= indiceParte(id));
 
   // Una hoja de expediente se abre al TERMINAR la parte donde pasa (o al ir ya más adelante).
   const hojaAbierta = (desde) => !desde || estado.ajustes.spoilers || leido(desde) ||
-    !!(estado.ultima && indiceParte(estado.ultima) > indiceParte(desde));
+    !!(estado.lejos && indiceParte(estado.lejos) > indiceParte(desde));
   const nombrePj = (p) => (p.oculto && !hojaAbierta(p.hasta) ? p.oculto : p.nombre);
 
   /* ---------- Aviso ---------- */
@@ -796,7 +798,7 @@
   }
 
   const GRUPOS_PJ = { grupo: "El grupo", secundario: "Secundario", lista: "La lista", maquina: "Máquina", infectado: "Infectado" };
-  const artePersonaje = (p) => p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(nombrePj(p))}" loading="lazy">` : `<span class="inicial">${esc(nombrePj(p).replace(/^(El|La|Los) /, "").charAt(0).toUpperCase())}</span>`;
+  const artePersonaje = (p) => p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(nombrePj(p))}" loading="lazy">` : `<span class="inicial">${esc(p.cuantos || nombrePj(p).replace(/^(El|La|Los) /, "").charAt(0).toUpperCase())}</span>`;
   // el enlace al modelo 3D solo sale si ese modelo ya se puede ver
   function modeloPj(p) {
     if (!p.modelo3d) return "";
@@ -1096,6 +1098,7 @@
     const p = buscarParte(id);
     if (!p) return;
     estado.ultima = id;
+    if (!estado.lejos || indiceParte(id) > indiceParte(estado.lejos)) estado.lejos = id;
     guardarTodo();
     aplicarAjustes();
 
