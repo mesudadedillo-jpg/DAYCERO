@@ -26,7 +26,7 @@ window.DC_EFECTOS = (function () {
       .then((b) => new Promise((ok, mal) => ctx.decodeAudioData(b, ok, mal)));
     memoria.set(nombre, p);
     p.catch(() => memoria.delete(nombre));
-    while (memoria.size > 12) memoria.delete(memoria.keys().next().value);      // no llenar la memoria del celular
+    while (memoria.size > 18) memoria.delete(memoria.keys().next().value);      // no llenar la memoria del celular
     return p;
   }
 
@@ -78,7 +78,8 @@ window.DC_EFECTOS = (function () {
     const de = parte;
     cargar(nombre).then((buf) => {
       if (parte !== de || !ctx) return;
-      if (sonando.length >= 3) { const v = sonando.shift(); try { v.stop(ctx.currentTime + 0.1); } catch (e) {} }
+      if (siguienteLibre > ctx.currentTime + 1.7) return;       // quien pasa muy rápido no junta una fila de ruidos atrasados
+      if (sonando.length >= 4) { const v = sonando.shift(); try { v.stop(ctx.currentTime + 0.1); } catch (e) {} }
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(salida);
       const t = Math.max(ctx.currentTime, siguienteLibre); siguienteLibre = t + 0.55;       // en orden, no todos a la vez
