@@ -1,6 +1,6 @@
 /* ==========================================================
    Día Cero: Carne y Acero — app del lector
-   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/taller/aranoide  #/musica  #/apoyar  #/creditos  #/archivo
+   Rutas:  #/  #/capitulos  #/leer/1.3  #/personajes  #/personajes/josh  #/taller/aranoide  #/musica  #/apoyar  #/creditos  #/archivo
    ========================================================== */
 (function () {
   "use strict";
@@ -8,6 +8,7 @@
   const CFG = window.DC_CONFIG || {};
   const HIST = window.DC_HISTORIA || { capitulos: [] };
   const PERS = window.DC_PERSONAJES || [];
+  const EXPED = window.DC_EXPEDIENTES || {};
   const MUSICA = window.DC_MUSICA || [];
   const ESCENAS = window.DC_ESCENAS || {};
 
@@ -29,8 +30,12 @@
     leidos: new Set(guardado.leer("leidos", [])),
     posiciones: guardado.leer("posiciones", {}),
     ultima: guardado.leer("ultima", null),
-    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false, ambienteLector: true, volLector: 0.3, silencio: false }, guardado.leer("ajustes", {}))
+    ajustes: Object.assign({ tam: 1, tema: "noche", musicaAuto: false, spoilers: false, sinVoz: false, ambienteLector: true, volLector: 0.3, volEfectos: 0.8, silencio: false }, guardado.leer("ajustes", {}))
   };
+  // Qué suena al leer: "efectos" (lo normal), "musica" o "nada". Quien ya había apagado el ambiente se queda sin sonido.
+  if (!["efectos", "musica", "nada"].includes(estado.ajustes.sonidoLector)) estado.ajustes.sonidoLector = estado.ajustes.ambienteLector === false ? "nada" : "efectos";
+  estado.ajustes.ambienteLector = estado.ajustes.sonidoLector === "musica";
+  const EFECTOS = window.DC_EFECTOS || null;
   const guardarTodo = () => {
     guardado.escribir("leidos", Array.from(estado.leidos));
     guardado.escribir("posiciones", estado.posiciones);
@@ -118,6 +123,11 @@
   // Una tarjeta se desbloquea al haber llegado a esa parte (leída o empezada).
   const desbloqueado = (id) => id === "extra" ? SELLO.abierto : estado.ajustes.spoilers || !id || id === "prologo" || leido(id) ||
     (estado.ultima && indiceParte(estado.ultima) >= indiceParte(id));
+
+  // Una hoja de expediente se abre al TERMINAR la parte donde pasa (o al ir ya más adelante).
+  const hojaAbierta = (desde) => !desde || estado.ajustes.spoilers || leido(desde) ||
+    !!(estado.ultima && indiceParte(estado.ultima) > indiceParte(desde));
+  const nombrePj = (p) => (p.oculto && !hojaAbierta(p.hasta) ? p.oculto : p.nombre);
 
   /* ---------- Aviso ---------- */
   let avisoTimer;
@@ -697,7 +707,7 @@
          <a class="boton fantasma" href="#/capitulos">Ver capítulos</a>`
       : `<a class="boton primario" href="#/leer/${esc(primera ? primera.id : "")}">Empezar a leer</a>
          <a class="boton fantasma" href="#/capitulos">Ver capítulos</a>`;
-    const muestra = PERS.filter((p) => p.grupo === "grupo" || p.id === "bark").slice(0, 4);
+    const muestra = ["josh", "bark", "ivan", "elena"].map((x) => PERS.find((p) => p.id === x)).filter(Boolean);
     return `
     <section class="portada entrada">
       <div class="portada-texto">
@@ -785,25 +795,33 @@
     </section>${pie()}`;
   }
 
+  const GRUPOS_PJ = { grupo: "El grupo", secundario: "Secundario", lista: "La lista", maquina: "Máquina", infectado: "Infectado" };
+  const artePersonaje = (p) => p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(nombrePj(p))}" loading="lazy">` : `<span class="inicial">${esc(nombrePj(p).replace(/^(El|La|Los) /, "").charAt(0).toUpperCase())}</span>`;
+  // el enlace al modelo 3D solo sale si ese modelo ya se puede ver
+  function modeloPj(p) {
+    if (!p.modelo3d) return "";
+    const m = MODELOS[resolverModelo(p.modelo3d.split("/").pop())];
+    return m && desbloqueado(m.aparece) ? p.modelo3d : "";
+  }
   function fichaPersonaje(p) {
     const abierto = desbloqueado(p.aparece);
     const parte = buscarParte(p.aparece);
-    const grupos = { grupo: "Grupo", secundario: "Secundario", maquina: "Máquina", infectado: "Infectado" };
-    const arte = p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy">` : `<span class="inicial">${esc(p.nombre.charAt(0))}</span>`;
-    return `<article class="ficha ${abierto ? "" : "bloqueada"}" style="--c:${esc(p.color)}">
-      <div class="ficha-arte">
-        ${abierto ? "" : `<div class="candado"><div><span>🔒</span>Se desbloquea al leer<br><b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : p.aparece)}</b></div></div>`}
-        ${arte}
-        <span class="grupo">${esc(grupos[p.grupo] || p.grupo)}</span>
-        ${p.modelo3d ? `<a class="pronto modelo" href="${esc(p.modelo3d)}">Ver en 3D</a>` : `<span class="pronto modelo">3D pronto</span>`}
-      </div>
+    if (!abierto) return `<article class="ficha bloqueada" style="--c:${esc(p.color)}">
+      <div class="ficha-arte"><div class="candado"><div><span>🔒</span>Se desbloquea al leer<br><b>${esc(parte ? nombreParte(parte) + " " + parte.titulo : p.aparece)}</b></div></div></div>
+      <div class="ficha-cuerpo"><span class="rol">Expediente cerrado</span></div>
+    </article>`;
+    const m3d = modeloPj(p);
+    return `<article class="ficha" style="--c:${esc(p.color)}">
+      <a class="ficha-arte" href="#/personajes/${esc(p.id)}" aria-label="Abrir el expediente de ${esc(nombrePj(p))}">
+        ${artePersonaje(p)}
+        <span class="grupo">${esc(GRUPOS_PJ[p.grupo] || p.grupo)}</span>
+      </a>
       <div class="ficha-cuerpo">
-        <span class="rol">${esc(p.rol)}</span>
-        <h3>${esc(p.nombre)}</h3>
+        <h3>${esc(nombrePj(p))}</h3>
         <span class="edad">${esc(p.edad)}</span>
-        <blockquote>«${esc(p.frase)}»</blockquote>
+        <p class="vineta">«${esc(p.rol)}»</p>
         <p>${esc(p.descripcion)}</p>
-        ${p.arma && p.arma !== "—" ? `<div class="arma"><b>Arma:</b> ${esc(p.arma)}</div>` : ""}
+        <div class="ficha-pie"><a class="boton fantasma" href="#/personajes/${esc(p.id)}">Abrir expediente</a>${m3d ? `<a class="chip" href="${esc(m3d)}">Ver en 3D</a>` : ""}</div>
       </div>
     </article>`;
   }
@@ -811,18 +829,78 @@
   let filtroPersonajes = "todos";
   function vistaPersonajes() {
     ambiente("inicio", "");
-    const filtros = [["todos", "Todos"], ["grupo", "El grupo"], ["secundario", "Secundarios"], ["maquina", "Máquinas"], ["infectado", "Infectados"]];
+    const filtros = [["todos", "Todos"], ["grupo", "El grupo"], ["secundario", "Secundarios"], ["lista", "La lista de Elena"], ["infectado", "Infectados"], ["maquina", "Máquinas"]];
     const lista = PERS.filter((p) => filtroPersonajes === "todos" || p.grupo === filtroPersonajes);
     const abiertos = PERS.filter((p) => desbloqueado(p.aparece)).length;
     return `<section class="seccion entrada">
       <span class="etiqueta">Archivo BARK · Expedientes</span>
       <h1 class="seccion-titulo">Personajes</h1>
-      <p class="seccion-intro">Llevas ${abiertos} de ${PERS.length} tarjetas. Cada una se desbloquea al llegar a la parte donde aparece.</p>
+      <p class="seccion-intro">Llevas ${abiertos} de ${PERS.length} expedientes. Cada uno se abre al llegar a la parte donde aparece, y se le agregan hojas conforme avanzas.</p>
       <div class="filtros">
         ${filtros.map(([id, t]) => `<button class="chip ${filtroPersonajes === id ? "activo" : ""}" data-filtro="${id}">${t}</button>`).join("")}
-        <label class="interruptor"><span>Mostrar todas (spoilers)</span><input type="checkbox" id="spoilers" ${estado.ajustes.spoilers ? "checked" : ""}></label>
+        <label class="interruptor"><span>Mostrar todo (spoilers)</span><input type="checkbox" id="spoilers" ${estado.ajustes.spoilers ? "checked" : ""}></label>
       </div>
       <div class="personajes">${lista.map(fichaPersonaje).join("")}</div>
+    </section>${pie()}`;
+  }
+
+  /* Expediente completo: #/personajes/<id>. Los textos están en datos/expedientes.js */
+  const parrafos = (lista) => (lista || []).map((t) => `<p>${esc(t)}</p>`).join("");
+  function datosExpediente(x, hojas) {
+    const datos = new Map(x.datos || []);
+    hojas.forEach((h) => (h.datos || []).forEach(([k, v]) => datos.set(k, v)));
+    return datos.size ? `<dl class="exp-datos">${[...datos].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
+  }
+  function hojasExpediente(x) {
+    const abiertas = (x.hojas || []).filter((h) => hojaAbierta(h.desde));
+    return { abiertas, sig: (x.hojas || []).find((h) => !hojaAbierta(h.desde)) };
+  }
+  const cualParte = (id) => { const q = buscarParte(id); return q ? nombreParte(q) + " " + q.titulo : id; };
+  function vistaExpediente(id) {
+    const p = PERS.find((q) => q.id === id), x = EXPED[id];
+    if (!p || !x) { location.hash = "#/personajes"; return ""; }
+    ambiente("inicio", "");
+    const volver = `<a class="boton fantasma exp-volver" href="#/personajes">← Todos los expedientes</a>`;
+    if (!desbloqueado(p.aparece)) return `<section class="seccion entrada expediente">${volver}
+      <div class="visor3d clasificado"><div class="candado"><div><span>🔒</span>Expediente cerrado.<br>Se abre al leer <b>${esc(cualParte(p.aparece))}</b>.
+      <br><a class="boton primario" href="#/leer/${esc(p.aparece)}" style="margin-top:1rem">Ir a esa parte</a></div></div></div></section>${pie()}`;
+    const completo = !p.oculto || hojaAbierta(p.hasta);
+    const { abiertas, sig } = hojasExpediente(x);
+    const ultima = abiertas[abiertas.length - 1];
+    const varios = (x.varios || []).map((v) => ({ v, h: hojasExpediente(v).abiertas })).filter((y) => y.h.length);
+    const lista = PERS.filter((q) => desbloqueado(q.aparece)), i = lista.indexOf(p);
+    const ant = lista[i - 1], sigu = lista[i + 1], m3d = modeloPj(p);
+    const relacionados = (x.ver || []).filter(([q, desde]) => { const r = PERS.find((z) => z.id === q); return r && desbloqueado(r.aparece) && hojaAbierta(desde); })
+      .map(([q]) => PERS.find((z) => z.id === q));
+    return `<section class="seccion entrada expediente" style="--c:${esc(p.color)}">
+      ${volver}
+      <header class="exp-cab">
+        <div class="exp-foto">${artePersonaje(p)}</div>
+        <div class="exp-titulo">
+          <span class="etiqueta">Expediente ${String(PERS.indexOf(p) + 1).padStart(2, "0")} · ${esc(GRUPOS_PJ[p.grupo] || p.grupo)}</span>
+          <h1 class="seccion-titulo">${esc(nombrePj(p))}</h1>
+          <p class="vineta">«${esc(p.rol)}»</p>
+          <dl class="exp-linea">
+            ${completo ? `<div><dt>Nombre completo</dt><dd>${esc(x.nombre)}</dd></div><div><dt>Ocupación</dt><dd>${esc(x.ocupacion)}</dd></div>` : `<div><dt>Nombre completo</dt><dd>Sin dato todavía</dd></div>`}
+            ${completo && ultima ? `<div class="exp-estado"><dt>Estado actual</dt><dd>${esc(ultima.estado)}</dd></div>` : ""}
+          </dl>
+          ${m3d ? `<a class="chip" href="${esc(m3d)}">Ver en 3D</a>` : ""}
+        </div>
+      </header>
+      ${completo ? `
+      <div class="exp-hoja"><h2>${esc(x.titulo || (p.grupo === "infectado" || (p.grupo === "lista" && !sig) ? "Quién era" : "Quién es"))}</h2>${parrafos(x.quien)}</div>
+      ${datosExpediente(x, abiertas) ? `<div class="exp-hoja"><h2>${p.grupo === "maquina" ? "Datos técnicos" : "Datos clínicos"}</h2>${datosExpediente(x, abiertas)}</div>` : ""}
+      ${abiertas.length ? `<div class="exp-hoja"><h2>Cómo llegó hasta aquí</h2><ol class="exp-linea-tiempo">${abiertas.map((h) => `<li><span class="exp-cuando">${esc(h.desde ? "Después de " + cualParte(h.desde) : "Cuando lo conocimos")}</span><strong>${esc(h.estado)}</strong>${parrafos(h.texto)}</li>`).join("")}
+        ${sig ? `<li class="cerrada"><span class="exp-cuando">🔒 Hoja cerrada</span><p>Se abre al terminar ${esc(cualParte(sig.desde))}.</p></li>` : ""}</ol></div>` : ""}
+      ${varios.map(({ v, h }) => `<div class="exp-hoja exp-chico"><h2>${esc(v.apodo || v.nombre)}</h2>
+        <dl class="exp-linea">${v.apodo ? `<div><dt>Nombre completo</dt><dd>${esc(v.nombre)}</dd></div>` : ""}<div><dt>Ocupación</dt><dd>${esc(v.ocupacion)}</dd></div><div class="exp-estado"><dt>Estado actual</dt><dd>${esc(h[h.length - 1].estado)}</dd></div></dl>
+        ${parrafos(v.quien)}${h.map((y) => parrafos(y.texto)).join("")}${datosExpediente(v, h)}</div>`).join("")}
+      ${varios.length < (x.varios || []).length ? `<p class="exp-cerradas">🔒 Aquí faltan ${(x.varios || []).length - varios.length} expedientes. Se abren conforme lees.</p>` : ""}
+      ${x.nota && !sig && varios.length === (x.varios || []).length ? `<p class="exp-nota"><b>Nota de BARK:</b> ${esc(x.nota)}</p>` : ""}`
+      : `<div class="exp-hoja"><p>${esc(p.descripcion)}</p><p class="exp-cerradas">🔒 El resto de este expediente se abre al terminar ${esc(cualParte(p.hasta))}.</p></div>`}
+      ${relacionados.length && completo ? `<div class="filtros exp-ver"><span class="etiqueta">Ver también</span>${relacionados.map((r) => `<a class="chip" href="#/personajes/${esc(r.id)}">${esc(nombrePj(r))}</a>`).join("")}</div>` : ""}
+      <p class="exp-origen">Lo que el libro no cuenta es reconstrucción de BARK, con notas de Josh.</p>
+      <div class="navegacion-partes">${ant ? `<a class="boton fantasma" href="#/personajes/${esc(ant.id)}">← ${esc(nombrePj(ant))}</a>` : "<span></span>"}${sigu ? `<a class="boton fantasma" href="#/personajes/${esc(sigu.id)}">${esc(nombrePj(sigu))} →</a>` : "<span></span>"}</div>
     </section>${pie()}`;
   }
 
@@ -889,6 +967,7 @@
       <div class="tarjeta">
         <dl>
           <dt>Historia y personajes</dt><dd>${esc(CFG.autor)}</dd>
+          <dt>Efectos de sonido</dt><dd>Creados para esta página con ElevenLabs y por código</dd>
           <dt>Música original</dt><dd>${esc(CFG.autor)}</dd>
           <dt>Portada</dt><dd>${esc(CFG.autor)}</dd>
           <dt>Narración de los videos</dt><dd>${esc(CFG.autor)}</dd>
@@ -953,6 +1032,7 @@
     <div class="lector-barra">
       <a class="icono-btn" href="#/capitulos" aria-label="Volver a los capítulos">←</a>
       <div class="titulo-parte"><b>${esc(nombreParte(p))}</b> · ${esc(p.titulo)}</div>
+      <button class="icono-btn" id="btn-mudo" aria-label="Silenciar"></button>
       <button class="icono-btn" id="btn-musica" aria-label="Sonido del capítulo" aria-expanded="false" aria-controls="panel-sonido">♪</button>
       <button class="icono-btn" id="btn-ajustes" aria-label="Ajustes de lectura">Aa</button>
     </div>
@@ -972,15 +1052,19 @@
     </div>
     <div class="ajustes" id="panel-sonido" hidden>
       <h4>Sonido del capítulo</h4>
-      <label class="interruptor"><span>Ambiente mientras lees<br><small style="color:var(--suave)">La canción del capítulo, sin voz y bajito</small></span><input type="checkbox" id="amb-lector" ${estado.ajustes.ambienteLector ? "checked" : ""}></label>
+      <div class="fila modos-sonido" role="group" aria-label="Qué suena mientras lees">
+        ${[["efectos", "Efectos"], ["musica", "Música"], ["nada", "Nada"]].map(([m, t]) => `<button type="button" data-modo-sonido="${m}" class="${estado.ajustes.sonidoLector === m ? "activo" : ""}" aria-pressed="${estado.ajustes.sonidoLector === m}">${t}</button>`).join("")}
+      </div>
+      <p class="sonido-nota" id="modo-nota"></p>
       <div class="vol-fila">
         <button type="button" class="btn-silencio" id="btn-silencio" aria-label="Silenciar"></button>
-        <input type="range" id="vol-lector" min="0" max="100" step="1" value="${Math.round(estado.ajustes.volLector * 100)}" aria-label="Volumen del ambiente">
-        <output id="vol-valor">${Math.round(estado.ajustes.volLector * 100)}%</output>
+        <input type="range" id="vol-lector" min="0" max="100" step="1" value="0" aria-label="Volumen">
+        <output id="vol-valor"></output>
       </div>
-      <p class="sonido-nota">${cancion ? `Canción de esta parte: <b style="color:${esc(cancion.color)}">${esc(cancion.titulo)}</b>. Puede cambiar en algunas escenas.` : "Esta parte no tiene canción."}</p>
-      <h4>Si apagas el ambiente</h4>
-      <label class="interruptor"><span>Música automática según la escena</span><input type="checkbox" id="musica-auto" ${estado.ajustes.musicaAuto ? "checked" : ""}></label>
+      <div id="solo-nada">
+        <h4>Canciones con voz</h4>
+        <label class="interruptor"><span>Música automática según la escena</span><input type="checkbox" id="musica-auto" ${estado.ajustes.musicaAuto ? "checked" : ""}></label>
+      </div>
     </div>
 
     <article class="texto" id="texto">
@@ -1025,6 +1109,7 @@
       if (el) marcas.push({ el, e });
     });
     const inicial = marcas.find((m) => !m.el);
+    if (EFECTOS) EFECTOS.abrir(id, bloques);       // antes de marcar nombres y lugares: el texto sigue entero
     const quitarNombres = marcarPersonajes(id);
     const quitarLugares = marcarLugares();
     let escenaActiva = null;
@@ -1032,13 +1117,13 @@
       if (!m || m === escenaActiva) return;
       escenaActiva = m;
       ambiente(m.e.ambiente || "rutina", m.e.imagen || "");
-      if (estado.ajustes.ambienteLector) {
+      if (estado.ajustes.sonidoLector === "musica") {
         const c = m.e.cancion || conf.cancion;
         // Si el lector pausó el ambiente a mano, no lo volvemos a prender al cambiar de escena
         const pausadoAMano = modoAmbiente && audio.paused && audio.currentTime > 0;
         if (c && !pausadoAMano) tocar(c, { silencioso: true, ambiente: true });
       }
-      else if (m.e.cancion && estado.ajustes.musicaAuto) tocar(m.e.cancion, { silencioso: true });
+      else if (estado.ajustes.sonidoLector === "nada" && m.e.cancion && estado.ajustes.musicaAuto) tocar(m.e.cancion, { silencioso: true });
     };
     activar(inicial || { e: { ambiente: "rutina" } });
 
@@ -1055,6 +1140,7 @@
         const sy = scrollY;
         geo = { top: texto.offsetTop, total: Math.max(1, texto.offsetHeight - innerHeight),
           tops: marcas.map((m) => (m.el ? m.el.getBoundingClientRect().top + sy : null)) };
+        if (EFECTOS) EFECTOS.medidas();
       }
       return geo;
     };
@@ -1069,6 +1155,7 @@
       const linea = scrollY + innerHeight * 0.55;
       for (let k = 0; k < marcas.length; k++) if (g.tops[k] !== null && g.tops[k] < linea) actual = marcas[k];
       if (actual) activar(actual);
+      if (EFECTOS && estado.ajustes.sonidoLector === "efectos") EFECTOS.avanzar(scrollY + innerHeight * 0.6, innerHeight);
     };
     const vigiaTexto = new ResizeObserver(remedir);
     vigiaTexto.observe(texto);
@@ -1098,40 +1185,64 @@
     };
     $("#btn-ajustes").addEventListener("click", () => abrirPanel("ajustes"));
     const cancionEscena = () => (escenaActiva && escenaActiva.e.cancion) || conf.cancion;
+    const cancionParte = buscarCancion(conf.cancion);
+    const modo = () => estado.ajustes.sonidoLector;
+    const claveVol = () => (modo() === "efectos" ? "volEfectos" : "volLector");
+    const mudo = () => estado.ajustes.silencio || estado.ajustes[claveVol()] === 0;
+    // mientras suena una canción normal (la banda sonora), los efectos se callan
+    const volumenEfectos = () => (EFECTOS && modo() === "efectos" && !mudo() && (audio.paused || modoAmbiente) ? estado.ajustes.volEfectos : 0);
+    const despertar = () => { if (EFECTOS && modo() === "efectos" && !EFECTOS.activo()) EFECTOS.despertar().then(() => pintarSonido()); };
+    const BOCINA = '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    const BOCINA_NO = '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+    function pintarSonido() {
+      const bs = $("#btn-silencio"), bm = $("#btn-mudo");
+      if (!bs || !bm) return;
+      const sil = mudo(), v = Math.round(estado.ajustes[claveVol()] * 100);
+      [bs, bm].forEach((b) => { b.innerHTML = sil ? BOCINA_NO : BOCINA; b.setAttribute("aria-label", sil ? "Quitar silencio" : "Silenciar"); });
+      bs.classList.toggle("silenciado", sil);
+      bm.hidden = modo() === "nada";
+      bm.classList.toggle("encendido", modo() === "efectos" && !sil && !!(EFECTOS && EFECTOS.activo()));
+      $("#vol-lector").value = v; $("#vol-valor").textContent = v + "%";
+      $(".vol-fila").hidden = modo() === "nada"; $("#solo-nada").hidden = modo() !== "nada";
+      $$("[data-modo-sonido]").forEach((b) => { const s = b.dataset.modoSonido === modo(); b.classList.toggle("activo", s); b.setAttribute("aria-pressed", String(s)); });
+      $("#modo-nota").innerHTML = modo() === "efectos" ? "Lo que se oye en cada escena: el salón, los golpes, los pasos. Con audífonos se siente más."
+        : modo() === "musica" ? (cancionParte ? `La canción del capítulo, sin voz y bajito: <b style="color:${esc(cancionParte.color)}">${esc(cancionParte.titulo)}</b>.` : "Esta parte no tiene canción.")
+        : "Lees en silencio.";
+      if (EFECTOS) EFECTOS.ponerVolumen(volumenEfectos());
+      pintarReproductor();
+    }
+    function cambiarModo(m) {
+      estado.ajustes.sonidoLector = m; estado.ajustes.ambienteLector = m === "musica"; estado.ajustes.silencio = false; guardarTodo();
+      if (m === "musica") { if (cancionEscena()) tocar(cancionEscena(), { ambiente: true }); } else apagarAmbiente();
+      if (m === "efectos") { medir(); despertar(); }
+      pintarSonido();
+    }
+    $$("[data-modo-sonido]").forEach((b) => b.addEventListener("click", () => cambiarModo(b.dataset.modoSonido)));
     $("#btn-musica").addEventListener("click", () => {
       abrirPanel("sonido");
-      // Si el ambiente está activado pero el navegador no lo dejó sonar, este toque lo arranca
-      if (estado.ajustes.ambienteLector && cancionEscena() && (!modoAmbiente || audio.paused)) {
+      // Si la música está elegida pero el navegador no la dejó sonar, este toque la arranca
+      if (modo() === "musica" && cancionEscena() && (!modoAmbiente || audio.paused)) {
         if (modoAmbiente) audio.play().catch(() => {}); else tocar(cancionEscena(), { ambiente: true });
       }
     });
-    const pintarSilencio = () => {
-      const b = $("#btn-silencio"), sil = estado.ajustes.silencio || estado.ajustes.volLector === 0;
-      b.classList.toggle("silenciado", sil);
-      b.setAttribute("aria-label", sil ? "Quitar silencio" : "Silenciar");
-      b.innerHTML = sil
-        ? '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
-        : '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-      pintarReproductor();
-    };
-    pintarSilencio();
-    $("#btn-silencio").addEventListener("click", () => {
-      if (estado.ajustes.volLector === 0) { estado.ajustes.volLector = 0.3; $("#vol-lector").value = 30; $("#vol-valor").textContent = "30%"; estado.ajustes.silencio = false; }
+    const alternarMudo = () => {
+      const k = claveVol();
+      if (estado.ajustes[k] === 0) { estado.ajustes[k] = k === "volEfectos" ? 0.8 : 0.3; estado.ajustes.silencio = false; }
       else estado.ajustes.silencio = !estado.ajustes.silencio;
-      aplicarVolumen(); pintarSilencio(); guardarTodo();
-    });
+      aplicarVolumen(); pintarSonido(); guardarTodo();
+    };
+    $("#btn-silencio").addEventListener("click", alternarMudo);
+    $("#btn-mudo").addEventListener("click", alternarMudo);
     $("#vol-lector").addEventListener("input", (ev) => {
-      const v = Number(ev.target.value);
-      estado.ajustes.volLector = v / 100; estado.ajustes.silencio = false;
-      $("#vol-valor").textContent = v + "%";
-      aplicarVolumen(); pintarSilencio();
+      estado.ajustes[claveVol()] = Number(ev.target.value) / 100; estado.ajustes.silencio = false;
+      aplicarVolumen(); pintarSonido();
     });
     $("#vol-lector").addEventListener("change", guardarTodo);
-    $("#amb-lector").addEventListener("change", (ev) => {
-      estado.ajustes.ambienteLector = ev.target.checked; guardarTodo();
-      if (ev.target.checked) { if (cancionEscena()) tocar(cancionEscena(), { ambiente: true }); }
-      else apagarAmbiente();
-    });
+    // El primer toque en cualquier parte de la lectura enciende los efectos (antes el navegador no deja)
+    const alPrimerToque = () => despertar();
+    const alCambiarMusica = () => { if (EFECTOS) EFECTOS.ponerVolumen(volumenEfectos()); };
+    ["pointerup", "touchend", "keydown"].forEach((e) => addEventListener(e, alPrimerToque, { passive: true }));
+    audio.addEventListener("play", alCambiarMusica); audio.addEventListener("pause", alCambiarMusica);
     $$("[data-tam]").forEach((b) => b.addEventListener("click", () => {
       const d = Number(b.dataset.tam);
       estado.ajustes.tam = d === 0 ? 1 : Math.min(1.5, Math.max(0.8, Math.round((estado.ajustes.tam + d * 0.08) * 100) / 100));
@@ -1144,7 +1255,7 @@
     }));
     $("#musica-auto").addEventListener("change", (ev) => {
       estado.ajustes.musicaAuto = ev.target.checked; guardarTodo();
-      if (ev.target.checked && escenaActiva && !estado.ajustes.ambienteLector) tocar((escenaActiva.e.cancion) || conf.cancion);
+      if (ev.target.checked && escenaActiva && modo() === "nada") tocar((escenaActiva.e.cancion) || conf.cancion);
     });
 
     // Volver a donde se quedó
@@ -1161,8 +1272,19 @@
       scrollTo({ top: 0, behavior: "instant" });
     }
     medir();
+    pintarSonido();
+    // Si llegó tocando un enlace de la página, ya se puede sonar; si entró directo, se le avisa
+    if (EFECTOS && modo() === "efectos" && !mudo() && EFECTOS.hay(id)) {
+      EFECTOS.despertar().then((ok) => {
+        pintarSonido();
+        if (!ok && document.body.classList.contains("modo-lector") && !$("#aviso").classList.contains("visible")) aviso("Esta historia suena. Toca la pantalla para oírla.", 5000);
+      });
+    }
 
     limpiarLector = () => {
+      ["pointerup", "touchend", "keydown"].forEach((e) => removeEventListener(e, alPrimerToque));
+      audio.removeEventListener("play", alCambiarMusica); audio.removeEventListener("pause", alCambiarMusica);
+      if (EFECTOS) EFECTOS.cerrar();
       removeEventListener("scroll", alDesplazar);
       removeEventListener("resize", remedir);
       vigiaTexto.disconnect();
@@ -1253,8 +1375,11 @@
     const parte = indiceParte(id);
     const alias = (p) => {
       const base = p.nombre.replace(/«.*?»/g, "").replace(/^(El|La)\s+/, "").trim();
+      // en estas tarjetas el nombre no se busca tal cual en el texto
+      const fijos = { camion: [], quince: [], telefono: [], sin_nombre: [], comun: [], dron: ["dron"], ortega: ["Ortega"], ramiro: ["don Ramiro", "Don Ramiro"],
+        paredes: ["doctora Paredes"], chica_lentes: ["chica de lentes"], camila: ["Camila"] }[p.id];
+      if (fijos) return fijos;
       const extra = { vale: ["Vale"], aranoide: ["Arañoide"], alfa: ["Alfa"] }[p.id] || [];
-      if (p.id === "camion") return [];
       const primero = p.grupo === "infectado" && p.id !== "alfa" ? base : base.split(" ")[0];   // «Bata Rota», no «Bata»
       return [...new Set([primero, ...extra])].filter((x) => x.length > 2);
     };
@@ -1264,14 +1389,16 @@
     const vistos = new Set();
     const recorrer = document.createTreeWalker($("#cuerpo"), NodeFilter.SHOW_TEXT);
     const nodos = []; while (recorrer.nextNode()) nodos.push(recorrer.currentNode);
-    for (const nodo of nodos) {
-      if (nodo.parentElement.closest("button, a, .nombre-pj")) continue;
+    for (let n = 0; n < nodos.length; n++) {
+      const nodo = nodos[n];
+      if (nodo.parentElement.closest("button, a, pre, .nombre-pj")) continue;
       for (const { p, re } of lista) {
         if (vistos.has(p.id)) continue;
         const m = re.exec(nodo.nodeValue);
         if (!m) continue;
         const ini = m.index + m[1].length, fin = ini + m[2].length;
-        const despues = nodo.splitText(ini); despues.splitText(fin - ini);
+        const despues = nodo.splitText(ini), resto = despues.splitText(fin - ini);
+        nodos.splice(n + 1, 0, nodo, resto);       // en el mismo párrafo puede haber otros nombres, antes o después
         const b = document.createElement("button");
         b.className = "nombre-pj"; b.type = "button"; b.dataset.pj = p.id; b.style.setProperty("--c", p.color);
         b.textContent = despues.nodeValue; despues.replaceWith(b);
@@ -1287,9 +1414,9 @@
       if (!b) { if (!ev.target.closest(".pj-flotante")) cerrar(); return; }
       const p = PERS.find((x) => x.id === b.dataset.pj); if (!p) return;
       tarjeta.style.setProperty("--c", p.color);
-      tarjeta.innerHTML = `${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}<div><span class="rol">${esc(p.rol)}</span><strong>${esc(p.nombre)}</strong>
-        <em>«${esc(p.frase)}»</em>${p.arma && p.arma !== "—" ? `<span class="arma">${esc(p.arma)}</span>` : ""}
-        ${p.modelo3d ? `<a href="${esc(p.modelo3d)}">Ver en 3D →</a>` : ""}</div>`;
+      tarjeta.innerHTML = `${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}<div><strong>${esc(p.nombre)}</strong><span class="edad">${esc(p.edad)}</span>
+        <em>«${esc(p.rol)}»</em>
+        <a href="#/personajes/${esc(p.id)}">Abrir expediente →</a></div>`;
       tarjeta.hidden = false;
       const r = b.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
       tarjeta.style.width = w + "px";
@@ -1420,7 +1547,7 @@
       case "": html = vistaInicio(); break;
       case "capitulos": html = vistaCapitulos(); break;
       case "leer": document.body.classList.add("modo-lector"); html = vistaLeer(arg); break;
-      case "personajes": html = vistaPersonajes(); break;
+      case "personajes": html = arg ? vistaExpediente(arg) : vistaPersonajes(); break;
       case "taller": html = vistaTaller(arg); break;
       case "transformaciones": html = vistaTransformaciones(arg); break;
       case "musica": html = vistaMusica(); break;
@@ -1443,7 +1570,8 @@
       document.title = `${nombreParte(p)} ${p.titulo} · Día Cero: Carne y Acero`;
     } else {
       scrollTo({ top: 0, behavior: "instant" });
-      if (seccion !== "archivo") document.title = "Día Cero: Carne y Acero";
+      const pj = seccion === "personajes" && arg && PERS.find((q) => q.id === arg);
+      if (seccion !== "archivo") document.title = (pj && desbloqueado(pj.aparece) ? "Expediente: " + nombrePj(pj) + " · " : "") + "Día Cero: Carne y Acero";
     }
     pintarReproductor();
   }

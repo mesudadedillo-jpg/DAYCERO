@@ -34,7 +34,9 @@ Todo lo que vas a cambiar seguido está en la carpeta `datos/`. Son archivos de 
 | --- | --- |
 | Poner mis redes, donaciones, transferencia, Play Libros o Roblox | `datos/config.js` |
 | Agregar o cambiar canciones | `datos/musica.js` (y los .mp3 en `musica/`) |
-| Agregar retratos o modelos 3D de personajes | `datos/personajes.js` (y las imágenes en `img/personajes/`) |
+| Cambiar la frase, la tarjeta, el retrato o el modelo 3D de un personaje | `datos/personajes.js` (y las imágenes en `img/personajes/`) |
+| Cambiar la biografía, los datos clínicos o el estado actual de un personaje | `datos/expedientes.js` |
+| Cambiar qué suena en cada momento de la lectura | `datos/sonidos.js` (y los .mp3 en `sonidos/`); revísalo con `node herramientas/revisar_sonidos.js` |
 | Cambiar el fondo, las imágenes o la canción de una escena | `datos/escenas.js` (y las imágenes en `img/escenas/`) |
 | Cambiar vida, daño y ataques de la práctica 3D | `juego/reglas.json` (ver `juego/LEEME.md`) |
 | Poner a quienes donaron en Créditos | `agradecimientos` en `datos/config.js` |
@@ -44,7 +46,7 @@ Todo lo que vas a cambiar seguido está en la carpeta `datos/`. Son archivos de 
 1. Crea la carpeta `contenido/capitulo-2/` con un `capitulo.json`, igual que el del capítulo 1.
 2. Pon cada parte en su archivo: `2-1.md`, `2-2.md`… Cada archivo empieza con `# 2.1 Título`.
 3. Corre `python3 herramientas/construir_historia.py`, que regenera `datos/historia.js`.
-4. Agrega en `datos/escenas.js` las escenas y la canción de cada parte nueva.
+4. Agrega en `datos/escenas.js` las escenas y la canción de cada parte nueva, y en `datos/sonidos.js` sus efectos.
 
 En los `.md`, los bloques entre tres comillas invertidas (```) se muestran como documentos: `REGISTRO DE SISTEMA`, `REGISTRO INTERNO`, `LIBRETA` o `ARCHIVO`, según la primera línea del bloque.
 
@@ -54,11 +56,12 @@ En los `.md`, los bloques entre tres comillas invertidas (```) se muestran como 
 index.html                  la página
 css/estilos.css             colores, letras y diseño
 js/app.js                   el lector, las secciones y el reproductor
-datos/                      configuración, historia, personajes, música y escenas
+js/sonidos.js               los efectos de sonido del lector
+datos/                      configuración, historia, personajes, expedientes, música, escenas y sonidos
 contenido/capitulo-1/       el texto original de cada parte (.md)
 herramientas/               script que convierte /contenido en datos/historia.js
 js/juego/  juego/           la práctica dentro de los escenarios: el programa y sus reglas
-img/  musica/  modelos/     imágenes, canciones y modelos 3D
+img/  musica/  sonidos/  modelos/     imágenes, canciones, efectos y modelos 3D
 ```
 
 Para probarla en tu computadora, abre `index.html` con doble clic, o corre `python3 -m http.server` en esta carpeta y entra a `http://localhost:8000`.

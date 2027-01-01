@@ -371,7 +371,12 @@ body.tema-claro .mini-apoyo, body.tema-claro .fin-registro { color: #5c636c; bor
 .ficha-cuerpo h3 { font-family: var(--f-titulo); font-weight: 400; letter-spacing: .03em; font-size: 1.6rem; margin: 0; line-height: 1.1; }
 .ficha-cuerpo .rol { color: var(--c); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
 .ficha-cuerpo .edad { color: var(--suave); font-size: .8rem; }
-.ficha-cuerpo blockquote { margin: .8rem 0; font-family: var(--f-texto); font-style: italic; color: #fff; font-size: .95rem; }
+.vineta { font-family: var(--f-texto); font-style: italic; color: #fff; line-height: 1.35; }
+.ficha-cuerpo .vineta { color: #fff; font-size: 1.05rem; margin: .7rem 0; padding-left: .7rem; border-left: 2px solid var(--c); }
+.ficha-cuerpo { display: flex; flex-direction: column; flex: 1; }
+.ficha-pie { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: auto; }
+.ficha-pie .boton { padding: .45rem .9rem; font-size: .85rem; }
+.ficha-pie .chip { text-decoration: none; }
 .ficha-cuerpo p { color: var(--suave); font-size: .88rem; margin: 0 0 .7rem; }
 .ficha-cuerpo .arma { font-size: .8rem; color: var(--acero); }
 .ficha-cuerpo .arma b { color: var(--texto); }
@@ -671,7 +676,7 @@ a.chip { text-decoration: none; }
 .pj-flotante img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
 .pj-flotante div { display: grid; gap: .2rem; font-size: .85rem; color: var(--suave); }
 .pj-flotante strong { color: var(--texto); font-size: 1rem; }
-.pj-flotante .rol { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--c, var(--bark)); }
+.pj-flotante .edad { font-size: .76rem; }
 .pj-flotante em { color: var(--texto); }
 .pj-flotante a { color: var(--c, var(--bark)); margin-top: .2rem; }
 
@@ -772,3 +777,49 @@ body.tema-claro .lugar-hoja, body.tema-sepia .lugar-hoja { color: #e8e6e1; }
   .lugar-visor.visor3d { max-height: 32vh; }
   .lugar-texto { display: none; }
 }
+
+/* ==========================================================
+   Expedientes: #/personajes/<id>
+   ========================================================== */
+.expediente { max-width: 46rem; }
+.exp-volver { margin-bottom: 1.2rem; }
+.exp-cab { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1.4rem; align-items: start; }
+.exp-foto { aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--linea);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%), linear-gradient(180deg, #171b21, #0c0e11); }
+.exp-foto img { width: 100%; height: 100%; object-fit: cover; }
+.exp-foto .inicial { font-family: var(--f-titulo); font-size: 6rem; line-height: 1; color: color-mix(in srgb, var(--c) 70%, white); }
+.exp-titulo .seccion-titulo { margin: .2rem 0 .3rem; }
+.exp-titulo .vineta { margin: 0 0 1rem; font-size: 1.15rem; }
+.exp-titulo .chip { display: inline-block; margin-top: .9rem; text-decoration: none; }
+.exp-linea { margin: 0; display: grid; gap: .6rem; }
+.exp-linea dt, .exp-datos dt { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.exp-linea dd, .exp-datos dd { margin: 0; }
+.exp-estado dd { color: color-mix(in srgb, var(--c) 65%, white); font-weight: 600; }
+.exp-hoja { margin-top: 1.2rem; padding: 1.1rem 1.3rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 16px; }
+.exp-hoja h2 { font-family: var(--f-titulo); font-weight: 400; letter-spacing: .03em; font-size: 1.35rem; margin: 0 0 .6rem; }
+.exp-hoja p { font-family: var(--f-texto); line-height: 1.65; margin: 0 0 .8rem; }
+.exp-hoja p:last-child { margin-bottom: 0; }
+.exp-datos { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .8rem 1.4rem; }
+.exp-linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid var(--linea); display: grid; gap: 1.2rem; }
+.exp-linea-tiempo li { position: relative; }
+.exp-linea-tiempo li::before { content: ""; position: absolute; left: calc(-1.1rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.exp-linea-tiempo li.cerrada::before { background: var(--linea); }
+.exp-linea-tiempo strong { display: block; margin: .1rem 0 .4rem; }
+.exp-cuando { font-family: var(--f-mono); font-size: .72rem; color: var(--suave); }
+.exp-chico .exp-linea { margin-bottom: .9rem; }
+.exp-chico .exp-datos { margin-top: .9rem; }
+.exp-cerradas, .exp-linea-tiempo .cerrada p { color: var(--suave); }
+.exp-nota { margin: 1.2rem 0 0; padding: .9rem 1.1rem; border-left: 3px solid var(--bark); background: rgba(61,165,255,.07); border-radius: 0 12px 12px 0; font-family: var(--f-mono); font-size: .86rem; line-height: 1.6; }
+.exp-nota b { color: var(--bark); }
+.exp-ver { margin: 1.4rem 0 0; }
+.exp-ver .chip { text-decoration: none; }
+.exp-origen { color: var(--suave); font-size: .8rem; margin: 1.4rem 0; }
+@media (max-width: 560px) {
+  .exp-cab { grid-template-columns: 1fr; }
+  .exp-foto { aspect-ratio: 4 / 3; }
+  .exp-foto img { object-position: 50% 22%; }
+}
+
+/* Sonido del lector: efectos, música o nada */
+.modos-sonido { display: grid; grid-template-columns: repeat(3, 1fr); }
+.vol-fila[hidden], .icono-btn[hidden] { display: none; }
