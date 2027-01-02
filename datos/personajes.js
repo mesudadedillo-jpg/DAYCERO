@@ -54,7 +54,7 @@ window.DC_PERSONAJES = [
     id: "vale", nombre: "Valeria «Vale»", grupo: "grupo", aparece: "1.4", color: "#f5a623",
     rol: "Cuarenta y tres zancadas. Ni una más", edad: "19 años · Ciencias del Deporte",
     frase: "Necesitaré un sacapuntas.",
-    descripcion: "Estudiante de intercambio, vive en Canadá y su papá es de aquí. Trenza larga, pecas y ojos gris verdoso. Tira con arco desde los doce.",
+    descripcion: "Estudiante de intercambio, vive en Canadá y su papá es de aquí. Coleta larga, pecas y ojos gris verdoso. Tira con arco desde los doce.",
     arma: "La ballesta de Josh, cargada con lápices",
     imagen: "img/personajes/vale.jpg", modelo3d: "#/taller/vale"
   },
@@ -208,7 +208,7 @@ window.DC_PERSONAJES = [
     id: "daniela", nombre: "Daniela", grupo: "lista", aparece: "1.6", color: "#4f86e8",
     rol: "Te doy ventaja y aun así te gano", edad: "19 años · Atletismo",
     frase: "Siempre ganaba en los cien metros.",
-    descripcion: "Uniforme azul, número de competidora en el pecho y una trenza parecida a la de Vale. Entrenaban juntas en las mañanas.",
+    descripcion: "Uniforme naranja y negro, número de competidora en el pecho y el pelo corto. Entrenaban juntas en las mañanas.",
     arma: "Cien metros",
     imagen: "img/vistas/personajes/corredor_antes.webp", modelo3d: "#/taller/corredor_antes"
   },

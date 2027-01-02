@@ -10,7 +10,7 @@ window.DC_MUSICA = [
     subtitulo: "Tema principal",
     personaje: "Toda la historia",
     color: "#c8102e",
-    duracion: "2:58",
+    duracion: "2:57",
     archivo: "https://ai-music-tracks.s3.us-east-1.amazonaws.com/8f2ab712-913f-4c85-9405-4c05dd8935fd/8cfa6605-706e-4cc5-a0f6-821290b9819d.wav",
     sinVoz: "musica/sin-voz/tema.mp3",
     descripcion: "Caja de música rota, violín y orquesta híbrida. Dos coros enfrentados: los humanos y la Colmena."

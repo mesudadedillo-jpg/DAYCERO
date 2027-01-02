@@ -430,7 +430,7 @@
     const p = PERS.find((x) => x.id === m.familia);
     MODELOS[m.id] = Object.assign({}, m, {
       texto: m.texto || (p ? p.descripcion : ""),
-      ficha: (m.ficha || []).concat(p && p.edad && m.grupo !== "objetos" ? [["Ficha", p.edad]] : [])
+      ficha: (m.ficha || []).concat(p && p.edad && m.grupo !== "objetos" && !(m.ficha || []).some(([clave]) => clave === "Edad") ? [["Perfil", p.edad]] : [])
     });
   });
   const FAMILIAS = {};
@@ -772,7 +772,7 @@
       <h2 class="seccion-titulo">Lo que viene</h2>
       <div class="rejilla">
         <div class="tarjeta"><span class="pronto">EN ESCRITURA</span><h3>Capítulo 2</h3><p>Lo que pasó en el camión, lo que vio Zet y lo que BARK todavía no decide.</p></div>
-        <div class="tarjeta"><span class="pronto">PRÓXIMAMENTE</span><h3>Personajes en 3D</h3><p>Modelos de Josh, Vale, el Arañoide y los infectados para ver desde cualquier ángulo.</p></div>
+        <div class="tarjeta"><span class="pronto">YA DISPONIBLE</span><h3>Personajes en 3D</h3><p>Modelos de Josh, Vale, el Arañoide y los infectados para ver desde cualquier ángulo, en el Taller de BARK.</p><a class="boton" href="#/taller">Entrar al Taller</a></div>
         <div class="tarjeta"><span class="pronto">EN DESARROLLO</span><h3>El videojuego</h3><p>Humanos contra infectados en Roblox, con el Arañoide, las jeringas y el camión.</p>${CFG.enlaces && CFG.enlaces.roblox ? botonEnlace("Jugar", CFG.enlaces.roblox) : ""}</div>
         <div class="tarjeta"><span class="pronto">PRÓXIMAMENTE</span><h3>Comunidad</h3><p>Un Discord para teorías, adelantos y votar qué pasa después.</p></div>
       </div>
@@ -1004,14 +1004,14 @@
     const nuevos = desbloqueosDeParte(p);
     const apoyo = `<div class="mini-apoyo"><span>¿Te está gustando? La historia es gratis gracias a quienes la apoyan.</span>
           <span style="display:flex;gap:.5rem"><button class="boton" data-compartir>Compartir</button>${hayDonaciones() ? `<a class="boton primario" href="#/apoyar">Apoyar</a>` : ""}</span></div>`;
-    if (!nuevos.length || Math.random() < 0.5) return apoyo;
+    if (!nuevos.length) return apoyo;
     const total = Object.values(MODELOS).filter((m) => GRUPOS_DESBLOQUEO[m.grupo] && !m.secreto && m.archivo);
     const llevas = total.filter((m) => desbloqueado(m.aparece) || esta_hasta(m, p)).length;
     return `<div class="desbloqueos">
           <span class="etiqueta">Archivo BARK · Desbloqueado</span>
           <strong>${nuevos.length === 1 ? "Desbloqueaste un modelo 3D" : `Desbloqueaste ${nuevos.length} modelos 3D`}</strong>
           <div class="desbloqueos-lista">${nuevos.map((m) => `<a class="desbloqueo" href="#/taller/${esc(m.id)}"><b>${esc(m.nombre)}</b><span>${esc(GRUPOS_DESBLOQUEO[m.grupo])}${m.version ? " · " + esc(m.version) : ""}</span></a>`).join("")}</div>
-          <span class="desbloqueos-pie">Llevas ${llevas} de ${total.length} en el Taller 3D. <a href="#/taller/${esc(nuevos[0].id)}">Verlos en 3D →</a></span>
+          <span class="desbloqueos-pie">Llevas ${llevas} de ${total.length} personajes y máquinas del Taller 3D. <a href="#/taller/${esc(nuevos[0].id)}">Verlos en 3D →</a></span>
         </div>`;
   }
   function esta_hasta(m, p) {

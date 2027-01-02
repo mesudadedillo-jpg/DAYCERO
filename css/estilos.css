@@ -202,7 +202,7 @@ main { outline: none; }
 }
 .lector-barra .titulo-parte {
   flex: 1; min-width: 0; font-size: .85rem; color: var(--suave);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  line-height: 1.25; text-align: center;
 }
 .lector-barra .titulo-parte b { color: var(--texto); font-weight: 600; }
 .icono-btn {
