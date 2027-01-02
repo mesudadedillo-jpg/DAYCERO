@@ -25,7 +25,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "20 años"], ["Estatura", "1.78 m"], ["Tipo de sangre", "O+"], ["Vista", "Miopía. Sin lentes no distingue un infectado de un perchero"], ["Señas", "Lunar en la mejilla izquierda"], ["Pulso en reposo", "71 por minuto"]],
     quien: [
       "No me gusta hablar de mí, así que BARK me pidió que lo hiciera en forma de lista. Cuento escalones desde primer semestre. Traigo la misma sudadera azul desde hace dos años. Sé armar una ballesta y nunca la había disparado.",
-      "A BARK lo empecé una madrugada en que no podía dormir. Quería algo que me recordara las entregas. Dos años después me leía las noticias, me regañaba por cenar cereal y me cerraba la puerta con llave cuando se me olvidaba. La gente que me veía con el maletín pensaba que era una laptop fea."
+      "A BARK lo empecé una madrugada en que no podía dormir. Quería algo que me recordara las entregas. Dos años después me leía las noticias, me regañaba por cenar cereal y me cerraba la puerta con llave cuando se me olvidaba. La gente que me veía con el maletín pensaba que era una laptop fea.",
+      "En mi casa las cosas se arreglaban antes de tirarlas: ventiladores, radios, una licuadora que sonaba como motocicleta. De niño contaba baldosas en la fila del banco porque los números no cambiaban de opinión. Todavía guardo en un cajón tornillos que ya no sé de dónde salieron, por si un día hacen falta. Casi siempre hacen falta."
     ],
     hojas: [
       { estado: "En la escuela. En sábado nunca pasa nada", texto: ["Llegó tarde, como siempre. Subió ochenta y cuatro escalones y sintió que se le olvidaba algo."] },
@@ -61,7 +62,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.76 m"], ["Tipo de sangre", "B+"], ["Antecedentes", "Ninguno. Casi no se enferma y casi no lo cuenta"], ["Señas", "Cicatriz de skate en la barbilla"]],
     quien: [
       "Se sentaba hasta adelante y no para quedar bien: dice que atrás se distrae. Seis sábados y yo no le conocía la voz. Pensé que no hablaba porque no tenía nada que decir. Luego supe que es al revés: lo piensa tanto que cuando ya tiene la frase, todos cambiaron de tema.",
-      "Tiene tres amigos desde la secundaria, los mismos tres. Su mamá le pone comida de más en la mochila por si un día hace otro."
+      "Tiene tres amigos desde la secundaria, los mismos tres. Su mamá le pone comida de más en la mochila por si un día hace otro.",
+      "Aprendió a tocar el bajo porque era el instrumento que nadie peleaba en la banda de la secundaria. Le gustaba sostener la canción desde atrás, sin que lo miraran demasiado. Tiene una libreta de frases que nunca dijo en voz alta: respuestas perfectas que le llegaban tres minutos tarde. La sudadera de banda era de su primo mayor. La usaba como armadura suave."
     ],
     hojas: [
       { estado: "En primera fila, sin decir nada", texto: ["La primera vez que le oí la voz fue para gritar que cerráramos la puerta. Tenía razón."] },
@@ -80,7 +82,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "20 años"], ["Estatura", "1.68 m"], ["Tipo de sangre", "A+"], ["Antecedentes", "Gastritis por café de máquina"], ["Vista", "Astigmatismo. Lentes de armazón negro"], ["Sueño", "Cinco horas, cuando hay suerte"]],
     quien: [
       "Entró de becaria para pagar la inscripción y en un semestre ya sabía dónde estaba todo: las actas, las llaves, el garrafón de repuesto. Si algo se perdía en la universidad, la gente no lo buscaba. Le preguntaba a Elena.",
-      "Es la mayor de tres hermanas y se le nota. No regaña: señala el reloj. Imprimía la lista de acceso todos los sábados a las siete y media para un reporte que, según ella, nadie leía."
+      "Es la mayor de tres hermanas y se le nota. No regaña: señala el reloj. Imprimía la lista de acceso todos los sábados a las siete y media para un reporte que, según ella, nadie leía.",
+      "Su mamá vendía comida los fines de semana y Elena llevaba la libreta de pedidos: ahí aprendió que una lista bien hecha evita pleitos. En su mochila siempre había curitas, ligas, una pluma que sí pintaba y otra para prestar. Su sueño no era grande ni ruidoso: terminar la carrera, sacar a sus hermanas adelante y un día llegar a un lugar donde nadie le pidiera resolver nada."
     ],
     hojas: [
       { estado: "Sellando constancias con cara de sueño", texto: ["Me vio pasar tarde esa mañana y no dijo nada. No hacía falta."] },
@@ -98,7 +101,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "21 años"], ["Estatura", "1.96 m"], ["Peso", "Cerca de 100 kg"], ["Tipo de sangre", "O+"], ["Antecedentes", "Fractura del quinto metacarpiano derecho. Nariz rota dos veces"], ["Señas", "Cicatriz que le parte la ceja"]],
     quien: [
       "Entró ese sábado a las 7:12, antes que casi todos, porque le gustaba usar el gimnasio vacío. Las manos vendadas no eran para la pelea que le tocó.",
-      "Dejó el box cuando se rompió la mano, y en la sala de espera decidió que quería arreglar manos en vez de romperlas. Se sentaba atrás para no tapar a nadie. Repitió dos materias, no por tonto: por faltar para llevar a su abuela a sus citas."
+      "Dejó el box cuando se rompió la mano, y en la sala de espera decidió que quería arreglar manos en vez de romperlas. Se sentaba atrás para no tapar a nadie. Repitió dos materias, no por tonto: por faltar para llevar a su abuela a sus citas.",
+      "Empezó a boxear porque de niño era grande y todos asumían que sabía pelear. En el gimnasio aprendió lo contrario: aguantar, respirar, no soltar las manos por coraje. Guardaba sus vendas limpias en una bolsa con cierre, como otros guardan una corbata. Su sueño era trabajar en urgencias y ser la persona que dice «detrás de mí» sin levantar la voz."
     ],
     hojas: [
       { estado: "Deteniendo una puerta", texto: ["Cuando lo conocí llevaba un buen rato sosteniendo la puerta del 407 él solo, desde adentro. Salió embistiendo con el hombro y lo primero que hizo fue preguntar si éramos de los nuestros."] },
@@ -116,7 +120,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.66 m"], ["Tipo de sangre", "AB-"], ["Antecedentes", "Ninguno. Lo anotó ella misma, con fecha"], ["Señas", "Un reloj de manecillas que era de su abuelo y le queda grande"]],
     quien: [
       "Se saltó un año en la primaria y otro en la prepa. En segundo semestre la doctora Paredes le prestó su laboratorio cuando nadie más quería a alguien tan joven tocando las pipetas.",
-      "Anota la hora de todo. No es manía: a los once años estuvo en una sala de urgencias donde nadie supo decir a qué hora había empezado algo, y se prometió que a ella no le iba a pasar. Le daba asesorías de Ética a un grandote de la última fila. Él le cargaba los libros."
+      "Anota la hora de todo. No es manía: a los once años estuvo en una sala de urgencias donde nadie supo decir a qué hora había empezado algo, y se prometió que a ella no le iba a pasar. Le daba asesorías de Ética a un grandote de la última fila. Él le cargaba los libros.",
+      "Saltarse años la dejó siempre un poco fuera de lugar: demasiado joven para los laboratorios, demasiado seria para las fiestas. La doctora Paredes fue la primera adulta que no la trató como niña prodigio, sino como ayudante, y Sofía lo pagaba llegando temprano y etiquetando todo. Soñaba con investigar enfermedades raras y que nadie volviera a decir «no sabemos a qué hora empezó»."
     ],
     hojas: [
       { estado: "Atendiendo de rodillas, con un botiquín", texto: ["Lo primero que nos dijo no fue hola. Fue: «¿A qué hora te mordieron?»."] },
@@ -134,7 +139,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.72 m"], ["Tipo de sangre", "A-"], ["Pulso en reposo", "48 por minuto"], ["Antecedentes", "Esguince de tobillo derecho, dos veces"], ["Señas", "Pecas en la nariz. Solo se ven a menos de un metro"]],
     quien: [
       "Nació en Canadá. Su papá es de Zamburgo y su mamá de Montreal, así que regaña en español y cuenta en francés. Pidió el intercambio para pasar un semestre cerca de él y que dejara de ser una voz de los domingos.",
-      "Corre los cien metros en cuarenta y tres zancadas. Tira con arco desde los doce porque en su escuela era eso o natación, y el agua estaba helada. Me corrigió el nombre una sola vez."
+      "Corre los cien metros en cuarenta y tres zancadas. Tira con arco desde los doce porque en su escuela era eso o natación, y el agua estaba helada. Me corrigió el nombre una sola vez.",
+      "De niña corría contra el autobús escolar solo para ver si podía ganarle una cuadra. Del arco se quedó por el silencio antes de soltar la flecha. En la pista era competitiva hasta dormida, pero siempre esperaba a Daniela en la meta. Su sueño era correr una final con su papá en la tribuna, no como voz de domingo, sino ahí, gritando mal su nombre."
     ],
     hojas: [
       { estado: "Entrenando sola", texto: ["A los de intercambio no los dejaron competir en los Juegos. Por eso no estaba en el estadio. Dice que supone que fue suerte, y nunca dice de qué tipo."] },
@@ -153,7 +159,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "18 años"], ["Estatura", "1.65 m"], ["Tipo de sangre", "O-"], ["Antecedentes", "Asma leve. El inhalador se quedó en el 104"], ["Exposición", "Ninguna"]],
     quien: [
       "Es un año menor que Mauricio y siempre dijo que era al revés. La sudadera dos tallas más grande es de él; se la quitó en agosto y nunca se la devolvió.",
-      "Se metió a los cursos sabatinos porque él ya iba los sábados y así se regresaban juntos. Habla igual que él: rápido, amontonado, como si alguien le fuera a quitar el turno."
+      "Se metió a los cursos sabatinos porque él ya iba los sábados y así se regresaban juntos. Habla igual que él: rápido, amontonado, como si alguien le fuera a quitar el turno.",
+      "Entró a Psicología porque le gustaba escuchar a la gente sin interrumpir, aunque en su familia todos hablaban al mismo tiempo. El regreso de los sábados era su ritual: tacos si había dinero, camión si no. Odiaba que la trataran como frágil por el asma, así que casi nunca hablaba del inhalador, como si no nombrarlo lo hiciera menos cierto. Su sueño era un consultorio pequeño, con plantas y una silla cómoda."
     ],
     hojas: [
       { estado: "Escondida en el 407, con el celular apagado", texto: ["Subió sola sesenta y tres escalones, corriendo. Mateo le abrió. Preguntó por su hermano antes que por cualquier otra cosa."] },
@@ -170,7 +177,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "60 años"], ["Estatura", "1.67 m"], ["Tipo de sangre", "O+"], ["Antecedentes", "Presión alta, controlada. Vista cansada"], ["Exposición", "Ninguna. Ni un rasguño"]],
     quien: [
       "Llevaba once años trapeando el mismo pasillo y se sabía a los alumnos por los zapatos. El letrero del elevador lo escribía él, a mano, cada vez que se descomponía. Ya ni lo tiraba: lo guardaba para la próxima.",
-      "No le gusta el ruido ni que le pisen mojado. Traía de comer para los gatos del estacionamiento en un vaso de yogur."
+      "No le gusta el ruido ni que le pisen mojado. Traía de comer para los gatos del estacionamiento en un vaso de yogur.",
+      "A los gatos les hablaba como a compañeros de turno. Saludaba fuerte, para que se acordaran de que estaba ahí y no lo trataran como invisible. Su sueño era jubilarse con una comida sencilla y que alguien, por fin, no pisara el piso recién trapeado. Las llaves al cinturón le sonaban a años."
     ],
     hojas: [
       { estado: "Encerrado desde la mañana", texto: ["Oyó el primer grito, abrió la puerta del cuarto de limpieza, vio lo que vio y la volvió a cerrar. Se sentó en una cubeta volteada y esperó."] },
@@ -233,7 +241,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.67 m"], ["Tipo de sangre", "A+"], ["Vista", "Miopía y astigmatismo"], ["Antecedentes", "Alergia a los gatos. Tenía un gato"]],
     quien: [
       "Llegaba a las 6:58, una hora antes que yo, y se sentaba en el mismo lugar. Dibujaba gatos en las orillas de los apuntes y les ponía cara de las personas del salón. Creo que uno era yo.",
-      "Teníamos un acuerdo sin palabras. Yo le pasaba la foto del pizarrón cuando Ortega borraba muy rápido y ella me prestaba pluma. Todavía traigo una. Es azul y ya no pinta."
+      "Teníamos un acuerdo sin palabras. Yo le pasaba la foto del pizarrón cuando Ortega borraba muy rápido y ella me prestaba pluma. Todavía traigo una. Es azul y ya no pinta.",
+      "Dibujaba gatos porque los gatos podían decir lo que ella no: sueño, enojo, hambre, vergüenza. Estudiaba Diseño Industrial para hacer objetos que la gente no tirara a la primera: una silla que aguantara, una mochila que no se rompiera. Su sueño era ver algo diseñado por ella en una tienda, con un gato dibujado escondido en una esquina del empaque."
     ],
     hojas: [
       { estado: "En la butaca de al lado", texto: ["Esa mañana le escribió a su mamá que llegaba a comer a las tres."] },
@@ -251,7 +260,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "56 años"], ["Estatura", "1.70 m"], ["Tipo de sangre", "B+"], ["Antecedentes", "Hipertensión. Rodilla izquierda que avisa cuando va a llover"], ["Vista", "Lentes para leer, siempre en la frente"]],
     quien: [
       "Veintiocho años dando la misma clase con las mismas flechas. Decía que una ecuación es una historia a la que le quitaron los adjetivos. Nadie lo apuntaba, pero yo me acuerdo.",
-      "Apretaba las butacas flojas él solo, con sus propios desarmadores, porque mantenimiento nunca venía. Los sábados llegaba temprano y se iba el último."
+      "Apretaba las butacas flojas él solo, con sus propios desarmadores, porque mantenimiento nunca venía. Los sábados llegaba temprano y se iba el último.",
+      "En su casa tenía una caja de desarmadores ordenada por tamaño y una esposa que le escondía los lentes en el mismo lugar para que dejara de buscarlos. Guardaba dulces en el escritorio para alumnos que salían llorando de un examen. Soñaba con jubilarse sin ceremonia: dejar el pizarrón limpio y una última ecuación resuelta."
     ],
     hojas: [
       { estado: "Llenando el pizarrón de flechas", texto: ["Ese sábado por fin había encontrado los lentes."] },
@@ -268,7 +278,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.80 m"], ["Tipo de sangre", "O-"], ["Antecedentes", "Dedo meñique roto dos veces, por portero"], ["Señas", "Gorra al revés"]],
     quien: [
       "Se sabía el teléfono de su hermana de memoria. Yo no me sé ni el mío. Me lo dictó sin respirar y después me contó de ella todo lo que pudo en un minuto: que estaba en el 104, que era necia, que manejaba mejor que él.",
-      "Los sábados la esperaba a la salida y fingía que pasaba por ahí."
+      "Los sábados la esperaba a la salida y fingía que pasaba por ahí.",
+      "Era portero suplente y hermano mayor de tiempo completo: se sabía el horario de Fernanda, qué maestro le caía mal y qué camión no debía tomar de noche. Hablaba rápido porque en su casa quien no pedía la palabra se quedaba sin tortillas y sin turno. La gorra al revés era superstición: si se la ponía bien, el día salía mal. Su sueño era ser titular un torneo completo."
     ],
     hojas: [
       { estado: "Tratando de que alguien le conteste", texto: ["Me preguntó si BARK le podía marcar. Repitió «planta baja» dos veces, como quien se aprende una dirección."] },
@@ -285,7 +296,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "40 años"], ["Estatura", "1.74 m"], ["Tipo de sangre", "O+"], ["Antecedentes", "Azúcar alta. El café lo tomaba con tres cucharadas"]],
     quien: [
       "Nunca firmaba la lista. Decía que si él abría la reja, para qué iba a avisar que ya había llegado. Se sabía el nombre de casi todos y, cuando no se lo sabía, te decía «ingeniero».",
-      "A mí me preguntaba todos los sábados si ya había arreglado el mundo con mis computadoras. Todos los sábados le contestaba que todavía no. Tenía una hija en la prepa que quería estudiar sistemas, y creo que por eso preguntaba."
+      "A mí me preguntaba todos los sábados si ya había arreglado el mundo con mis computadoras. Todos los sábados le contestaba que todavía no. Tenía una hija en la prepa que quería estudiar sistemas, y creo que por eso preguntaba.",
+      "Conocía la universidad por caras, no por horarios: quién llegaba tarde siempre, quién lloraba en la caseta, quién fingía no haber perdido la credencial. Su sueño era ver a su hija entrar por esa misma puerta como estudiante, no como visita."
     ],
     hojas: [
       { estado: "En su caseta, con la radio en la mano", texto: ["Fue el primero de esa mañana en verme entrar. Se rio."] },
@@ -302,7 +314,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "20 años"], ["Estatura", "1.75 m"], ["Tipo de sangre", "A+"], ["Antecedentes", "Ninguno"], ["Señas", "Corte de pelo del día anterior"]],
     quien: [
       "Siempre llegaba tarde y siempre tocaba antes de entrar, dos golpes y una disculpa. Ortega le abría sin dejar de escribir en el pizarrón. Por eso ese día tampoco lo pensó.",
-      "La foto de la credencial se la había tomado el viernes, porque la anterior, decía, parecía de delincuente."
+      "La foto de la credencial se la había tomado el viernes, porque la anterior, decía, parecía de delincuente.",
+      "Siempre llegaba tarde por una razón distinta: el camión, el corte de pelo, ayudar a su abuela a cruzar. Jugaba fut los domingos y los lunes contaba goles que nadie había visto. Guardaba una moneda para el camión de regreso, separada de todo, como amuleto. Su sueño era terminar Ingeniería sin deber materias sabatinas."
     ],
     hojas: [
       { estado: "Llegó tarde", texto: ["Venía de la planta baja. A esa hora, en la planta baja ya había empezado."] },
@@ -319,7 +332,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "20 años"], ["Estatura", "1.77 m"], ["Tipo de sangre", "B-"], ["Antecedentes", "Anemia de niño"], ["Familia", "Su mamá es enfermera en el Hospital General"]],
     quien: [
       "Hacía un programa de radio por internet con once oyentes, y a los once los saludaba por su nombre. Hablaba bajito hasta en eso.",
-      "Los sábados desayunaba en el hospital, en la cocina de las enfermeras, porque era el único rato en que coincidía con su mamá."
+      "Los sábados desayunaba en el hospital, en la cocina de las enfermeras, porque era el único rato en que coincidía con su mamá.",
+      "Era de los que piden perdón antes de saber si hicieron algo. Su sueño era un programa de radio de madrugada para gente que no puede dormir: taxistas, enfermeras, estudiantes, insomnes. Guardaba audios de su mamá diciendo «come algo» para oírlos cuando se sentía solo."
     ],
     hojas: [
       { estado: "En el 407, con la capucha puesta", texto: ["Nadie le preguntó por qué no se la quitaba. Yo tampoco."] },
@@ -336,7 +350,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.60 m"], ["Tipo de sangre", "O+"], ["Antecedentes", "Tendinitis en los dos pulgares. Era en serio, traía receta"]],
     quien: [
       "Escribía y borraba, escribía y borraba. Le pregunté a BARK si eso gastaba mucha batería. Me contestó que no era la batería lo que se estaba gastando.",
-      "Tenía la risa fácil y ese día solo le salió una vez, cuando le dije que iba a tocar tres veces y a decir algo sarcástico."
+      "Tenía la risa fácil y ese día solo le salió una vez, cuando le dije que iba a tocar tres veces y a decir algo sarcástico.",
+      "Sabía qué foto de concha vendía más un domingo. Escribía mensajes, los borraba y los volvía a escribir, no por indecisa: quería decir exactamente lo que sentía sin sonar enojada. Su sueño era una agencia chiquita para negocios de barrio, cobrándoles justo. Guardaba capturas de mensajes bonitos en una carpeta que nadie debía ver."
     ],
     hojas: [
       { estado: "En el 407, escribiéndole a alguien", texto: ["Le encargué la puerta. Me preguntó cómo iban a saber que era yo."] },
@@ -352,7 +367,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "18 años"], ["Estatura", "1.82 m"], ["Tipo de sangre", "A+"], ["Antecedentes", "Claustrofobia. Se pasó tres horas debajo de un escritorio"]],
     quien: [
       "Medía uno ochenta y dos y cupo debajo de un escritorio de metro y medio. Yo no sabía que eso se podía.",
-      "Era el que hablaba por los dos. Lalo lo pensaba y Toño lo decía, desde la primaria."
+      "Era el que hablaba por los dos. Lalo lo pensaba y Toño lo decía, desde la primaria.",
+      "Ayudaba en el taller de llantas de su tío y olía a hule aunque se bañara dos veces. Odiaba los elevadores, pero presumía que en un taller cabía donde fuera. Su sueño era su propio local, con un letrero grande y crédito para los vecinos. Traía una llave de cruz pequeña en la mochila, por si acaso."
     ],
     hojas: [
       { estado: "Debajo del escritorio del 407", texto: ["No levantó la mano cuando pregunté si alguien más venía. Ni siquiera salió para decir que no."] },
@@ -368,7 +384,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "18 años"], ["Estatura", "1.68 m"], ["Tipo de sangre", "O+"], ["Antecedentes", "Usaba plantillas. Corría feo, pero corría"]],
     quien: [
       "Vivía a dos casas de Toño. Se inscribió a la misma carrera, en el mismo grupo y en los mismos cursos sabatinos, y cuando le preguntaban si de verdad le gustaba Administración se quedaba pensando.",
-      "Traía dos tortas en la mochila. Repartió una entre los del 407. La otra la guardó para después."
+      "Traía dos tortas en la mochila. Repartió una entre los del 407. La otra la guardó para después.",
+      "Hacía tareas de dos personas y cobraba en tortas, favores o silencio. En su libreta marcaba los pendientes con palomitas enormes, como si cada tarea terminada mereciera celebración. Su sueño era descubrir si le gustaba Administración o solo le gustaba no quedarse solo."
     ],
     hojas: [
       { estado: "Debajo del escritorio, del lado de la pared", texto: ["Dijo una sola cosa en toda la mañana: que ahí estaban bien."] },
@@ -384,7 +401,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "44 años"], ["Estatura", "1.63 m"], ["Tipo de sangre", "AB+"], ["Antecedentes", "Migraña. Tomaba té porque el café se lo prohibieron"]],
     quien: [
       "Llegaba los sábados porque los sábados nadie la interrumpía. Le tenía poca paciencia a la gente y mucha a los ratones, a los que les ponía número para no encariñarse, y luego se encariñaba con el número.",
-      "Llevaba catorce meses con un antiviral al que llamó AV-7 porque los seis anteriores no funcionaron. Sus notas terminan tres días antes de ese sábado. Ella nunca dejaba de anotar."
+      "Llevaba catorce meses con un antiviral al que llamó AV-7 porque los seis anteriores no funcionaron. Sus notas terminan tres días antes de ese sábado. Ella nunca dejaba de anotar.",
+      "Llegó a la virología porque de joven vio cómo un brote pequeño se volvía rumor, luego miedo, luego titular. Le tenía poca paciencia a la burocracia y mucha a los datos bien tomados. Su sueño no era fama: era que un antiviral suyo llegara a tiempo a un hospital sin recursos. Etiquetaba todo porque había visto lo que pasa cuando alguien no lo hace."
     ],
     hojas: [
       { estado: "En su laboratorio, de espaldas a la puerta", texto: ["La taza todavía tenía la bolsita de té adentro."] },
@@ -401,7 +419,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "21 años"], ["Estatura", "1.72 m"], ["Tipo de sangre", "B+"], ["Antecedentes", "Ninguno"], ["Exposición", "Ninguna al salir, 12:06"]],
     quien: [
       "Hacía cuentas todo el día y le salían. Pidió permiso en la farmacia para llegar a su clase de las diez, y todavía traía puesta la camisa con su nombre bordado.",
-      "Vivía con sus papás y dos hermanos chicos a nueve cuadras de la universidad. Nueve. Se las había contado a pie muchas veces."
+      "Vivía con sus papás y dos hermanos chicos a nueve cuadras de la universidad. Nueve. Se las había contado a pie muchas veces.",
+      "Era el primero en levantarse cuando algo no le cuadraba. Guardaba monedas en un frasco etiquetado «emergencia», aunque emergencia en su casa pasaba seguido. Su sueño era una contaduría pequeña y no deberle nada a nadie."
     ],
     hojas: [
       { estado: "Quiere irse a su casa", texto: ["Cuando dije que íbamos a esperar una hora a un robot, me miró la oreja como si fuera la prueba de algo."] },
@@ -419,7 +438,8 @@ window.DC_EXPEDIENTES = {
     titulo: "Quién es",
     quien: [
       "Se levantó detrás de Rubén sin decir nada. No se fue por valiente: se fue porque quedarse quieta le daba más miedo que correr.",
-      "Habla bajito, como si todavía pudieran oírla. Es de las que se acuerdan de todo, aunque no quieran."
+      "Habla bajito, como si todavía pudieran oírla. Es de las que se acuerdan de todo, aunque no quieran.",
+      "Iba a la biblioteca a dormir, según ella, pero en realidad iba a leer donde nadie le preguntara por qué estaba triste. En su casa era la que recordaba cumpleaños y encontraba objetos perdidos. Guardaba boletos de camión con la fecha escrita atrás, como pruebas de días normales. Su sueño era estudiar algo donde recordar sirviera para cuidar, no solo para doler."
     ],
     hojas: [
       { estado: "Escondida en la cafetería", texto: ["Cuando vio caer a los de adelante, jaló de la mochila al que tenía más cerca y se desvió. Por eso son cuatro y no tres."] },
@@ -437,7 +457,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edades", "De 18 a 51 años"], ["Exposición", "Ninguna. Sofía alcanzó a revisar a los primeros seis; Elena, a los demás"], ["Lesiones", "Un tobillo torcido y muchas rodillas raspadas"]],
     quien: [
       "Once estaban repartidos entre la biblioteca y la cafetería, debajo de las mesas y detrás de la barra. Los otros cuatro eran de los doce que se habían ido del 407.",
-      "No son un grupo. Son quince personas a las que les pasó lo mismo el mismo día. Entre ellos hay uno que reza, una que se ríe cuando se asusta y uno que no suelta una libreta."
+      "No son un grupo. Son quince personas a las que les pasó lo mismo el mismo día. Entre ellos hay uno que reza, una que se ríe cuando se asusta y uno que no suelta una libreta.",
+      "Cada quien tenía una casa, un horario, alguien esperando un mensaje: una bibliotecaria que conocía salidas que los alumnos ignoraban, un muchacho que solo había entrado al baño, una que no soltaba su libreta porque ahí llevaba la lista del súper de su mamá. BARK los contó por calor. Elena los contó por nombre."
     ],
     hojas: [
       { estado: "Escondidos, esperando que alguien haga más ruido que ellos", texto: ["BARK los encontró por el calor. Dijo «quince, por lo menos»."] },
@@ -454,7 +475,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "19 años"], ["Estatura", "1.72 m"], ["Tipo de sangre", "O+"], ["Pulso en reposo", "46 por minuto"], ["Marca en 100 m", "Dos décimas mejor que la de Vale"]],
     quien: [
       "Siempre le ganaba a Vale, y siempre la esperaba en la meta con la botella de agua. Le enseñó a decir groserías de aquí. Vale le enseñó a hacerse esa trenza.",
-      "Ese sábado le tocaba correr en la inauguración. Le pidió a Vale que fuera a verla. Vale le dijo que no, que le daba coraje no competir."
+      "Ese sábado le tocaba correr en la inauguración. Le pidió a Vale que fuera a verla. Vale le dijo que no, que le daba coraje no competir.",
+      "Era de Zamburgo, de las que entrenaban antes de que saliera el sol porque la pista vacía no juzga. Ganó su lugar en la selección por talento y aun así sentía que debía demostrarlo cada semana. Guardaba todos sus números de competidora en una caja de zapatos, incluso los de carreras malas. Su sueño era correr en un estadio grande con su mamá en primera fila."
     ],
     hojas: [
       { estado: "En el estadio de Zamburgo, calentando", texto: ["La transmisión se cortó a las 10:57. Su prueba era a las 11:00."] },
@@ -470,7 +492,8 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "22 años"], ["Estatura", "1.71 m"], ["Tipo de sangre", "A+"], ["Vista", "Miopía de las que dan pena"]],
     quien: [
       "Llevaba tres semanas con el mismo libro porque lo devolvía el viernes y lo volvía a sacar el lunes. No tenía credencial para más días.",
-      "Cuando empezó todo, apagó las luces de la sala, sentó a los demás en el piso detrás de los estantes de Derecho, que son los más gruesos, y les pidió silencio. Tenía práctica pidiendo silencio."
+      "Cuando empezó todo, apagó las luces de la sala, sentó a los demás en el piso detrás de los estantes de Derecho, que son los más gruesos, y les pidió silencio. Tenía práctica pidiendo silencio.",
+      "Conocía qué mesa cojeaba, qué estante olía a humedad y qué bibliotecaria hacía como que no veía si te quedabas cinco minutos más. Estudiaba Historia porque le gustaba saber cómo la gente común atraviesa días imposibles. Su sueño era escribir una crónica de su barrio con nombres completos."
     ],
     hojas: [
       { estado: "En la biblioteca, detrás de los estantes de Derecho", texto: ["Dejó salir primero a todos. Por eso iba al último."] },
@@ -490,7 +513,7 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "La mamá de Camila", ocupacion: "Costurera. Los sábados sale temprano",
         datos: [["Edad", "47 años"], ["Salud", "Sin datos"]],
-        quien: ["Escribe como habla, sin comas y con «mija». Le pone de comer al gato cuando a Camila se le olvida, o sea siempre."],
+        quien: ["Escribe como habla, sin comas y con «mija». Le pone de comer al gato cuando a Camila se le olvida, o sea siempre.", "Costurera de manos rápidas. Los sábados salía temprano a entregar arreglos y dejaba comida tapada con un plato. En su casa nadie se quedaba sin comer, ni el gato que le daba alergia a su hija. Su sueño era que Camila le hiciera un letrero bonito para su taller. Guardaba hilos de colores en latas de galletas."],
         hojas: [
           { desde: "1.1", estado: "Marcando", texto: ["«Camila, contéstame, por favor». Así supe cómo se llamaba su hija."] },
           { desde: "1.9", estado: "Sin confirmar. Último mensaje: el número 52", texto: ["Nunca ha dejado de escribir. Nunca le he contestado."] }
@@ -499,7 +522,7 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "La mamá de Iván", ocupacion: "Maestra de kínder",
         datos: [["Edad", "45 años"], ["Salud", "Bien, según ella. Lo escribió tres veces"]],
-        quien: ["Le manda a Iván el doble de comida por si hace un amigo. Él nunca le dijo que se la comía toda."],
+        quien: ["Le manda a Iván el doble de comida por si hace un amigo. Él nunca le dijo que se la comía toda.", "Sabía calmar a veinte niños de kínder y a un hijo que casi no hablaba. En su salón tenía una caja de curitas con dibujos y una regla: nadie se burla del que llora. Su sueño era ver a Iván tocar en vivo, aunque fuera en una kermés. Guardaba sus dibujos de niño en una carpeta que ya no cerraba."],
         hojas: [
           { desde: "1.2", estado: "Sin noticias de su hijo", texto: [] },
           { desde: "1.5", estado: "Viva, en casa de la tía de Iván, con su papá", texto: ["Contestó en un minuto y cuarenta segundos. Fue la primera buena noticia que alguien recibió en ese laboratorio."] }
@@ -508,7 +531,7 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "La mamá de Saúl", ocupacion: "Enfermera de urgencias, Hospital General. Diecinueve años de servicio",
         datos: [["Edad", "49 años"], ["Salud", "Sin datos. El hospital dejó de contestar antes de las 11:07"]],
-        quien: ["Fue de las primeras personas de la ciudad en entender que algo no estaba bien. Usó su único descanso para avisarle a su hijo."],
+        quien: ["Fue de las primeras personas de la ciudad en entender que algo no estaba bien. Usó su único descanso para avisarle a su hijo.", "En el hospital la buscaban cuando un familiar se quebraba; ella no prometía milagros, prometía quedarse. Su sueño era jubilarse sin deber turnos y desayunar con Saúl sin prisa. Guardaba en su bolsa una foto de él con uniforme de primaria."],
         hojas: [
           { desde: "1.5", estado: "Sin confirmar", texto: ["Hay una llamada suya perdida a las 11:31. No supe cómo devolverla."] }
         ]
@@ -516,7 +539,7 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "El papá de Vale", ocupacion: "Contador. Vive solo en el Centro",
         datos: [["Edad", "50 años"], ["Salud", "Sin datos"]],
-        quien: ["Aprendió a hacer hot cakes cuando supo que su hija venía de intercambio. Le salían mal. Vale se los comía."],
+        quien: ["Aprendió a hacer hot cakes cuando supo que su hija venía de intercambio. Le salían mal. Vale se los comía.", "Contador, vivía solo en el Centro. Guardaba recibos en carpetas por año y fotos de Vale corriendo en un celular que casi no sabía usar. Tenía una taza extra en la cocina, por si un día ella se quedaba más tiempo."],
         hojas: [
           { desde: "1.4", estado: "Sin datos", texto: [] },
           { desde: "1.9", estado: "No contesta desde las once. BARK lo busca", texto: ["El Centro fue donde empezó todo. Vale ya lo sabía."] }
@@ -525,7 +548,7 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "La familia de Josh", ocupacion: "Regañarlo por no comer",
         datos: [["Exposición", "Ninguna"]],
-        quien: ["BARK los sacó de la casa antes de que yo supiera que había que sacarlos. Mi mamá se llevó a la base la olla de los frijoles. No me pregunten por qué. Así es."],
+        quien: ["BARK los sacó de la casa antes de que yo supiera que había que sacarlos. Mi mamá se llevó a la base la olla de los frijoles. No me pregunten por qué. Así es.", "En mi casa el amor se medía en comida y en regaños por no comer. Yo fingía que no necesitaba que me cuidaran; ellos fingían creerme. Su sueño era simple: que durmiera, comiera y dejara de hablarle a un maletín como si fuera persona, aunque en el fondo ya lo trataban como familia."],
         hojas: [
           { estado: "Fuera de casa", texto: [] },
           { desde: "1.1", estado: "En camino a la base militar, guiados por BARK", texto: ["Fui el único del salón al que le contestaron. Guardé el teléfono antes de que alguien me viera la cara."] },
@@ -547,43 +570,43 @@ window.DC_EXPEDIENTES = {
       {
         nombre: "Emiliano Barrera Luna", apodo: "El de la sudadera del Atlas", ocupacion: "Estudiante de Ingeniería, salón 503",
         datos: [["Edad", "20 años"], ["Exposición", "Pasillo del quinto, 11:09"]],
-        quien: ["Nunca había visto ganar a su equipo en el estadio y aun así no faltaba. Se sentaba junto a la puerta para salir primero."],
+        quien: ["Nunca había visto ganar a su equipo en el estadio y aun así no faltaba. Se sentaba junto a la puerta para salir primero.", "En su casa era el que arreglaba el control de la tele golpeándolo despacio. Su sueño era ver un partido con su papá sin que ninguno dijera «este año sí»."],
         hojas: [{ desde: "1.2", estado: "Transformado. Encerrado en el 504", texto: ["Salió corriendo con más de la mitad del grupo, hacia los gritos. Lo reconocí entre las caras que empujaban."] }]
       },
       {
         nombre: "Itzel Rangel Mora", apodo: "La del desayuno en bolsa de papel", ocupacion: "Estudiante de Ingeniería, salón 503",
         datos: [["Edad", "19 años"], ["Exposición", "Pasillo del quinto, 11:09"]],
-        quien: ["Un bolillo con huevo, todos los sábados, y todo el salón oliendo a su casa. A Ortega le traía uno en época de exámenes."],
+        quien: ["Un bolillo con huevo, todos los sábados, y todo el salón oliendo a su casa. A Ortega le traía uno en época de exámenes.", "Era de las que comparten apuntes y también servilletas. Su sueño era terminar Ingeniería y comprarle a su mamá una estufa que no tardara en prender."],
         hojas: [{ desde: "1.2", estado: "Transformada. Encerrada en el 504", texto: ["No los matamos. Los encerramos. Pienso en eso más de lo que debería."] }]
       },
       {
         nombre: "Kevin Omar Lugo Sáenz", apodo: "El de la playera del América", ocupacion: "Estudiante de Contabilidad. Compañero de Rubén",
         datos: [["Edad", "21 años"], ["Exposición", "Estacionamiento, 12:07"]],
-        quien: ["Él y el del Atlas se insultaban cada sábado en la escalera, muertos de risa. Era lo más parecido a una tradición que tenía el edificio."],
+        quien: ["Él y el del Atlas se insultaban cada sábado en la escalera, muertos de risa. Era lo más parecido a una tradición que tenía el edificio.", "Le debía un refresco a Rubén desde hacía meses. Guardaba boletos de partidos en la cartera, aunque ya no se leyeran. Su sueño era trabajar en un banco sin corbata los viernes."],
         hojas: [{ desde: "1.6", estado: "Tachado. Salió a las 12:06", texto: ["La chica de lentes no se sabía su nombre. Elena lo encontró por la hora."] }]
       },
       {
         nombre: "Ximena Duarte Olvera", apodo: "La de los audífonos rosas", ocupacion: "Estudiante de Enfermería, segundo semestre",
         datos: [["Edad", "18 años"], ["Exposición", "Estacionamiento, 12:07"]],
-        quien: ["Escuchaba sus clases grabadas a doble velocidad. Le quería ganar un semestre a la vida."],
+        quien: ["Escuchaba sus clases grabadas a doble velocidad. Le quería ganar un semestre a la vida.", "Estudiaba Enfermería y practicaba tomar la presión a quien se dejara. Su sueño era trabajar en pediatría y que los niños no le tuvieran miedo a la bata blanca."],
         hojas: [{ desde: "1.6", estado: "Tachada. Salió a las 12:06", texto: ["Ese día traía los audífonos colgados del cuello, sin música, para oír por dónde venían."] }]
       },
       {
         nombre: "Óliver Santana Rico", apodo: "El brigadista del chaleco naranja", ocupacion: "Técnico de laboratorio y voluntario de Protección Civil",
         datos: [["Edad", "33 años"], ["Exposición", "Tercer piso, antes de las 11:30"]],
-        quien: ["Él organizaba los simulacros. Se sabía de memoria cuánto tardaba el edificio en vaciarse: cuatro minutos con diez segundos."],
+        quien: ["Él organizaba los simulacros. Se sabía de memoria cuánto tardaba el edificio en vaciarse: cuatro minutos con diez segundos.", "Era voluntario porque le gustaba que la gente supiera qué hacer antes de necesitarlo. Su sueño era que un simulacro saliera perfecto, sin nadie regresando por su mochila."],
         hojas: [{ desde: "1.3", estado: "Transformado. Pasillo del tercer piso", texto: ["La alarma contra incendios que nos salvó la jaló alguien en el tercero. Creemos que fue él."] }]
       },
       {
         nombre: "Arturo Peñaloza Vega", apodo: "El señor de corbata", ocupacion: "Vendedor de seguros. Iba a una cita en rectoría",
         datos: [["Edad", "52 años"], ["Exposición", "Calle, hora desconocida"]],
-        quien: ["No era de la universidad. Entró a las 10:40 a esperar a alguien que no había llegado, y firmó con una letra preciosa."],
+        quien: ["No era de la universidad. Entró a las 10:40 a esperar a alguien que no había llegado, y firmó con una letra preciosa.", "Su hija le decía que vendía miedo; él contestaba que vendía tiempo para reaccionar. Su sueño era jubilarse y no usar corbata ni en bodas."],
         hojas: [{ desde: "1.9", estado: "Transformado. Explanada", texto: ["Venía con los demás, hacia la voz, con la corbata todavía derecha."] }]
       },
       {
         nombre: "Leticia Cruz Hernández, doña Lety", apodo: "La del delantal", ocupacion: "Cocinera de la cafetería. Catorce años",
         datos: [["Edad", "55 años"], ["Exposición", "Cafetería, antes de las 11:20"]],
-        quien: ["Fiaba. Apuntaba en una libreta de cuadros quién debía y nunca cobraba en época de exámenes. Yo le debía cuarenta y dos pesos."],
+        quien: ["Fiaba. Apuntaba en una libreta de cuadros quién debía y nunca cobraba en época de exámenes. Yo le debía cuarenta y dos pesos.", "Catorce años viendo alumnos llegar con sueño y salir con prisa. Sabía quién no había desayunado solo por la cara. Su sueño era que su nieta entrara a esa universidad y comiera gratis, aunque ella fingiera cobrarle."],
         hojas: [{ desde: "1.9", estado: "Transformada. Explanada", texto: ["Cinco de los quince dicen que ella les dijo que se metieran detrás de la barra y que no salieran. Ella se quedó de este lado, cerrando la cortina."] }]
       }
     ],
@@ -673,6 +696,7 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "21 años"], ["Estatura", "1.94 m antes. Ahora no se deja medir"], ["Lengua", "Prensil, seis metros, termina en un anzuelo de hueso"], ["Fuerza", "Levanta a un adulto"], ["Conducta", "Caza desde arriba. No baja"]],
     quien: [
       "Cambiaba los focos de la cafetería sin escalera y doña Lety le pagaba con desayunos. Cuando empezó todo se subió al techo, porque era el único que alcanzaba. Fue una buena idea durante un rato.",
+      "Estudiaba Arquitectura porque le gustaban los techos y las cornisas, los lugares desde donde una ciudad se entiende mejor. Era callado, de brazos largos, y siempre alcanzaba lo que otros no. Su sueño era diseñar una biblioteca con luz natural y rincones para esconderse a leer.",
       "Ya no bajó."
     ],
     hojas: [
@@ -690,6 +714,7 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "58 años"], ["Estatura", "1.69 m"], ["Abdomen", "Hinchado, translúcido. Se ve lo que hierve adentro"], ["Ácido", "Como el del estómago, mucho más fuerte"], ["Alcance", "Por lo menos ocho metros"]],
     quien: [
       "Treinta años arreglando lo que los alumnos descomponían. Camisa de manga corta hasta en enero, y unos antiácidos que tomaba como dulces: los encontramos regados junto a la cortina del taller, en la última imagen de la cámara.",
+      "Conocía cada herramienta por sonido. Paciencia para las máquinas y poca para las juntas. Guardaba tornillos en frascos etiquetados con letra de molde. Su sueño era jubilarse y poner un taller chiquito donde nadie le pidiera formatos.",
       "Creemos que se metió a la sombra a esconderse y fue ahí donde empezó a cambiar."
     ],
     hojas: [
@@ -706,6 +731,7 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "18 años"], ["Estatura", "1.55 m"], ["Garganta", "Inflamada, como una bolsa"], ["Voz", "Ninguna propia"], ["Conducta", "Repite lo que oyó, idéntico, con la misma respiración"]],
     quien: [
       "Mochila negra, bajita, oído absoluto. Podía repetir una canción completa después de oírla una vez. Sus compañeros la ponían a imitar a los profesores.",
+      "Lo hacía con cariño, sin burla cruel. Su sueño era cantar en un coro grande y perderse entre voces que sí la sostuvieran.",
       "Nadie del grupo la reconoció. La encontró BARK, comparando la altura y la mochila con las cámaras de las nueve de la mañana."
     ],
     hojas: [
@@ -723,6 +749,7 @@ window.DC_EXPEDIENTES = {
     datos: [["Edad", "49 años"], ["Estatura", "1.73 m"], ["Nube", "Amarilla, pesada, se queda abajo"], ["Transformación", "En segundos. Es la más rápida registrada"], ["Conducta", "Camina. Nada más camina"]],
     quien: [
       "Era el «mantenimiento» que nunca venía a apretar las butacas. No venía porque era uno solo para seis edificios. Camina lento, como quien cargó cosas pesadas toda la vida.",
+      "Conocía llaves, ductos y jardineras mejor que muchos profesores su propio salón. Su sueño era que un sábado no se descompusiera nada y poder sentarse a la sombra sin que lo llamaran.",
       "Tosía desde hacía años, por los solventes. BARK encontró dos solicitudes de cubrebocas a su nombre. Ninguna tiene respuesta."
     ],
     hojas: [

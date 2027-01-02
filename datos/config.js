@@ -6,7 +6,7 @@ window.DC_CONFIG = {
   titulo: "Día Cero: Carne y Acero",
   autor: "JoshdaBark",
   lema: "Escrito por Josh. Registrado por BARK.",
-  anio: 2026,
+  anio: "2026–2027",
   sitio: "https://daycero.vercel.app/",
 
   // Redes sociales (URL completa del perfil). Las que tienen URL salen en la página.
